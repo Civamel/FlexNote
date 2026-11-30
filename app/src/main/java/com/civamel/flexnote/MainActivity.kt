@@ -41,6 +41,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.material.icons.filled.GridView
+import androidx.compose.material.icons.filled.ViewAgenda
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.ArrowBack
@@ -890,7 +893,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
         gesturesEnabled = !showEditor && !showChecklistEditor,
         drawerContent = {
             ModalDrawerSheet(
-                modifier = Modifier.fillMaxHeight().widthIn(max = 320.dp),
+                modifier = Modifier.fillMaxHeight().widthIn(max = 300.dp),
                 drawerContainerColor = Color.White
             ) {
                 Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
@@ -989,6 +992,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
     Scaffold(
         topBar = {
             TopAppBar(
+                modifier = Modifier.height(56.dp),
                 title = {
                     val barTitle = when {
                         selected == 4 -> trashText("trashTitle", languageChoice)
