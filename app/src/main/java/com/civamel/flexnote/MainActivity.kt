@@ -322,6 +322,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
     var drawerNotice by remember { mutableStateOf<String?>(null) }
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     var showCreateMenu by remember { mutableStateOf(false) }
+    var showAudioRecorder by remember { mutableStateOf(false) }
     var searchExpanded by remember { mutableStateOf(false) }
     var homeOverflow by remember { mutableStateOf(false) }
     var noteMenuId by remember { mutableStateOf(-1L) }
@@ -627,6 +628,14 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                 Icon(Icons.Default.Mic, contentDescription = null, tint = Color(0xFF2196F3))
                                 androidx.compose.foundation.layout.Spacer(Modifier.padding(horizontal = 4.dp))
                                 Text(tr("AI Voice Note", languageChoice), color = Color(0xFF183746))
+                            }
+                            androidx.compose.material3.TextButton(
+                                onClick = { showCreateMenu = false; showAudioRecorder = true },
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Icon(Icons.Default.Mic, contentDescription = null, tint = Color(0xFF2196F3))
+                                androidx.compose.foundation.layout.Spacer(Modifier.padding(horizontal = 4.dp))
+                                Text("Rekaman suara", color = Color(0xFF183746))
                             }
                             androidx.compose.material3.TextButton(
                                 onClick = {
@@ -1205,6 +1214,8 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
             }
         }
     }
+
+    if (showAudioRecorder) { VoiceRecorderDialog { showAudioRecorder = false } }
 
     if (showEditor) {
         Dialog(
