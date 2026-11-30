@@ -14,5 +14,5 @@ data class NoteEntity(
     @ColumnInfo(defaultValue = "0") val isArchived: Boolean = false,
     @ColumnInfo(defaultValue = "'Umum'") val category: String = "Umum",
     @ColumnInfo(defaultValue = "0") val isDeleted: Boolean = false,
-    @ColumnInfo(defaultValue = "-4642") val backgroundColor: Int = 0xFFFFEDDE.toInt()
+    @ColumnInfo(defaultValue = "-4642") val backgroundColor: Int = 0xFFFFEDDE.toInt(),\n    val reminderAt: Long? = null
 )
