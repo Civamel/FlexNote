@@ -246,6 +246,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
     var showCreateMenu by remember { mutableStateOf(false) }
     var searchExpanded by remember { mutableStateOf(false) }
     var homeOverflow by remember { mutableStateOf(false) }
+    var noteMenuId by remember { mutableIntStateOf(-1) }
     val languages = listOf("English", "Indonesian", "Spanish", "French", "German", "Portuguese", "Italian", "Japanese", "Korean", "Chinese", "Arabic", "Hindi", "Turkish", "Russian", "Dutch", "Thai", "Vietnamese", "Bengali", "Urdu", "Polish")
     var languageChoice by remember { mutableIntStateOf(context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE).getInt("language_choice", 0).coerceIn(0, 19)) }
     val items = listOf(
@@ -442,39 +443,38 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     ) {
                         gridItems(filteredNotes, key = { it.id }) { note ->
                             Card(
-                                modifier = Modifier.fillMaxWidth().clickable { startEdit(note) },
+                                modifier = Modifier.fillMaxWidth().height(218.dp).clickable { startEdit(note) },
+                                shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp),
+                                elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 3.dp),
                                 colors = androidx.compose.material3.CardDefaults.cardColors(
-                                    containerColor = listOf(Color(0xFFFFEFE1), Color(0xFFE4F3FA), Color(0xFFECE7FF), Color(0xFFE5F5EA), Color(0xFFFFF4D9))[(note.id % 5).toInt()]
+                                    containerColor = listOf(Color(0xFFFFEDDE), Color(0xFFE4F5FB), Color(0xFFE2DCFA), Color(0xFFE3F7ED), Color(0xFFFFF1D9))[(note.id % 5).toInt()]
                                 )
                             ) {
-                                Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                                        IconButton(onClick = { scope.launch { dao.update(note.copy(isPinned = !note.isPinned, updatedAt = System.currentTimeMillis())) } }) {
-                                            Icon(Icons.Default.Palette, contentDescription = if (note.isPinned) tr("Unpin", languageChoice) else tr("Pin", languageChoice))
+                                Column(modifier = Modifier.fillMaxSize()) {
+                                    Box(modifier = Modifier.fillMaxWidth().height(12.dp).background(listOf(Color(0xFFFFAD42), Color(0xFF64B5F6), Color(0xFF9B82E8), Color(0xFF35C78A), Color(0xFFFFAD42))[(note.id % 5).toInt()]))
+                                    Row(modifier = Modifier.fillMaxWidth().padding(start = 10.dp, end = 2.dp, top = 3.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                        androidx.compose.material3.Surface(shape = androidx.compose.foundation.shape.RoundedCornerShape(10.dp), color = Color(0xFFFFA000), modifier = Modifier.size(34.dp)) {
+                                            Box(contentAlignment = androidx.compose.ui.Alignment.Center) { Icon(Icons.Default.Description, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp)) }
                                         }
-                                        IconButton(onClick = { scope.launch { dao.update(note.copy(isArchived = !note.isArchived, updatedAt = System.currentTimeMillis())) } }) {
-                                            Icon(if (note.isArchived) Icons.Default.Unarchive else Icons.Default.Archive, contentDescription = if (note.isArchived) tr("Restore", languageChoice) else tr("Archive", languageChoice))
-                                        }
-                                        IconButton(onClick = { pendingDeleteNote = note }) {
-                                            Icon(Icons.Default.Delete, contentDescription = tr("Delete", languageChoice))
+                                        Spacer(modifier = Modifier.weight(1f))
+                                        androidx.compose.foundation.layout.Box {
+                                            IconButton(onClick = { noteMenuId = note.id }) { Icon(Icons.Default.MoreVert, contentDescription = "More", tint = Color(0xFF8C8A86)) }
+                                            DropdownMenu(expanded = noteMenuId == note.id, onDismissRequest = { noteMenuId = -1 }) {
+                                                DropdownMenuItem(text = { Text(if (note.isPinned) tr("Unpin", languageChoice) else tr("Pin", languageChoice)) }, onClick = { scope.launch { dao.update(note.copy(isPinned = !note.isPinned, updatedAt = System.currentTimeMillis())) }; noteMenuId = -1 })
+                                                DropdownMenuItem(text = { Text(if (note.isArchived) tr("Restore", languageChoice) else tr("Archive", languageChoice)) }, onClick = { scope.launch { dao.update(note.copy(isArchived = !note.isArchived, updatedAt = System.currentTimeMillis())) }; noteMenuId = -1 })
+                                                DropdownMenuItem(text = { Text(tr("Share", languageChoice)) }, onClick = {
+                                                    val sendIntent = Intent(Intent.ACTION_SEND).apply { type = "text/plain"; putExtra(Intent.EXTRA_TEXT, "${note.title}\n\n${note.body}") }
+                                                    context.startActivity(Intent.createChooser(sendIntent, tr("Share", languageChoice)))
+                                                    noteMenuId = -1
+                                                })
+                                                DropdownMenuItem(text = { Text(tr("Delete", languageChoice)) }, onClick = { noteMenuId = -1; pendingDeleteNote = note })
+                                            }
                                         }
                                     }
-                                    Text(note.title.ifBlank { tr("Untitled note", languageChoice) }, style = MaterialTheme.typography.titleMedium, maxLines = 2)
-                                    Text("${tr("Category", languageChoice)}: ${note.category}", style = MaterialTheme.typography.labelSmall, maxLines = 1)
-                                    if (note.body.isNotBlank()) Text(note.body, maxLines = 4, style = MaterialTheme.typography.bodyMedium)
-                                    TextButton(onClick = {
-                                        val sharedText = buildString {
-                                            append(note.title.ifBlank { tr("Untitled note", languageChoice) })
-                                            append("\n${tr("Category", languageChoice)}: ")
-                                            append(note.category)
-                                            if (note.body.isNotBlank()) { append("\n\n"); append(note.body) }
-                                        }
-                                        val sendIntent = Intent(Intent.ACTION_SEND).apply {
-                                            type = "text/plain"
-                                            putExtra(Intent.EXTRA_TEXT, sharedText)
-                                        }
-                                        context.startActivity(Intent.createChooser(sendIntent, tr("Share", languageChoice)))
-                                    }) { Text(tr("Share", languageChoice)) }
+                                    Text(note.title.ifBlank { tr("Untitled note", languageChoice) }, modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp), style = MaterialTheme.typography.titleMedium, maxLines = 2, color = Color(0xFF242424))
+                                    if (note.body.isNotBlank()) Text(note.body, modifier = Modifier.padding(horizontal = 12.dp), maxLines = 3, style = MaterialTheme.typography.bodyMedium, color = Color(0xFF565656))
+                                    Spacer(modifier = Modifier.weight(1f))
+                                    Text(java.text.SimpleDateFormat("dd/MM/yyyy", java.util.Locale.getDefault()).format(java.util.Date(note.updatedAt)), modifier = Modifier.align(androidx.compose.ui.Alignment.End).padding(10.dp), color = Color(0xFF686868), style = MaterialTheme.typography.bodySmall)
                                 }
                             }
                         }
