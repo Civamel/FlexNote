@@ -859,7 +859,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                             androidx.compose.material3.Surface(
                                 modifier = Modifier.weight(1f).clickable { selectedCategory = categoryName },
                                 shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp),
-                                color = if (active) Color(0xFF2196F3) else Color(0xFFE9DED2)
+                                color = if (active) Color(0xFF9A6A45) else Color(0xFFE9DED2)
                             ) {
                                 Text(if (categoryName == "All") "Semua" else categoryName, modifier = Modifier.padding(horizontal = 6.dp, vertical = 10.dp), color = if (active) Color.White else Color(0xFF78685B), textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 1)
                             }
@@ -950,11 +950,26 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     } else {
                     LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         items(visibleChecklists, key = { it.id }) { list ->
-                            Card(modifier = Modifier.fillMaxWidth()) {
-                                Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
-                                        Text(list.title.ifBlank { tr("Untitled checklist", languageChoice) }, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                                        TextButton(onClick = {
+                            Card(
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
+                                elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 2.dp),
+                                colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = Color(0xFFFFFBF6))
+                            ) {
+                                Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                                    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                                        Box(
+                                            modifier = Modifier.size(32.dp).background(Color(0xFFE9DED2), androidx.compose.foundation.shape.RoundedCornerShape(8.dp)),
+                                            contentAlignment = androidx.compose.ui.Alignment.Center
+                                        ) { Icon(Icons.Default.CheckBox, contentDescription = null, tint = Color(0xFF9A6A45), modifier = Modifier.size(19.dp)) }
+                                        Text(
+                                            list.title.ifBlank { tr("Untitled checklist", languageChoice) },
+                                            style = MaterialTheme.typography.titleSmall,
+                                            color = Color(0xFF342A23),
+                                            maxLines = 1,
+                                            modifier = Modifier.weight(1f).padding(start = 9.dp)
+                                        )
+                                        IconButton(onClick = {
                                             val sharedText = buildString {
                                                 append(list.title.ifBlank { tr("Untitled checklist", languageChoice) })
                                                 append("\n\n")
@@ -965,15 +980,26 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                                 putExtra(Intent.EXTRA_TEXT, sharedText)
                                             }
                                             context.startActivity(Intent.createChooser(sendIntent, tr("Share", languageChoice)))
-                                        }) { Text(tr("Share", languageChoice)) }
-                                        TextButton(onClick = { editingChecklist = list; checklistTitle = list.title; checklistItems = list.items.lines().joinToString("\n") { if (it.startsWith("✓ ")) "[x] ${it.removePrefix("✓ ")}" else "[ ] $it" }; showChecklistEditor = true }) { Text(tr("Edit", languageChoice)) }
+                                        }) { Icon(Icons.Default.Share, contentDescription = tr("Share", languageChoice), tint = Color(0xFF8A725F), modifier = Modifier.size(19.dp)) }
+                                        IconButton(onClick = { editingChecklist = list; checklistTitle = list.title; checklistItems = list.items.lines().joinToString("\n") { if (it.startsWith("✓ ")) "[x] ${it.removePrefix("✓ ")}" else "[ ] $it" }; showChecklistEditor = true }) {
+                                            Icon(Icons.Default.Edit, contentDescription = tr("Edit", languageChoice), tint = Color(0xFF8A725F), modifier = Modifier.size(19.dp))
+                                        }
                                         IconButton(onClick = { pendingDeleteChecklist = list }) {
-                                            Icon(Icons.Default.Delete, contentDescription = "Pindahkan ke Sampah")
+                                            Icon(Icons.Default.DeleteOutline, contentDescription = "Pindahkan ke Sampah", tint = Color(0xFF9A6A45), modifier = Modifier.size(19.dp))
                                         }
                                     }
                                     val checklistLines = list.items.lines().filter { it.isNotBlank() }
                                     val completedCount = checklistLines.count { it.startsWith("✓ ") }
-                                    Text("$completedCount / ${checklistLines.size} ${tr("completed", languageChoice)}", style = MaterialTheme.typography.labelMedium)
+                                    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+                                        Text("$completedCount / ${checklistLines.size} ${tr("completed", languageChoice)}", style = MaterialTheme.typography.labelSmall, color = Color(0xFF78685B))
+                                        Text(if (checklistLines.isEmpty()) "0%" else "${(completedCount * 100 / checklistLines.size)}%", style = MaterialTheme.typography.labelSmall, color = Color(0xFF9A6A45))
+                                    }
+                                    androidx.compose.material3.LinearProgressIndicator(
+                                        progress = { if (checklistLines.isEmpty()) 0f else completedCount.toFloat() / checklistLines.size },
+                                        modifier = Modifier.fillMaxWidth().height(4.dp),
+                                        color = Color(0xFF9A6A45),
+                                        trackColor = Color(0xFFE9DED2)
+                                    )
                                     if (checklistLines.isNotEmpty()) {
                                         TextButton(onClick = {
                                             val markAll = completedCount < checklistLines.size
