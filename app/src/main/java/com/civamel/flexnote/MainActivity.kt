@@ -1147,7 +1147,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
     }
 
     if (showTextColorPicker) {
-        val textColors = listOf(0xFF202124, 0xFFD32F2F, 0xFFE65100, 0xFFF9A825, 0xFF2E7D32, 0xFF00897B, 0xFF1976D2, 0xFF3949AB, 0xFF8E24AA, 0xFFAD1457)
+        val textColors = listOf(0xFF202124L, 0xFFD32F2FL, 0xFFE65100L, 0xFFF9A825L, 0xFF2E7D32L, 0xFF00897BL, 0xFF1976D2L, 0xFF3949ABL, 0xFF8E24AAL, 0xFFAD1457L).map { it.toInt() }
         AlertDialog(
             onDismissRequest = { showTextColorPicker = false },
             title = { Text(if (languageChoice == 1) "Warna teks" else "Text color") },
