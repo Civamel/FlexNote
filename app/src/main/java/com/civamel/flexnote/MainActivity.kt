@@ -23,6 +23,9 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.NoteAdd
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -32,8 +35,9 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -135,6 +139,8 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
     val context = LocalContext.current
     var selected by remember { mutableIntStateOf(0) }
     var showLanguagePicker by remember { mutableStateOf(false) }
+    var showNavigationMenu by remember { mutableStateOf(false) }
+    var showCreateMenu by remember { mutableStateOf(false) }
     val languages = listOf("English", "Indonesian", "Spanish", "French", "German", "Portuguese", "Italian", "Japanese", "Korean", "Chinese", "Arabic", "Hindi", "Turkish", "Russian", "Dutch", "Thai", "Vietnamese", "Bengali", "Urdu", "Polish")
     var languageChoice by remember { mutableIntStateOf(context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE).getInt("language_choice", 0).coerceIn(0, 19)) }
     val items = listOf(
@@ -185,30 +191,58 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
     }
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text("Flex Note") }) },
-        bottomBar = {
-            NavigationBar {
-                items.forEachIndexed { index, item ->
-                    NavigationBarItem(
-                        selected = selected == index,
-                        onClick = { selected = index },
-                        icon = { Icon(item.icon, contentDescription = item.label) },
-                        label = { Text(item.label) }
-                    )
+        topBar = {
+            TopAppBar(
+                title = { Text("Flex Note") },
+                navigationIcon = {
+                    androidx.compose.foundation.layout.Box {
+                        IconButton(onClick = { showNavigationMenu = true }) {
+                            Icon(Icons.Default.Menu, contentDescription = "Open navigation menu")
+                        }
+                        DropdownMenu(expanded = showNavigationMenu, onDismissRequest = { showNavigationMenu = false }) {
+                            items.forEachIndexed { index, item ->
+                                DropdownMenuItem(
+                                    text = { Text(item.label) },
+                                    leadingIcon = { Icon(item.icon, contentDescription = null) },
+                                    onClick = { selected = index; showNavigationMenu = false; showArchived = false }
+                                )
+                            }
+                        }
+                    }
                 }
-            }
+            )
         },
         floatingActionButton = {
-            if (selected == 0 || selected == 1) {
-                FloatingActionButton(onClick = {
-                    if (selected == 0) startNewNote() else {
-                        editingChecklist = null
-                        checklistTitle = ""
-                        checklistItems = ""
-                        showChecklistEditor = true
-                    }
-                }) {
-                    Icon(Icons.Default.Add, contentDescription = "Create note")
+            Column(horizontalAlignment = androidx.compose.ui.Alignment.End, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                if (showCreateMenu) {
+                    ExtendedFloatingActionButton(
+                        onClick = { showCreateMenu = false; startNewNote() },
+                        icon = { Icon(Icons.Default.NoteAdd, contentDescription = null) },
+                        text = { Text(tr("Note", languageChoice)) }
+                    )
+                    ExtendedFloatingActionButton(
+                        onClick = {
+                            showCreateMenu = false
+                            startNewNote()
+                            title = tr("AI Voice Note", languageChoice)
+                        },
+                        icon = { Icon(Icons.Default.Mic, contentDescription = null) },
+                        text = { Text(tr("AI Voice Note", languageChoice)) }
+                    )
+                    ExtendedFloatingActionButton(
+                        onClick = {
+                            showCreateMenu = false
+                            editingChecklist = null
+                            checklistTitle = ""
+                            checklistItems = ""
+                            showChecklistEditor = true
+                        },
+                        icon = { Icon(Icons.Default.CheckBox, contentDescription = null) },
+                        text = { Text(tr("Checklist", languageChoice)) }
+                    )
+                }
+                FloatingActionButton(onClick = { showCreateMenu = !showCreateMenu }) {
+                    Icon(if (showCreateMenu) Icons.Default.Delete else Icons.Default.Add, contentDescription = if (showCreateMenu) "Close create menu" else "Create")
                 }
             }
         }
