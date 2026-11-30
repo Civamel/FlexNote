@@ -1116,7 +1116,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                         contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 14.dp, end = 10.dp)
                                     )
                                 }
-                                OverflowRow(Icons.Default.ViewList, if (isListView) "Lihat berdasarkan kartu" else "Lihat berdasarkan daftar") {
+                                OverflowRow(Icons.Default.List, if (isListView) "Lihat berdasarkan kartu" else "Lihat berdasarkan daftar") {
                                     isListView = !isListView
                                     context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE)
                                         .edit().putBoolean("note_list_view", isListView).apply()
@@ -1127,7 +1127,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                     showArchived = false
                                     homeOverflow = false
                                 }
-                                OverflowRow(Icons.Default.Sort, "Urutkan") {
+                                OverflowRow(Icons.Default.SwapVert, "Urutkan") {
                                     sortAlphabetically = !sortAlphabetically
                                     homeOverflow = false
                                 }
@@ -1141,12 +1141,12 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                     selected = 3
                                     homeOverflow = false
                                 }
-                                OverflowRow(Icons.Default.HelpOutline, "Pusat Bantuan") {
+                                OverflowRow(Icons.Default.Info, "Pusat Bantuan") {
                                     selected = 3
                                     drawerNotice = "Gunakan tombol + untuk membuat catatan, catatan suara, atau checklist."
                                     homeOverflow = false
                                 }
-                                OverflowRow(Icons.Default.Apps, "Aplikasi Lainnya") {
+                                OverflowRow(Icons.Default.GridView, "Aplikasi Lainnya") {
                                     drawerNotice = "Aplikasi lainnya akan tersedia nanti."
                                     homeOverflow = false
                                 }
