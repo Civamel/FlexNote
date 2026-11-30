@@ -370,29 +370,39 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     if (filteredNotes.isEmpty()) {
                         Text(if (showArchived) tr("No archived notes.", languageChoice) else if (noteSearch.isBlank()) tr("No notes yet. Tap + to create your first note.", languageChoice) else tr("No matching notes found.", languageChoice))
                     } else {
-                    LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
+                        columns = androidx.compose.foundation.lazy.grid.GridCells.Fixed(2),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
                         items(filteredNotes, key = { it.id }) { note ->
-                            Card(modifier = Modifier.fillMaxWidth().clickable { startEdit(note) }) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth().padding(14.dp),
-                                    horizontalArrangement = Arrangement.SpaceBetween
-                                ) {
-                                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                        Text(note.title.ifBlank { tr("Untitled note", languageChoice) }, style = MaterialTheme.typography.titleMedium)
-                                        Text("${tr("Category", languageChoice)}: ${note.category}", style = MaterialTheme.typography.labelSmall)
-                                        if (note.body.isNotBlank()) {
-                                            Text(note.body, maxLines = 3, style = MaterialTheme.typography.bodyMedium)
+                            Card(
+                                modifier = Modifier.fillMaxWidth().clickable { startEdit(note) },
+                                colors = androidx.compose.material3.CardDefaults.cardColors(
+                                    containerColor = listOf(Color(0xFFFFEFE1), Color(0xFFE4F3FA), Color(0xFFECE7FF), Color(0xFFE5F5EA), Color(0xFFFFF4D9))[(note.id % 5).toInt()]
+                                )
+                            ) {
+                                Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                                        IconButton(onClick = { scope.launch { dao.update(note.copy(isPinned = !note.isPinned, updatedAt = System.currentTimeMillis())) } }) {
+                                            Icon(Icons.Default.Palette, contentDescription = if (note.isPinned) tr("Unpin", languageChoice) else tr("Pin", languageChoice))
+                                        }
+                                        IconButton(onClick = { scope.launch { dao.update(note.copy(isArchived = !note.isArchived, updatedAt = System.currentTimeMillis())) } }) {
+                                            Icon(if (note.isArchived) Icons.Default.Unarchive else Icons.Default.Archive, contentDescription = if (note.isArchived) tr("Restore", languageChoice) else tr("Archive", languageChoice))
+                                        }
+                                        IconButton(onClick = { pendingDeleteNote = note }) {
+                                            Icon(Icons.Default.Delete, contentDescription = tr("Delete", languageChoice))
                                         }
                                     }
+                                    Text(note.title.ifBlank { tr("Untitled note", languageChoice) }, style = MaterialTheme.typography.titleMedium, maxLines = 2)
+                                    Text("${tr("Category", languageChoice)}: ${note.category}", style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                                    if (note.body.isNotBlank()) Text(note.body, maxLines = 4, style = MaterialTheme.typography.bodyMedium)
                                     TextButton(onClick = {
                                         val sharedText = buildString {
                                             append(note.title.ifBlank { tr("Untitled note", languageChoice) })
                                             append("\n${tr("Category", languageChoice)}: ")
                                             append(note.category)
-                                            if (note.body.isNotBlank()) {
-                                                append("\n\n")
-                                                append(note.body)
-                                            }
+                                            if (note.body.isNotBlank()) { append("\n\n"); append(note.body) }
                                         }
                                         val sendIntent = Intent(Intent.ACTION_SEND).apply {
                                             type = "text/plain"
@@ -400,15 +410,6 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                         }
                                         context.startActivity(Intent.createChooser(sendIntent, tr("Share", languageChoice)))
                                     }) { Text(tr("Share", languageChoice)) }
-                                    TextButton(onClick = {
-                                        scope.launch {
-                                            dao.update(note.copy(isPinned = !note.isPinned, updatedAt = System.currentTimeMillis()))
-                                        }
-                                    }) { Text(if (note.isPinned) tr("Unpin", languageChoice) else tr("Pin", languageChoice)) }
-                                    TextButton(onClick = { scope.launch { dao.update(note.copy(isArchived = !note.isArchived, updatedAt = System.currentTimeMillis())) } }) { Text(if (note.isArchived) tr("Restore", languageChoice) else tr("Archive", languageChoice)) }
-                                    IconButton(onClick = { pendingDeleteNote = note }) {
-                                        Icon(Icons.Default.Delete, contentDescription = "Delete note")
-                                    }
                                 }
                             }
                         }
