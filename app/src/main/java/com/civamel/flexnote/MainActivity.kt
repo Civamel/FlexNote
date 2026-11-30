@@ -216,6 +216,9 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                             Icon(Icons.Default.Delete, contentDescription = "Delete checklist")
                                         }
                                     }
+                                    val checklistLines = list.items.lines().filter { it.isNotBlank() }
+                                    val completedCount = checklistLines.count { it.startsWith("✓ ") }
+                                    Text("$completedCount / ${checklistLines.size} completed", style = MaterialTheme.typography.labelMedium)
                                     list.items.lines().filter { it.isNotBlank() }.forEachIndexed { index, line ->
                                         val checked = line.startsWith("✓ ")
                                         val label = if (checked) line.removePrefix("✓ ") else line
