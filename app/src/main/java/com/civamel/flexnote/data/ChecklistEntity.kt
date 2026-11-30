@@ -14,7 +14,7 @@ data class ChecklistEntity(
     @ColumnInfo(defaultValue = "0") val isDeleted: Boolean = false,
     @ColumnInfo(defaultValue = "-4642") val backgroundColor: Int = 0xFFFFEDDE.toInt(),
     @ColumnInfo(defaultValue = "2") val themeId: Int = 2,
-    @ColumnInfo(defaultValue = "-283325") val headerColor: Int = 0xFFFBAC47.toInt(),
-    @ColumnInfo(defaultValue = "-10651") val lineColor: Int = 0xFFFFD669.toInt(),
+    @ColumnInfo(defaultValue = "-283577") val headerColor: Int = 0xFFFBAC47.toInt(),
+    @ColumnInfo(defaultValue = "-11415") val lineColor: Int = 0xFFFFD669.toInt(),
     @ColumnInfo(defaultValue = "-16777216") val textColor: Int = 0xFF000000.toInt()
 )

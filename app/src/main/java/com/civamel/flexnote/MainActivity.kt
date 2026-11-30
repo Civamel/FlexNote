@@ -38,6 +38,9 @@ import androidx.compose.foundation.Image
 import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
@@ -228,6 +231,34 @@ private fun writeNotePdf(context: Context, uri: Uri, title: String, body: String
 }
 
 private data class NavItem(val label: String, val icon: ImageVector)
+private data class EditorTheme(val id:Int,val category:String,val header:Int,val background:Int,val line:Int,val text:Int)
+private val editorThemes = listOf(
+EditorTheme(1,"Warna",0xFF2597F5.toInt(),0xFFFFFFFA.toInt(),0xFF1A1A1A.toInt(),0xFF1A1A1A.toInt()),
+EditorTheme(2,"Warna",0xFFFBAC47.toInt(),0,0xFFFFD369.toInt(),0xFF000000.toInt()),
+EditorTheme(3,"Warna",0xFF2ECC71.toInt(),0,0xFFA7FFBB.toInt(),0xFF000000.toInt()),
+EditorTheme(4,"Warna",0xFF2597F5.toInt(),0,0xFFADDAFF.toInt(),0xFF000000.toInt()),
+EditorTheme(5,"Warna",0xFFE74C3C.toInt(),0,0xFFFFADA7.toInt(),0xFF000000.toInt()),
+EditorTheme(6,"Warna",0xFF9B59B6.toInt(),0,0xFFE5A2FF.toInt(),0xFF000000.toInt()),
+EditorTheme(7,"Warna",0xFF00D6D0.toInt(),0,0xFF96E0FF.toInt(),0xFF000000.toInt()),
+EditorTheme(8,"Warna",0xFF6D313C.toInt(),0,0x80FFFFFF.toInt(),0xFFFFFFFF.toInt()),
+EditorTheme(12,"Arsitektur",0xFFFFF3D6.toInt(),0xFFFFF3D6.toInt(),0x62946E3B.toInt(),0xFF727272.toInt()),
+EditorTheme(13,"Arsitektur",0xFFF1F4F7.toInt(),0xFFF1F4F7.toInt(),0x943B7194.toInt(),0xFF1A1A1A.toInt()),
+EditorTheme(14,"Arsitektur",0xFF343434.toInt(),0xFF343434.toInt(),0x74D7D7D7.toInt(),0xFFFFFFFF.toInt()),
+EditorTheme(15,"Arsitektur",0x33000000,0,0,0xFF1A1A1A.toInt()),
+EditorTheme(17,"Seni",0xFFAD8679.toInt(),0,0,0xFF1A1A1A.toInt()),
+EditorTheme(18,"Seni",0xFF75849E.toInt(),0,0,0xFF1A1A1A.toInt()),
+EditorTheme(19,"Seni",0xFFBC9D99.toInt(),0,0,0xFF1A1A1A.toInt()),
+EditorTheme(20,"Seni",0xFFBD868F.toInt(),0,0,0xFF1A1A1A.toInt()),
+EditorTheme(33,"Alam",0xFFBAC794.toInt(),0xFFBAC794.toInt(),0x6281943B.toInt(),0xFFFFFFFF.toInt()),
+EditorTheme(34,"Alam",0xFF649793.toInt(),0xFF649793.toInt(),0x4F40535A.toInt(),0xFFFFFFFF.toInt()),
+EditorTheme(35,"Alam",0xFF99C084.toInt(),0xFF99C084.toInt(),0x4F405A4A.toInt(),0xFFFFFFFF.toInt()),
+EditorTheme(36,"Alam",0x33000000,0,0,0xFFFFFFFF.toInt()),
+EditorTheme(41,"Kertas",0xFF845209.toInt(),0,0,0xFF1A1A1A.toInt()),
+EditorTheme(42,"Kertas",0xFFCCA982.toInt(),0,0,0xFF1A1A1A.toInt()),
+EditorTheme(43,"Kertas",0xFFCCA982.toInt(),0,0,0xFF1A1A1A.toInt()),
+EditorTheme(45,"Kertas",0xFF83682F.toInt(),0,0,0xFF1A1A1A.toInt())
+)
+private val editorThemeCategories = listOf("Warna","Arsitektur","Seni","Alam","Kertas")
 
 private fun restoreBodyField(text: String, encodedSpans: String): TextFieldValue {
     val builder = AnnotatedString.Builder(text)
@@ -544,6 +575,17 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
     var showEditor by remember { mutableStateOf(false) }
     var noteEditorMenuExpanded by remember { mutableStateOf(false) }
     var showNoteColorPicker by remember { mutableStateOf(false) }
+    var themeTargetChecklist by remember { mutableStateOf(false) }
+    var themeCategory by remember { mutableStateOf("Warna") }
+    var noteThemeId by remember { mutableIntStateOf(2) }
+    var noteHeaderColor by remember { mutableIntStateOf(0xFFFBAC47.toInt()) }
+    var noteLineColor by remember { mutableIntStateOf(0xFFFFD369.toInt()) }
+    var noteTextColor by remember { mutableIntStateOf(0xFF000000.toInt()) }
+    var checklistColor by remember { mutableIntStateOf(0xFFFFEDDE.toInt()) }
+    var checklistThemeId by remember { mutableIntStateOf(2) }
+    var checklistHeaderColor by remember { mutableIntStateOf(0xFFFBAC47.toInt()) }
+    var checklistLineColor by remember { mutableIntStateOf(0xFFFFD369.toInt()) }
+    var checklistTextColor by remember { mutableIntStateOf(0xFF000000.toInt()) }
     var showTextColorPicker by remember { mutableStateOf(false) }
     var showCategoryPicker by remember { mutableStateOf(false) }
     var showCategoryManager by remember { mutableStateOf(false) }
@@ -651,6 +693,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
         bodyField = TextFieldValue("")
         category = "Umum"
         noteColor = 0xFFFFEDDE.toInt()
+        noteThemeId = 2; noteHeaderColor = 0xFFFBAC47.toInt(); noteLineColor = 0xFFFFD369.toInt(); noteTextColor = 0xFF000000.toInt()
         bodyBold = false; bodyItalic = false; bodyUnderline = false; bodyFontSize = 18f; bodyHighlightColor = 0
         reminderAt = null
         showEditor = true
@@ -662,6 +705,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
         bodyField = restoreBodyField(note.body, note.bodySpans)
         category = note.category
         noteColor = note.backgroundColor
+        noteThemeId = note.themeId; noteHeaderColor = note.headerColor; noteLineColor = note.lineColor; noteTextColor = note.textColor
         bodyBold = note.bodyBold; bodyItalic = note.bodyItalic; bodyUnderline = note.bodyUnderline
         bodyFontSize = note.bodyFontSize.coerceIn(12f, 32f); bodyHighlightColor = note.bodyHighlightColor
         reminderAt = note.reminderAt
@@ -1071,6 +1115,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                     editingChecklist = null
                                     checklistTitle = ""
                                     checklistItems = ""
+                                    checklistColor = 0xFFFFEDDE.toInt(); checklistThemeId = 2; checklistHeaderColor = 0xFFFBAC47.toInt(); checklistLineColor = 0xFFFFD369.toInt(); checklistTextColor = 0xFF000000.toInt()
                                     showChecklistEditor = true
                                 },
                                 modifier = Modifier.fillMaxWidth().height(44.dp),
@@ -1426,6 +1471,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                                         editingChecklist = list
                                                         checklistTitle = list.title
                                                         checklistItems = list.items.lines().joinToString("\n") { if (it.startsWith("✓ ")) "[x] ${it.removePrefix("✓ ")}" else it }
+                                                        checklistColor = list.backgroundColor; checklistThemeId = list.themeId; checklistHeaderColor = list.headerColor; checklistLineColor = list.lineColor; checklistTextColor = list.textColor
                                                         showChecklistEditor = true
                                                     }
                                                 )
@@ -1807,50 +1853,57 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
         )
     }
 
+
     if (showNoteColorPicker) {
-        val noteColorOptions = listOf(
-            0xFFFFEDDE.toInt(), 0xFFE4F5FB.toInt(), 0xFFE2DCFA.toInt(),
-            0xFFE3F7ED.toInt(), 0xFFFFF1D9.toInt(), 0xFFFFFFFF.toInt(),
-            0xFFFCE4EC.toInt(), 0xFFE0F2F1.toInt(), 0xFFECEFF1.toInt(),
-            0xFFFFE0E6.toInt(), 0xFFE8EAF6.toInt(), 0xFFE0F7FA.toInt(),
-            0xFFF3E5F5.toInt(), 0xFFE8F5E9.toInt(), 0xFFFFF8E1.toInt(),
-            0xFFE1F5FE.toInt(), 0xFFFBE9E7.toInt(), 0xFFEDE7F6.toInt()
-        )
-        AlertDialog(
-            onDismissRequest = { showNoteColorPicker = false },
-            title = { Text(if (languageChoice == 1) "Warna latar catatan" else "Note background") },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    noteColorOptions.chunked(3).forEach { colorRow ->
-                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            colorRow.forEach { colorValue ->
-                                Surface(
-                                    modifier = Modifier.size(44.dp).clickable {
-                                        noteColor = colorValue
-                                        showNoteColorPicker = false
-                                    },
-                                    shape = androidx.compose.foundation.shape.CircleShape,
-                                    color = Color(colorValue),
-                                    border = androidx.compose.foundation.BorderStroke(
-                                        1.dp,
-                                        if (noteColor == colorValue) Color(0xFF2196F3) else Color(0xFFD0D4D8)
-                                    )
-                                ) {
-                                    Box(contentAlignment = androidx.compose.ui.Alignment.Center) {
-                                        if (noteColor == colorValue) Text("✓", color = Color(0xFF263238))
+        val activeThemeId = if (themeTargetChecklist) checklistThemeId else noteThemeId
+        val visibleThemes = editorThemes.filter { it.category == themeCategory }
+        Dialog(onDismissRequest = { showNoteColorPicker = false }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+            Box(modifier = Modifier.fillMaxSize(), contentAlignment = androidx.compose.ui.Alignment.BottomCenter) {
+                Column(modifier = Modifier.fillMaxWidth().height(273.dp).clip(RoundedCornerShape(topStart = 14.dp, topEnd = 14.dp)).background(Color.White)) {
+                    Row(modifier = Modifier.fillMaxWidth().height(56.dp).padding(start = 18.dp, end = 12.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                        Spacer(modifier = Modifier.weight(1f))
+                        Text("Theme & Color", fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF111111))
+                        Spacer(modifier = Modifier.weight(1f))
+                        IconButton(onClick = { showNoteColorPicker = false }, modifier = Modifier.size(40.dp)) { Icon(Icons.Default.Close, contentDescription = "Tutup", tint = Color(0xFF555555), modifier = Modifier.size(24.dp)) }
+                    }
+                    Row(modifier = Modifier.fillMaxWidth().height(44.dp).horizontalScroll(rememberScrollState()), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                        editorThemeCategories.forEach { name ->
+                            Column(modifier = Modifier.width(82.dp).fillMaxHeight().clickable { themeCategory = name }, horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally, verticalArrangement = Arrangement.Bottom) {
+                                Box(modifier = Modifier.weight(1f), contentAlignment = androidx.compose.ui.Alignment.Center) { Text(name, fontSize = 13.sp, color = if (themeCategory == name) Color(0xFF777777) else Color(0xFFAAAAAA), maxLines = 1) }
+                                Box(modifier = Modifier.fillMaxWidth().height(2.dp).background(if (themeCategory == name) Color(0xFF2196F3) else Color.Transparent))
+                            }
+                        }
+                    }
+                    Row(modifier = Modifier.fillMaxWidth().weight(1f).horizontalScroll(rememberScrollState()).padding(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        visibleThemes.forEach { theme ->
+                            val selectedTheme = activeThemeId == theme.id
+                            val previewBackground = if (theme.background == 0) 0xFFFFEDDE.toInt() else theme.background
+                            Column(modifier = Modifier.width(89.dp).height(143.dp).clip(RoundedCornerShape(8.dp))
+                                .border(if (selectedTheme) 2.dp else 1.dp, if (selectedTheme) Color(0xFF2196F3) else Color(0xFFE1E1E1), RoundedCornerShape(8.dp))
+                                .clickable {
+                                    if (themeTargetChecklist) {
+                                        checklistThemeId = theme.id; checklistColor = previewBackground; checklistHeaderColor = theme.header
+                                        checklistLineColor = if (theme.line == 0) 0xFFE8DCCB.toInt() else theme.line; checklistTextColor = theme.text
+                                    } else {
+                                        noteThemeId = theme.id; noteColor = previewBackground; noteHeaderColor = theme.header
+                                        noteLineColor = if (theme.line == 0) 0xFFE8DCCB.toInt() else theme.line; noteTextColor = theme.text
                                     }
+                                    showNoteColorPicker = false
+                                }) {
+                                Row(modifier = Modifier.fillMaxWidth().height(18.dp).background(Color(theme.header)).padding(horizontal = 5.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                    Text("‹", color = Color.White, fontSize = 11.sp); Spacer(modifier = Modifier.weight(1f))
+                                    Text("Flex Note", color = Color.White, fontSize = 5.sp); Spacer(modifier = Modifier.weight(1f)); Text("•••", color = Color.White, fontSize = 5.sp)
+                                }
+                                Column(modifier = Modifier.fillMaxSize().background(Color(previewBackground)).padding(horizontal = 7.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                                    Text("Edit judul", fontSize = 7.sp, color = Color(theme.text), fontWeight = FontWeight.SemiBold, maxLines = 1)
+                                    repeat(7) { HorizontalDivider(color = Color(if (theme.line == 0) 0xFFE8DCCB.toInt() else theme.line), thickness = 0.5.dp) }
                                 }
                             }
                         }
                     }
                 }
-            },
-            confirmButton = {
-                TextButton(onClick = { showNoteColorPicker = false }) {
-                    Text(if (languageChoice == 1) "Tutup" else "Close")
-                }
             }
-        )
+        }
     }
 
     if (showTextColorPicker) {
@@ -1985,10 +2038,10 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
             onDismissRequest = { keyboardController?.hide(); focusManager.clearFocus(); editingChecklist = null; showChecklistEditor = false },
             properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = true)
         ) {
-            Surface(modifier = Modifier.fillMaxSize(), color = Color.White) {
+            Surface(modifier = Modifier.fillMaxSize(), color = Color(checklistColor)) {
                 Column(modifier = Modifier.fillMaxSize().imePadding()) {
                     Row(
-                        modifier = Modifier.fillMaxWidth().height(40.dp).background(Color(0xFFFBAC47)).padding(horizontal = 4.dp),
+                        modifier = Modifier.fillMaxWidth().height(40.dp).background(Color(checklistHeaderColor)).padding(horizontal = 4.dp),
                         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
                     ) {
                         IconButton(onClick = { keyboardController?.hide(); focusManager.clearFocus(); editingChecklist = null; showChecklistEditor = false }, modifier = Modifier.size(36.dp)) {
@@ -2010,9 +2063,9 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                 try {
                                     val existing = editingChecklist
                                     if (existing == null) {
-                                        checklistDao.insert(ChecklistEntity(title = checklistTitle.trim(), items = lines))
+                                        checklistDao.insert(ChecklistEntity(title = checklistTitle.trim(), items = lines, backgroundColor = checklistColor, themeId = checklistThemeId, headerColor = checklistHeaderColor, lineColor = checklistLineColor, textColor = checklistTextColor))
                                     } else {
-                                        checklistDao.update(existing.copy(title = checklistTitle.trim(), items = lines, updatedAt = System.currentTimeMillis()))
+                                        checklistDao.update(existing.copy(title = checklistTitle.trim(), items = lines, backgroundColor = checklistColor, themeId = checklistThemeId, headerColor = checklistHeaderColor, lineColor = checklistLineColor, textColor = checklistTextColor, updatedAt = System.currentTimeMillis()))
                                     }
                                     // After a successful save, show the saved card in the Checklist section.
                                     selected = 1
@@ -2121,7 +2174,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                         checklistItems = updated.joinToString("\n")
                                     },
                                     modifier = Modifier.weight(1f).padding(vertical = 6.dp),
-                                    textStyle = TextStyle(fontSize = 14.sp, color = Color(0xFF665B52), lineHeight = 20.sp),
+                                    textStyle = TextStyle(fontSize = 14.sp, color = Color(checklistTextColor), lineHeight = 20.sp),
                                     singleLine = true,
                                     decorationBox = { inner ->
                                         if (label.isEmpty()) Text("Tulis item checklist…", color = Color(0xFFB4A99B), fontSize = 14.sp)
@@ -2162,7 +2215,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                     Icon(Icons.Default.DeleteOutline, contentDescription = "Hapus item", tint = Color(0xFF9A6A45), modifier = Modifier.size(18.dp))
                                 }
                             }
-                            if (index < draftRows.lastIndex) HorizontalDivider(color = Color(0xFFE8DCCB), thickness = 0.5.dp)
+                            if (index < draftRows.lastIndex) HorizontalDivider(color = Color(checklistLineColor), thickness = 0.5.dp)
                         }
                         TextButton(
                             onClick = {
@@ -2180,6 +2233,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         horizontalArrangement = Arrangement.SpaceEvenly,
                         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
                     ) {
+                        IconButton(onClick = { themeTargetChecklist = true; themeCategory = "Warna"; showNoteColorPicker = true }, modifier = Modifier.size(36.dp)) { Icon(Icons.Default.Palette, contentDescription = "Theme & Color", tint = Color(checklistHeaderColor)) }
                         IconButton(onClick = { checklistItems = if (checklistItems.isBlank()) "[ ] " else checklistItems + "\n[ ] " }, modifier = Modifier.size(36.dp)) {
                             Icon(Icons.Default.CheckBox, contentDescription = "Checklist item", tint = Color(0xFF676F91))
                         }
@@ -2205,7 +2259,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
             Surface(modifier = Modifier.fillMaxSize(), color = Color(noteColor)) {
                 Column(modifier = Modifier.fillMaxSize().imePadding()) {
                     Row(
-                        modifier = Modifier.fillMaxWidth().height(40.dp).background(Color(0xFFFBAC47)).padding(horizontal = 4.dp),
+                        modifier = Modifier.fillMaxWidth().height(40.dp).background(Color(noteHeaderColor)).padding(horizontal = 4.dp),
                         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
                     ) {
                         IconButton(onClick = { keyboardController?.hide(); focusManager.clearFocus(); showEditor = false }, modifier = Modifier.size(36.dp)) {
@@ -2227,6 +2281,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                         val id = dao.insert(NoteEntity(
                                             title = savedTitle, body = savedBody, category = savedCategory,
                                             backgroundColor = noteColor, reminderAt = savedReminder,
+                                            themeId = noteThemeId, headerColor = noteHeaderColor, lineColor = noteLineColor, textColor = noteTextColor,
                                             bodyFontSize = bodyFontSize, bodySpans = savedSpans
                                         ))
                                         runCatching { ReminderScheduler.schedule(context, id, savedTitle, savedBody, savedReminder) }
@@ -2318,7 +2373,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         value = title,
                         onValueChange = { title = it },
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-                        textStyle = TextStyle(fontSize = 16.sp, color = Color(0xFF5D5148), fontWeight = androidx.compose.ui.text.font.FontWeight.Medium),
+                        textStyle = TextStyle(fontSize = 16.sp, color = Color(noteTextColor), fontWeight = androidx.compose.ui.text.font.FontWeight.Medium),
                         singleLine = true,
                         decorationBox = { inner -> if (title.isEmpty()) Text(tr("Title", languageChoice), color = Color(0xFFB4A99B), fontSize = 16.sp); inner() }
                     )
@@ -2326,7 +2381,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         value = bodyField,
                         onValueChange = { bodyField = it; body = it.text },
                         modifier = Modifier.fillMaxWidth().weight(1f).padding(horizontal = 16.dp, vertical = 4.dp).verticalScroll(rememberScrollState()),
-                        textStyle = TextStyle(fontSize = bodyFontSize.sp, color = Color(0xFF665B52), lineHeight = (bodyFontSize * 1.75f).sp),
+                        textStyle = TextStyle(fontSize = bodyFontSize.sp, color = Color(noteTextColor), lineHeight = (bodyFontSize * 1.75f).sp),
                         decorationBox = { inner ->
                             Column {
                                 if (body.isEmpty()) Text(tr("Write a note…", languageChoice), color = Color(0xFFB4A99B), fontSize = 16.sp)
@@ -2354,7 +2409,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         horizontalArrangement = Arrangement.SpaceEvenly,
                         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
                     ) {
-                        IconButton(onClick = { showNoteColorPicker = true }, modifier = Modifier.size(36.dp)) { Icon(Icons.Default.Palette, contentDescription = "Note background", tint = Color(0xFF676F91)) }
+                        IconButton(onClick = { themeTargetChecklist = false; themeCategory = "Warna"; showNoteColorPicker = true }, modifier = Modifier.size(36.dp)) { Icon(Icons.Default.Palette, contentDescription = "Theme & Color", tint = Color(noteHeaderColor)) }
                         IconButton(onClick = { insertAtBodyCursor("\n") }, modifier = Modifier.size(36.dp)) { Icon(Icons.Default.KeyboardReturn, contentDescription = "New line", tint = Color(0xFF676F91)) }
                         IconButton(onClick = { insertAtBodyCursor("\n• ") }, modifier = Modifier.size(36.dp)) { Image(painter = painterResource(R.drawable.fly_text_bullet), contentDescription = "Bulleted list", modifier = Modifier.size(22.dp)) }
                         IconButton(onClick = { insertAtBodyCursor("\n1. ") }, modifier = Modifier.size(36.dp)) { Image(painter = painterResource(R.drawable.fly_text_numbered), contentDescription = "Numbered list", modifier = Modifier.size(22.dp)) }

@@ -80,8 +80,8 @@ abstract class FlexNoteDatabase : RoomDatabase() {
         private val MIGRATION_11_12 = object : Migration(11, 12) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("ALTER TABLE notes ADD COLUMN themeId INTEGER NOT NULL DEFAULT 2")
-                db.execSQL("ALTER TABLE notes ADD COLUMN headerColor INTEGER NOT NULL DEFAULT -283325")
-                db.execSQL("ALTER TABLE notes ADD COLUMN lineColor INTEGER NOT NULL DEFAULT -10651")
+                db.execSQL("ALTER TABLE notes ADD COLUMN headerColor INTEGER NOT NULL DEFAULT -283577")
+                db.execSQL("ALTER TABLE notes ADD COLUMN lineColor INTEGER NOT NULL DEFAULT -11415")
                 db.execSQL("ALTER TABLE notes ADD COLUMN textColor INTEGER NOT NULL DEFAULT -16777216")
                 db.execSQL("ALTER TABLE checklists ADD COLUMN backgroundColor INTEGER NOT NULL DEFAULT -4642")
                 db.execSQL("ALTER TABLE checklists ADD COLUMN themeId INTEGER NOT NULL DEFAULT 2")
