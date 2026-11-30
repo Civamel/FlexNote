@@ -43,6 +43,12 @@ abstract class FlexNoteDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_6_7 = object : Migration(6, 7) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE notes ADD COLUMN backgroundColor INTEGER NOT NULL DEFAULT -4642")
+            }
+        }
+
         @Volatile private var INSTANCE: FlexNoteDatabase? = null
 
         fun getInstance(context: Context): FlexNoteDatabase =
