@@ -282,7 +282,30 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         }
                     }
                 }
-                else -> Text("Settings will be added here.")
+                else -> {
+                    Text("Flex Note – Smart Notepad", style = MaterialTheme.typography.titleLarge)
+                    Text("A simple space for notes, ideas, and checklists.")
+                    Card(modifier = Modifier.fillMaxWidth()) {
+                        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text("Your data", style = MaterialTheme.typography.titleMedium)
+                            Text("Notes and checklists are stored locally on this device. They remain available when you reopen the app.")
+                        }
+                    }
+                    Card(modifier = Modifier.fillMaxWidth()) {
+                        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text("Appearance", style = MaterialTheme.typography.titleMedium)
+                            Text("Current theme: ${themeNames[themeChoice]}")
+                            TextButton(onClick = { selected = 2 }) { Text("Change theme") }
+                        }
+                    }
+                    Card(modifier = Modifier.fillMaxWidth()) {
+                        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text("About Flex Note", style = MaterialTheme.typography.titleMedium)
+                            Text("Organize everyday thoughts with notes, categories, archives, and checklists.")
+                            Text("Version 1.0")
+                        }
+                    }
+                }
             }
         }
     }
