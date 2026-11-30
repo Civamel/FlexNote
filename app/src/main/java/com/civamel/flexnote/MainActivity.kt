@@ -1344,6 +1344,12 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                     is ChecklistEntity -> Color(item.backgroundColor)
                                     else -> Color.White
                                 }
+                                val cardHeaderColor = when (item) {
+                                    is NoteEntity -> item.headerColor
+                                    is ChecklistEntity -> item.headerColor
+                                    else -> 0xFFFBAC47.toInt()
+                                }
+                                val cardTextColor = readableTextColor(cardColor.value.toLong().toInt())
                                 Card(
                                     modifier = Modifier.fillMaxWidth().height(110.dp).clickable {
                                         when (item) {
@@ -1367,7 +1373,13 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                     elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 3.dp),
                                     colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = cardColor)
                                 ) {
-                                    Column(modifier = Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 7.dp)) {
+                                    Column(modifier = Modifier.fillMaxSize()) {
+                                        // The narrow top band mirrors the selected editor theme for this individual note/checklist.
+                                        Box(
+                                            modifier = Modifier.fillMaxWidth().height(18.dp)
+                                                .background(Color(cardHeaderColor))
+                                        )
+                                        Column(modifier = Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 6.dp)) {
                                         Row(
                                             modifier = Modifier.fillMaxWidth().height(30.dp),
                                             verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
@@ -1475,6 +1487,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                             color = Color(0xFF686868),
                                             style = TextStyle(fontSize = 9.sp)
                                         )
+                                        }
                                     }
                                 }
                             }
@@ -2133,16 +2146,40 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
 
     if (showChecklistEditor) {
         Dialog(
-            onDismissRequest = { keyboardController?.hide(); focusManager.clearFocus(); editingChecklist = null; showChecklistEditor = false },
-            properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = true)
+            onDismissRequest = {
+                keyboardController?.hide()
+                focusManager.clearFocus()
+                editingChecklist = null
+                showChecklistEditor = false
+            },
+            properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
         ) {
+            BackHandler(enabled = true) {
+                if (imeVisible) {
+                    keyboardController?.hide()
+                    focusManager.clearFocus()
+                } else {
+                    focusManager.clearFocus()
+                    editingChecklist = null
+                    showChecklistEditor = false
+                }
+            }
             Surface(modifier = Modifier.fillMaxSize(), color = Color(checklistColor)) {
                 Column(modifier = Modifier.fillMaxSize().imePadding()) {
                     Row(
                         modifier = Modifier.fillMaxWidth().height(40.dp).background(Color(checklistHeaderColor)).padding(horizontal = 4.dp),
                         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
                     ) {
-                        IconButton(onClick = { keyboardController?.hide(); focusManager.clearFocus(); editingChecklist = null; showChecklistEditor = false }, modifier = Modifier.size(36.dp)) {
+                        IconButton(onClick = {
+                            if (imeVisible) {
+                                keyboardController?.hide()
+                                focusManager.clearFocus()
+                            } else {
+                                focusManager.clearFocus()
+                                editingChecklist = null
+                                showChecklistEditor = false
+                            }
+                        }, modifier = Modifier.size(36.dp)) {
                             Icon(Icons.Default.ArrowBack, contentDescription = tr("Back", languageChoice), tint = Color(readableTextColor(checklistHeaderColor)))
                         }
                         Spacer(modifier = Modifier.weight(1f))
@@ -2353,16 +2390,37 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
 
     if (showEditor) {
         Dialog(
-            onDismissRequest = { keyboardController?.hide(); focusManager.clearFocus(); showEditor = false },
-            properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = true)
+            onDismissRequest = {
+                keyboardController?.hide()
+                focusManager.clearFocus()
+                showEditor = false
+            },
+            properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
         ) {
+            BackHandler(enabled = true) {
+                if (imeVisible) {
+                    keyboardController?.hide()
+                    focusManager.clearFocus()
+                } else {
+                    focusManager.clearFocus()
+                    showEditor = false
+                }
+            }
             Surface(modifier = Modifier.fillMaxSize(), color = Color(noteColor)) {
                 Column(modifier = Modifier.fillMaxSize().imePadding()) {
                     Row(
                         modifier = Modifier.fillMaxWidth().height(40.dp).background(Color(noteHeaderColor)).padding(horizontal = 4.dp),
                         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
                     ) {
-                        IconButton(onClick = { keyboardController?.hide(); focusManager.clearFocus(); showEditor = false }, modifier = Modifier.size(36.dp)) {
+                        IconButton(onClick = {
+                            if (imeVisible) {
+                                keyboardController?.hide()
+                                focusManager.clearFocus()
+                            } else {
+                                focusManager.clearFocus()
+                                showEditor = false
+                            }
+                        }, modifier = Modifier.size(36.dp)) {
                             Icon(Icons.Default.ArrowBack, contentDescription = tr("Back", languageChoice), tint = Color(readableTextColor(noteHeaderColor)))
                         }
                         Spacer(modifier = Modifier.weight(1f))
