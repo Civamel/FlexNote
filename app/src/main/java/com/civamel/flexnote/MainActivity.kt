@@ -385,6 +385,100 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
     }
 
 
+    val backupLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        if (uri != null) {
+            scope.launch {
+                val outcome = runCatching {
+                    val backup = org.json.JSONObject().apply {
+                        put("formatVersion", 1)
+                        put("exportedAt", System.currentTimeMillis())
+                        put("notes", org.json.JSONArray().apply {
+                            dao.getAll().forEach { note ->
+                                put(org.json.JSONObject().apply {
+                                    put("id", note.id)
+                                    put("title", note.title)
+                                    put("body", note.body)
+                                    put("updatedAt", note.updatedAt)
+                                    put("isPinned", note.isPinned)
+                                    put("isArchived", note.isArchived)
+                                    put("category", note.category)
+                                    put("isDeleted", note.isDeleted)
+                                })
+                            }
+                        })
+                        put("checklists", org.json.JSONArray().apply {
+                            checklistDao.getAll().forEach { list ->
+                                put(org.json.JSONObject().apply {
+                                    put("id", list.id)
+                                    put("title", list.title)
+                                    put("items", list.items)
+                                    put("updatedAt", list.updatedAt)
+                                    put("isDeleted", list.isDeleted)
+                                })
+                            }
+                        })
+                    }
+                    val output = context.contentResolver.openOutputStream(uri) ?: error("File tujuan tidak dapat dibuka.")
+                    output.bufferedWriter().use { it.write(backup.toString(2)) }
+                }
+                drawerNotice = if (outcome.isSuccess) {
+                    "Cadangan Flex Note berhasil dibuat."
+                } else {
+                    "Gagal membuat cadangan: ${outcome.exceptionOrNull()?.message ?: "kesalahan tidak diketahui"}"
+                }
+            }
+        }
+    }
+
+    val restoreLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            scope.launch {
+                val outcome = runCatching {
+                    val raw = context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
+                        ?: error("File cadangan tidak dapat dibaca.")
+                    val backup = org.json.JSONObject(raw)
+                    val noteArray = backup.optJSONArray("notes") ?: org.json.JSONArray()
+                    val checklistArray = backup.optJSONArray("checklists") ?: org.json.JSONArray()
+                    if (!backup.has("notes") && !backup.has("checklists")) error("Format file cadangan tidak dikenali.")
+
+                    val importedNotes = buildList {
+                        for (index in 0 until noteArray.length()) {
+                            val item = noteArray.getJSONObject(index)
+                            add(NoteEntity(
+                                id = item.optLong("id"),
+                                title = item.optString("title"),
+                                body = item.optString("body"),
+                                updatedAt = item.optLong("updatedAt", System.currentTimeMillis()),
+                                isPinned = item.optBoolean("isPinned"),
+                                isArchived = item.optBoolean("isArchived"),
+                                category = item.optString("category", "Umum"),
+                                isDeleted = item.optBoolean("isDeleted")
+                            ))
+                        }
+                    }
+                    val importedChecklists = buildList {
+                        for (index in 0 until checklistArray.length()) {
+                            val item = checklistArray.getJSONObject(index)
+                            add(ChecklistEntity(
+                                id = item.optLong("id"),
+                                title = item.optString("title"),
+                                items = item.optString("items"),
+                                updatedAt = item.optLong("updatedAt", System.currentTimeMillis()),
+                                isDeleted = item.optBoolean("isDeleted")
+                            ))
+                        }
+                    }
+                    if (importedNotes.isNotEmpty()) dao.insertAll(importedNotes)
+                    if (importedChecklists.isNotEmpty()) checklistDao.insertAll(importedChecklists)
+                    "Pemulihan selesai: ${importedNotes.size} catatan dan ${importedChecklists.size} checklist diproses."
+                }
+                drawerNotice = outcome.getOrElse {
+                    "Gagal memulihkan data: ${it.message ?: "format file tidak valid"}"
+                }
+            }
+        }
+    }
+
     ModalNavigationDrawer(
         drawerState = drawerState,
         gesturesEnabled = !showEditor && !showChecklistEditor,
@@ -430,13 +524,14 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         selected = 3
                         drawerNotice = "Sinkronisasi akun belum tersedia. Catatan saat ini tersimpan di perangkat."
                     }
-                    DrawerMenuRow(Icons.Default.CloudUpload, "Cadangkan Data", showDot = true) {
+                    DrawerMenuRow(Icons.Default.CloudUpload, "Cadangkan Data") {
                         scope.launch { drawerState.close() }
-                        drawerNotice = "Fitur pencadangan data sedang disiapkan."
+                        val stamp = java.text.SimpleDateFormat("yyyyMMdd-HHmm", java.util.Locale.getDefault()).format(java.util.Date())
+                        backupLauncher.launch("FlexNote-backup-$stamp.json")
                     }
-                    DrawerMenuRow(Icons.Default.CloudDownload, "Pulihkan Data", showDot = true) {
+                    DrawerMenuRow(Icons.Default.CloudDownload, "Pulihkan Data") {
                         scope.launch { drawerState.close() }
-                        drawerNotice = "Fitur pemulihan data sedang disiapkan."
+                        restoreLauncher.launch(arrayOf("application/json", "text/plain"))
                     }
                     DrawerMenuRow(Icons.Default.Folder, "Kategori") {
                         scope.launch { drawerState.close() }
