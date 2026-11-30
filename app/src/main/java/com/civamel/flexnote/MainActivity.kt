@@ -18,6 +18,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextDecoration
@@ -424,6 +425,20 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
     val categories = listOf("All") + notes.filter { !it.isDeleted }.map { it.category }.filter { it.isNotBlank() }.distinct().sorted()
     val filteredNotes = notes.filter { !it.isDeleted && it.isArchived == showArchived && (selectedCategory == "All" || it.category == selectedCategory) && (it.title.contains(noteSearch, ignoreCase = true) || it.body.contains(noteSearch, ignoreCase = true)) }.let { filtered -> if (sortAlphabetically) filtered.sortedBy { it.title.lowercase() } else filtered.sortedWith(compareByDescending<NoteEntity> { it.isPinned }.thenByDescending { it.updatedAt }) }
 
+    fun insertAtBodyCursor(inserted: String) {
+        val current = bodyField
+        val start = minOf(current.selection.start, current.selection.end).coerceIn(0, current.text.length)
+        val end = maxOf(current.selection.start, current.selection.end).coerceIn(0, current.text.length)
+        val updated = buildAnnotatedString {
+            append(current.annotatedString.subSequence(0, start))
+            append(inserted)
+            append(current.annotatedString.subSequence(end, current.text.length))
+        }
+        val cursor = start + inserted.length
+        bodyField = current.copy(annotatedString = updated, selection = TextRange(cursor))
+        body = updated.text
+    }
+
     fun applyInlineStyle(kind: String) {
         val selection = bodyField.selection
         val start = minOf(selection.start, selection.end)
@@ -475,7 +490,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
         if (!spokenText.isNullOrBlank()) {
             if (!showEditor) startNewNote()
             if (title.isBlank()) title = tr("AI Voice Note", languageChoice)
-            body = if (body.isBlank()) spokenText else "$body\n$spokenText"
+            insertAtBodyCursor(if (bodyField.text.isBlank()) spokenText else "\n$spokenText")
         }
     }
 
@@ -1431,9 +1446,9 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
                     ) {
                         TextButton(onClick = { showNoteColorPicker = true }) { Icon(Icons.Default.Palette, contentDescription = "Choose note background", tint = Color(0xFF59627A)) }
-                        TextButton(onClick = { body += "\n" }) { Text("↵", fontSize = 22.sp, color = Color(0xFF59627A)) }
-                        TextButton(onClick = { body = body + "\n• " }) { Text("•", fontSize = 24.sp, color = Color(0xFF59627A)) }
-                        TextButton(onClick = { body = body + "\n1. " }) { Text("1.", fontSize = 20.sp, color = Color(0xFF59627A)) }
+                        TextButton(onClick = { insertAtBodyCursor("\n") }) { Text("↵", fontSize = 22.sp, color = Color(0xFF59627A)) }
+                        TextButton(onClick = { insertAtBodyCursor("\n• ") }) { Text("•", fontSize = 24.sp, color = Color(0xFF59627A)) }
+                        TextButton(onClick = { insertAtBodyCursor("\n1. ") }) { Text("1.", fontSize = 20.sp, color = Color(0xFF59627A)) }
                         TextButton(onClick = {
                             val voiceIntent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
                                 putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
