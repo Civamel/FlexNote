@@ -15,6 +15,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Archive
+import androidx.compose.material.icons.filled.Unarchive
 import androidx.compose.material.icons.filled.CheckBox
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Description
@@ -92,7 +94,8 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
     var title by remember { mutableStateOf("") }
     var body by remember { mutableStateOf("") }
     var noteSearch by remember { mutableStateOf("") }
-    val filteredNotes = notes.filter { it.title.contains(noteSearch, ignoreCase = true) || it.body.contains(noteSearch, ignoreCase = true) }
+    var showArchived by remember { mutableStateOf(false) }
+    val filteredNotes = notes.filter { it.isArchived == showArchived && (it.title.contains(noteSearch, ignoreCase = true) || it.body.contains(noteSearch, ignoreCase = true)) }
 
     fun startNewNote() {
         editing = null
@@ -150,9 +153,9 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
             )
             when (selected) {
                 0 -> {
-                    OutlinedTextField(value = noteSearch, onValueChange = { noteSearch = it }, label = { Text("Search notes") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {\n                        TextButton(onClick = { showArchived = false }) { Text("Notes") }\n                        TextButton(onClick = { showArchived = true }) { Text("Archive") }\n                    }\n                    OutlinedTextField(value = noteSearch, onValueChange = { noteSearch = it }, label = { Text("Search notes") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
                     if (filteredNotes.isEmpty()) {
-                        Text(if (noteSearch.isBlank()) "No notes yet. Tap + to create your first note." else "No matching notes found.")
+                        Text(if (showArchived) "No archived notes." else if (noteSearch.isBlank()) "No notes yet. Tap + to create your first note." else "No matching notes found.")
                     } else {
                     LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         items(filteredNotes, key = { it.id }) { note ->
