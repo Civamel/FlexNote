@@ -301,6 +301,8 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
     var editingChecklist by remember { mutableStateOf<ChecklistEntity?>(null) }
     var pendingDeleteChecklist by remember { mutableStateOf<ChecklistEntity?>(null) }
     var pendingDeleteNote by remember { mutableStateOf<NoteEntity?>(null) }
+    var pendingPermanentChecklist by remember { mutableStateOf<ChecklistEntity?>(null) }
+    var pendingPermanentNote by remember { mutableStateOf<NoteEntity?>(null) }
     var checklistTitle by remember { mutableStateOf("") }
     var checklistSearch by remember { mutableStateOf("") }
     var checklistItems by remember { mutableStateOf("") }
@@ -314,8 +316,8 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
     var showArchived by remember { mutableStateOf(false) }
     var selectedCategory by remember { mutableStateOf("All") }
     var sortAlphabetically by remember { mutableStateOf(false) }
-    val categories = listOf("All") + notes.map { it.category }.filter { it.isNotBlank() }.distinct().sorted()
-    val filteredNotes = notes.filter { it.isArchived == showArchived && (selectedCategory == "All" || it.category == selectedCategory) && (it.title.contains(noteSearch, ignoreCase = true) || it.body.contains(noteSearch, ignoreCase = true)) }.let { filtered -> if (sortAlphabetically) filtered.sortedBy { it.title.lowercase() } else filtered.sortedWith(compareByDescending<NoteEntity> { it.isPinned }.thenByDescending { it.updatedAt }) }
+    val categories = listOf("All") + notes.filter { !it.isDeleted }.map { it.category }.filter { it.isNotBlank() }.distinct().sorted()
+    val filteredNotes = notes.filter { !it.isDeleted && it.isArchived == showArchived && (selectedCategory == "All" || it.category == selectedCategory) && (it.title.contains(noteSearch, ignoreCase = true) || it.body.contains(noteSearch, ignoreCase = true)) }.let { filtered -> if (sortAlphabetically) filtered.sortedBy { it.title.lowercase() } else filtered.sortedWith(compareByDescending<NoteEntity> { it.isPinned }.thenByDescending { it.updatedAt }) }
 
     fun startNewNote() {
         editing = null
@@ -378,8 +380,8 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     }
                     DrawerMenuRow(Icons.Default.Delete, "Sampah") {
                         scope.launch { drawerState.close() }
-                        showArchived = true
-                        selected = 0
+                        showArchived = false
+                        selected = 4
                     }
                     DrawerMenuRow(Icons.Default.Sync, "Sinkronkan akun") {
                         scope.launch { drawerState.close() }
@@ -511,6 +513,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     text = when (selected) {
                         1 -> tr("Your checklists", languageChoice)
                         2 -> tr("Choose your style", languageChoice)
+                        4 -> "Sampah"
                         else -> tr("Settings", languageChoice)
                     },
                     style = MaterialTheme.typography.headlineSmall
@@ -519,7 +522,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
             when (selected) {
                 0 -> {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                        listOf("All", "Pekerjaan", "Pribadi").forEach { categoryName ->
+                        categories.forEach { categoryName ->
                             val active = selectedCategory == categoryName
                             androidx.compose.material3.Surface(
                                 modifier = Modifier.weight(1f).clickable { selectedCategory = categoryName },
@@ -580,7 +583,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                                     context.startActivity(Intent.createChooser(sendIntent, tr("Share", languageChoice)))
                                                     noteMenuId = -1
                                                 })
-                                                DropdownMenuItem(text = { Text(tr("Delete", languageChoice)) }, onClick = { noteMenuId = -1; pendingDeleteNote = note })
+                                                DropdownMenuItem(text = { Text("Pindahkan ke Sampah") }, onClick = { noteMenuId = -1; pendingDeleteNote = note })
                                             }
                                         }
                                     }
@@ -602,7 +605,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true
                     )
-                    val visibleChecklists = checklists.filter { it.title.contains(checklistSearch, ignoreCase = true) || it.items.contains(checklistSearch, ignoreCase = true) }
+                    val visibleChecklists = checklists.filter { !it.isDeleted && (it.title.contains(checklistSearch, ignoreCase = true) || it.items.contains(checklistSearch, ignoreCase = true)) }
                     if (visibleChecklists.isEmpty()) {
                         Text(if (checklists.isEmpty()) tr("No checklists yet. Tap + to create one.", languageChoice) else tr("No matching checklists found.", languageChoice))
                     } else {
@@ -626,7 +629,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                         }) { Text(tr("Share", languageChoice)) }
                                         TextButton(onClick = { editingChecklist = list; checklistTitle = list.title; checklistItems = list.items.lines().joinToString("\n") { if (it.startsWith("✓ ")) "[x] ${it.removePrefix("✓ ")}" else "[ ] $it" }; showChecklistEditor = true }) { Text(tr("Edit", languageChoice)) }
                                         IconButton(onClick = { pendingDeleteChecklist = list }) {
-                                            Icon(Icons.Default.Delete, contentDescription = tr("Delete", languageChoice))
+                                            Icon(Icons.Default.Delete, contentDescription = "Pindahkan ke Sampah")
                                         }
                                     }
                                     val checklistLines = list.items.lines().filter { it.isNotBlank() }
@@ -668,6 +671,50 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                             }
                         }
                     }
+                    }
+                }
+                4 -> {
+                    val trashedNotes = notes.filter { it.isDeleted }.sortedByDescending { it.updatedAt }
+                    val trashedChecklists = checklists.filter { it.isDeleted }.sortedByDescending { it.updatedAt }
+                    if (trashedNotes.isEmpty() && trashedChecklists.isEmpty()) {
+                        Text("Sampah kosong. Catatan atau checklist yang dihapus akan muncul di sini.")
+                    } else {
+                        LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            if (trashedNotes.isNotEmpty()) {
+                                item { Text("CATATAN", style = MaterialTheme.typography.labelLarge, color = Color(0xFF777777)) }
+                                items(trashedNotes, key = { "note-${it.id}" }) { note ->
+                                    Card(modifier = Modifier.fillMaxWidth()) {
+                                        Column(modifier = Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                            Text(note.title.ifBlank { "Tanpa judul" }, style = MaterialTheme.typography.titleMedium)
+                                            if (note.body.isNotBlank()) Text(note.body, maxLines = 2, style = MaterialTheme.typography.bodyMedium)
+                                            Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
+                                                TextButton(onClick = {
+                                                    scope.launch { dao.update(note.copy(isDeleted = false, isArchived = false, updatedAt = System.currentTimeMillis())) }
+                                                }) { Text("Pulihkan") }
+                                                TextButton(onClick = { pendingPermanentNote = note }) { Text("Hapus permanen", color = Color(0xFFB3261E)) }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            if (trashedChecklists.isNotEmpty()) {
+                                item { Text("CHECKLIST", style = MaterialTheme.typography.labelLarge, color = Color(0xFF777777)) }
+                                items(trashedChecklists, key = { "checklist-${it.id}" }) { list ->
+                                    Card(modifier = Modifier.fillMaxWidth()) {
+                                        Column(modifier = Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                            Text(list.title.ifBlank { "Checklist tanpa judul" }, style = MaterialTheme.typography.titleMedium)
+                                            Text(list.items.lines().filter { it.isNotBlank() }.take(3).joinToString(" • ") { it.removePrefix("✓ ") }, maxLines = 2)
+                                            Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
+                                                TextButton(onClick = {
+                                                    scope.launch { checklistDao.update(list.copy(isDeleted = false, updatedAt = System.currentTimeMillis())) }
+                                                }) { Text("Pulihkan") }
+                                                TextButton(onClick = { pendingPermanentChecklist = list }) { Text("Hapus permanen", color = Color(0xFFB3261E)) }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
                 2 -> {
@@ -749,14 +796,14 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
     if (pendingDeleteNote != null) {
         AlertDialog(
             onDismissRequest = { pendingDeleteNote = null },
-            title = { Text(tr("Delete note?", languageChoice)) },
-            text = { Text(tr("This note will be permanently deleted.", languageChoice)) },
+            title = { Text("Pindahkan catatan ke Sampah?") },
+            text = { Text("Catatan masih dapat dipulihkan nanti dari menu Sampah.") },
             confirmButton = {
                 Button(onClick = {
                     val noteToDelete = pendingDeleteNote
                     pendingDeleteNote = null
-                    if (noteToDelete != null) scope.launch { dao.delete(noteToDelete) }
-                }) { Text(tr("Delete", languageChoice)) }
+                    if (noteToDelete != null) scope.launch { dao.update(noteToDelete.copy(isDeleted = true, updatedAt = System.currentTimeMillis())) }
+                }) { Text("Pindahkan") }
             },
             dismissButton = { TextButton(onClick = { pendingDeleteNote = null }) { Text(tr("Cancel", languageChoice)) } }
         )
@@ -765,16 +812,48 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
     if (pendingDeleteChecklist != null) {
         AlertDialog(
             onDismissRequest = { pendingDeleteChecklist = null },
-            title = { Text(tr("Delete checklist?", languageChoice)) },
-            text = { Text(tr("This checklist will be permanently deleted.", languageChoice)) },
+            title = { Text("Pindahkan checklist ke Sampah?") },
+            text = { Text("Checklist masih dapat dipulihkan nanti dari menu Sampah.") },
             confirmButton = {
                 Button(onClick = {
                     val checklistToDelete = pendingDeleteChecklist
                     pendingDeleteChecklist = null
-                    if (checklistToDelete != null) scope.launch { checklistDao.delete(checklistToDelete) }
-                }) { Text(tr("Delete", languageChoice)) }
+                    if (checklistToDelete != null) scope.launch { checklistDao.update(checklistToDelete.copy(isDeleted = true, updatedAt = System.currentTimeMillis())) }
+                }) { Text("Pindahkan") }
             },
             dismissButton = { TextButton(onClick = { pendingDeleteChecklist = null }) { Text(tr("Cancel", languageChoice)) } }
+        )
+    }
+
+    if (pendingPermanentNote != null) {
+        AlertDialog(
+            onDismissRequest = { pendingPermanentNote = null },
+            title = { Text("Hapus catatan permanen?") },
+            text = { Text("Catatan ini tidak dapat dipulihkan setelah dihapus.") },
+            confirmButton = {
+                Button(onClick = {
+                    val item = pendingPermanentNote
+                    pendingPermanentNote = null
+                    if (item != null) scope.launch { dao.delete(item) }
+                }) { Text("Hapus permanen") }
+            },
+            dismissButton = { TextButton(onClick = { pendingPermanentNote = null }) { Text("Batal") } }
+        )
+    }
+
+    if (pendingPermanentChecklist != null) {
+        AlertDialog(
+            onDismissRequest = { pendingPermanentChecklist = null },
+            title = { Text("Hapus checklist permanen?") },
+            text = { Text("Checklist ini tidak dapat dipulihkan setelah dihapus.") },
+            confirmButton = {
+                Button(onClick = {
+                    val item = pendingPermanentChecklist
+                    pendingPermanentChecklist = null
+                    if (item != null) scope.launch { checklistDao.delete(item) }
+                }) { Text("Hapus permanen") }
+            },
+            dismissButton = { TextButton(onClick = { pendingPermanentChecklist = null }) { Text("Batal") } }
         )
     }
 
