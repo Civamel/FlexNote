@@ -91,6 +91,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
     var pendingDeleteChecklist by remember { mutableStateOf<ChecklistEntity?>(null) }
     var pendingDeleteNote by remember { mutableStateOf<NoteEntity?>(null) }
     var checklistTitle by remember { mutableStateOf("") }
+    var checklistSearch by remember { mutableStateOf("") }
     var checklistItems by remember { mutableStateOf("") }
     val scope = rememberCoroutineScope()
     var editing by remember { mutableStateOf<NoteEntity?>(null) }
@@ -226,11 +227,20 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     }
                     }
                 }
-                1 -> if (checklists.isEmpty()) {
-                    Text("No checklists yet. Tap + to create one.")
-                } else {
+                1 -> {
+                    OutlinedTextField(
+                        value = checklistSearch,
+                        onValueChange = { checklistSearch = it },
+                        label = { Text("Search checklists") },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true
+                    )
+                    val visibleChecklists = checklists.filter { it.title.contains(checklistSearch, ignoreCase = true) || it.items.contains(checklistSearch, ignoreCase = true) }
+                    if (visibleChecklists.isEmpty()) {
+                        Text(if (checklists.isEmpty()) "No checklists yet. Tap + to create one." else "No matching checklists found.")
+                    } else {
                     LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        items(checklists, key = { it.id }) { list ->
+                        items(visibleChecklists, key = { it.id }) { list ->
                             Card(modifier = Modifier.fillMaxWidth()) {
                                 Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                     Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
@@ -290,6 +300,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                 }
                             }
                         }
+                    }
                     }
                 }
                 2 -> {
