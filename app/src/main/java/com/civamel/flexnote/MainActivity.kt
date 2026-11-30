@@ -445,6 +445,8 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
     val notes by dao.observeAll().collectAsState(initial = emptyList())
     val checklists by checklistDao.observeAll().collectAsState(initial = emptyList())
     var showChecklistEditor by remember { mutableStateOf(false) }
+    var isSavingChecklist by remember { mutableStateOf(false) }
+    var isSavingNote by remember { mutableStateOf(false) }
     var checklistEditorMenuExpanded by remember { mutableStateOf(false) }
     var editingChecklist by remember { mutableStateOf<ChecklistEntity?>(null) }
     var pendingDeleteChecklist by remember { mutableStateOf<ChecklistEntity?>(null) }
@@ -1735,7 +1737,9 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                             Icon(Icons.Default.ArrowBack, contentDescription = tr("Back", languageChoice), tint = Color(0xFFFFF3D6))
                         }
                         Spacer(modifier = Modifier.weight(1f))
-                        TextButton(onClick = {
+                        TextButton(enabled = !isSavingChecklist, onClick = {
+                            if (isSavingChecklist) return@TextButton
+                            isSavingChecklist = true
                             val lines = checklistItems.lines().map { it.trim() }.filter { it.isNotEmpty() }.joinToString("\n") { line ->
                                 when {
                                     line.startsWith("[x] ", ignoreCase = true) -> "✓ ${line.substring(4).trim()}"
@@ -1758,9 +1762,11 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                     showChecklistEditor = false
                                 } catch (error: Exception) {
                                     drawerNotice = "Gagal menyimpan checklist: ${error.message ?: "kesalahan database"}"
+                                } finally {
+                                    isSavingChecklist = false
                                 }
                             }
-                        }) { Text(tr("Save", languageChoice), color = Color(0xFFFFF3D6), style = MaterialTheme.typography.titleMedium) }
+                        }) { Text(if (isSavingChecklist) "Menyimpan…" else tr("Save", languageChoice), color = Color(0xFFFFF3D6), style = MaterialTheme.typography.titleMedium) }
                         Box {
                             IconButton(onClick = { checklistEditorMenuExpanded = true }, modifier = Modifier.size(40.dp)) { Icon(Icons.Default.MoreVert, contentDescription = "More options", tint = Color(0xFFFFF3D6)) }
                             DropdownMenu(expanded = checklistEditorMenuExpanded, onDismissRequest = { checklistEditorMenuExpanded = false }) {
@@ -1928,7 +1934,9 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                             Icon(Icons.Default.ArrowBack, contentDescription = tr("Back", languageChoice), tint = Color(0xFFFFF3D6))
                         }
                         Spacer(modifier = Modifier.weight(1f))
-                        TextButton(onClick = {
+                        TextButton(enabled = !isSavingNote, onClick = {
+                            if (isSavingNote) return@TextButton
+                            isSavingNote = true
                             val old = editing
                             val savedTitle = title.trim()
                             val savedBody = bodyField.text
@@ -1943,7 +1951,8 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                             backgroundColor = noteColor, reminderAt = savedReminder,
                                             bodyFontSize = bodyFontSize, bodySpans = savedSpans
                                         ))
-                                        ReminderScheduler.schedule(context, id, savedTitle, savedBody, savedReminder)
+                                        runCatching { ReminderScheduler.schedule(context, id, savedTitle, savedBody, savedReminder) }
+                                            .onFailure { drawerNotice = "Catatan tersimpan, tetapi pengingat tidak dapat dijadwalkan: ${it.localizedMessage ?: "izin alarm belum tersedia"}" }
                                     } else {
                                         dao.update(old.copy(
                                             title = savedTitle, body = savedBody, category = savedCategory,
@@ -1951,16 +1960,19 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                             bodyFontSize = bodyFontSize, bodySpans = savedSpans,
                                             updatedAt = System.currentTimeMillis()
                                         ))
-                                        ReminderScheduler.schedule(context, old.id, savedTitle, savedBody, savedReminder)
+                                        runCatching { ReminderScheduler.schedule(context, old.id, savedTitle, savedBody, savedReminder) }
+                                            .onFailure { drawerNotice = "Catatan tersimpan, tetapi pengingat tidak dapat dijadwalkan: ${it.localizedMessage ?: "izin alarm belum tersedia"}" }
                                     }
                                     keyboardController?.hide()
                                     focusManager.clearFocus()
                                     showEditor = false
                                 } catch (error: Exception) {
                                     drawerNotice = "Gagal menyimpan catatan: " + (error.localizedMessage ?: "kesalahan database")
+                                } finally {
+                                    isSavingNote = false
                                 }
                             }
-                        }) { Text(tr("Save", languageChoice), color = Color(0xFFFFF3D6), style = MaterialTheme.typography.titleMedium) }
+                        }) { Text(if (isSavingNote) "Menyimpan…" else tr("Save", languageChoice), color = Color(0xFFFFF3D6), style = MaterialTheme.typography.titleMedium) }
                         Box {
                             IconButton(onClick = { noteEditorMenuExpanded = true }, modifier = Modifier.size(40.dp)) { Icon(Icons.Default.MoreVert, contentDescription = "More options", tint = Color(0xFFFFF3D6)) }
                             DropdownMenu(expanded = noteEditorMenuExpanded, onDismissRequest = { noteEditorMenuExpanded = false }) {
