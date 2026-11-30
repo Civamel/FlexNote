@@ -20,5 +20,6 @@ data class NoteEntity(
     @ColumnInfo(defaultValue = "0") val bodyItalic: Boolean = false,
     @ColumnInfo(defaultValue = "0") val bodyUnderline: Boolean = false,
     @ColumnInfo(defaultValue = "18.0") val bodyFontSize: Float = 18f,
-    @ColumnInfo(defaultValue = "0") val bodyHighlightColor: Int = 0
+    @ColumnInfo(defaultValue = "0") val bodyHighlightColor: Int = 0,
+    @ColumnInfo(defaultValue = "'[]'") val bodySpans: String = "[]"
 )
