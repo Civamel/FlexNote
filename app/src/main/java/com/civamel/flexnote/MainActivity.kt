@@ -131,6 +131,7 @@ private fun restoreBodyField(text: String, encodedSpans: String): TextFieldValue
                 fontWeight = if (item.optBoolean("bold")) FontWeight.Bold else FontWeight.Normal,
                 fontStyle = if (item.optBoolean("italic")) FontStyle.Italic else FontStyle.Normal,
                 textDecoration = if (item.optBoolean("underline")) TextDecoration.Underline else TextDecoration.None,
+                color = if (item.optInt("color", 0) != 0) Color(item.optInt("color")) else Color.Unspecified,
                 background = if (item.optInt("highlight", 0) != 0) Color(item.optInt("highlight")) else Color.Transparent
             )
             builder.addStyle(style, start, end)
@@ -147,11 +148,12 @@ private fun encodeBodySpans(value: TextFieldValue): String {
         val italic = style.fontStyle == FontStyle.Italic
         val underline = style.textDecoration?.contains(TextDecoration.Underline) == true
         val highlight = if (style.background != Color.Unspecified && style.background != Color.Transparent) style.background.toArgb() else 0
-        if (bold || italic || underline || highlight != 0) {
+        val color = if (style.color != Color.Unspecified && style.color != Color.Black) style.color.toArgb() else 0
+        if (bold || italic || underline || highlight != 0 || color != 0) {
             output.put(org.json.JSONObject().apply {
                 put("start", range.start); put("end", range.end)
                 put("bold", bold); put("italic", italic); put("underline", underline)
-                put("highlight", highlight)
+                put("highlight", highlight); put("color", color)
             })
         }
     }
@@ -405,6 +407,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
     var showEditor by remember { mutableStateOf(false) }
     var noteEditorMenuExpanded by remember { mutableStateOf(false) }
     var showNoteColorPicker by remember { mutableStateOf(false) }
+    var showTextColorPicker by remember { mutableStateOf(false) }
     var showCategoryPicker by remember { mutableStateOf(false) }
     var categoryDraft by remember { mutableStateOf("") }
     var noteColor by remember { mutableIntStateOf(0xFFFFEDDE.toInt()) }
@@ -459,6 +462,16 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
             else -> SpanStyle(background = if (alreadyApplied) Color.Transparent else Color(0xFFFFF176))
         }
         val styled = buildAnnotatedString { append(bodyField.annotatedString); addStyle(style, start, end) }
+        bodyField = bodyField.copy(annotatedString = styled)
+        body = bodyField.text
+    }
+
+    fun applyTextColor(colorValue: Int) {
+        val selection = bodyField.selection
+        val start = minOf(selection.start, selection.end).coerceIn(0, bodyField.text.length)
+        val end = maxOf(selection.start, selection.end).coerceIn(0, bodyField.text.length)
+        if (start == end) { drawerNotice = "Pilih teks terlebih dahulu untuk mengubah warna."; return }
+        val styled = buildAnnotatedString { append(bodyField.annotatedString); addStyle(SpanStyle(color = Color(colorValue)), start, end) }
         bodyField = bodyField.copy(annotatedString = styled)
         body = bodyField.text
     }
@@ -1133,6 +1146,31 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
         )
     }
 
+    if (showTextColorPicker) {
+        val textColors = listOf(0xFF202124, 0xFFD32F2F, 0xFFE65100, 0xFFF9A825, 0xFF2E7D32, 0xFF00897B, 0xFF1976D2, 0xFF3949AB, 0xFF8E24AA, 0xFFAD1457)
+        AlertDialog(
+            onDismissRequest = { showTextColorPicker = false },
+            title = { Text(if (languageChoice == 1) "Warna teks" else "Text color") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    textColors.chunked(5).forEach { colorRow ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            colorRow.forEach { colorValue ->
+                                Surface(
+                                    modifier = Modifier.size(38.dp).clickable { applyTextColor(colorValue); showTextColorPicker = false },
+                                    shape = androidx.compose.foundation.shape.CircleShape,
+                                    color = Color(colorValue),
+                                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFD0D4D8))
+                                ) {}
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { showTextColorPicker = false }) { Text(if (languageChoice == 1) "Tutup" else "Close") } }
+        )
+    }
+
     if (showLanguagePicker) {
         AlertDialog(
             onDismissRequest = { showLanguagePicker = false },
@@ -1439,6 +1477,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         TextButton(onClick = { bodyFontSize = (bodyFontSize - 2f).coerceAtLeast(12f) }) { Text("A−", color = Color(0xFF59627A)) }
                         TextButton(onClick = { bodyFontSize = (bodyFontSize + 2f).coerceAtMost(32f) }) { Text("A+", color = Color(0xFF59627A)) }
                         TextButton(onClick = { applyInlineStyle("highlight") }) { Text("🖍", color = Color(0xFF59627A)) }
+                        TextButton(onClick = { showTextColorPicker = true }) { Text("A●", color = Color(0xFFD84343), fontWeight = FontWeight.Bold) }
                     }
                     Row(
                         modifier = Modifier.fillMaxWidth().background(Color.White).padding(horizontal = 4.dp, vertical = 6.dp),
