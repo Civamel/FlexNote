@@ -93,6 +93,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
     var showEditor by remember { mutableStateOf(false) }
     var title by remember { mutableStateOf("") }
     var body by remember { mutableStateOf("") }
+    var category by remember { mutableStateOf("Umum") }
     var noteSearch by remember { mutableStateOf("") }
     var showArchived by remember { mutableStateOf(false) }
     val filteredNotes = notes.filter { it.isArchived == showArchived && (it.title.contains(noteSearch, ignoreCase = true) || it.body.contains(noteSearch, ignoreCase = true)) }
@@ -101,12 +102,14 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
         editing = null
         title = ""
         body = ""
+        category = "Umum"
         showEditor = true
     }
     fun startEdit(note: NoteEntity) {
         editing = note
         title = note.title
         body = note.body
+        category = note.category
         showEditor = true
     }
 
@@ -170,6 +173,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                 ) {
                                     Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                         Text(note.title.ifBlank { "Untitled note" }, style = MaterialTheme.typography.titleMedium)
+                                        Text("Kategori: ${note.category}", style = MaterialTheme.typography.labelSmall)
                                         if (note.body.isNotBlank()) {
                                             Text(note.body, maxLines = 3, style = MaterialTheme.typography.bodyMedium)
                                         }
@@ -278,6 +282,13 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         singleLine = true
                     )
                     OutlinedTextField(
+                        value = category,
+                        onValueChange = { category = it },
+                        label = { Text("Category (e.g. Work, Personal, Ideas)") },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true
+                    )
+                    OutlinedTextField(
                         value = body,
                         onValueChange = { body = it },
                         label = { Text("Write a note…") },
@@ -291,9 +302,9 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     val old = editing
                     scope.launch {
                         if (old == null) {
-                            dao.insert(NoteEntity(title = title.trim(), body = body.trim()))
+                            dao.insert(NoteEntity(title = title.trim(), body = body.trim(), category = category.trim().ifBlank { "Umum" }))
                         } else {
-                            dao.update(old.copy(title = title.trim(), body = body.trim(), updatedAt = System.currentTimeMillis()))
+                            dao.update(old.copy(title = title.trim(), body = body.trim(), category = category.trim().ifBlank { "Umum" }, updatedAt = System.currentTimeMillis()))
                         }
                     }
                     showEditor = false
