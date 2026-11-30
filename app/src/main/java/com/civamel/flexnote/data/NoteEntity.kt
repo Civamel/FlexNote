@@ -12,5 +12,6 @@ data class NoteEntity(
     val isPinned: Boolean = false,
     val isArchived: Boolean = false,
     val category: String = "Umum",
-    val isDeleted: Boolean = false
+    val isDeleted: Boolean = false,
+    val backgroundColor: Int = 0xFFFFEDDE.toInt()
 )
