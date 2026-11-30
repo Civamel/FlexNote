@@ -124,6 +124,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
@@ -405,6 +407,8 @@ private fun DrawerMenuRow(
 @Composable
 private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
     val context = LocalContext.current
+    val keyboardController = LocalSoftwareKeyboardController.current
+    val focusManager = LocalFocusManager.current
     var selected by remember { mutableIntStateOf(0) }
     var showLanguagePicker by remember { mutableStateOf(false) }
     var showNavigationMenu by remember { mutableStateOf(false) }
@@ -757,6 +761,19 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                 showCategoryManager -> showCategoryManager = false
                 showArchived -> { showArchived = false; noteSearch = "" }
                 selected != 0 -> selected = 0
+            }
+        }
+    )
+
+    BackHandler(
+        enabled = showEditor || showChecklistEditor,
+        onBack = {
+            keyboardController?.hide()
+            focusManager.clearFocus()
+            if (showEditor) showEditor = false
+            else {
+                editingChecklist = null
+                showChecklistEditor = false
             }
         }
     )
@@ -1696,7 +1713,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
 
     if (showChecklistEditor) {
         Dialog(
-            onDismissRequest = { editingChecklist = null; showChecklistEditor = false },
+            onDismissRequest = { keyboardController?.hide(); focusManager.clearFocus(); editingChecklist = null; showChecklistEditor = false },
             properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = true)
         ) {
             Surface(modifier = Modifier.fillMaxSize(), color = Color(0xFFFFF3D6)) {
@@ -1705,7 +1722,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         modifier = Modifier.fillMaxWidth().background(Color(0xFFFBAC47)).padding(horizontal = 8.dp, vertical = 6.dp),
                         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
                     ) {
-                        IconButton(onClick = { editingChecklist = null; showChecklistEditor = false }) {
+                        IconButton(onClick = { keyboardController?.hide(); focusManager.clearFocus(); editingChecklist = null; showChecklistEditor = false }) {
                             Icon(Icons.Default.ArrowBack, contentDescription = tr("Back", languageChoice), tint = Color(0xFFFFF3D6))
                         }
                         Spacer(modifier = Modifier.weight(1f))
@@ -1719,12 +1736,21 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                 }
                             }
                             scope.launch {
-                                val existing = editingChecklist
-                                if (existing == null) checklistDao.insert(ChecklistEntity(title = checklistTitle.trim(), items = lines))
-                                else checklistDao.update(existing.copy(title = checklistTitle.trim(), items = lines, updatedAt = System.currentTimeMillis()))
+                                try {
+                                    val existing = editingChecklist
+                                    if (existing == null) {
+                                        checklistDao.insert(ChecklistEntity(title = checklistTitle.trim(), items = lines))
+                                    } else {
+                                        checklistDao.update(existing.copy(title = checklistTitle.trim(), items = lines, updatedAt = System.currentTimeMillis()))
+                                    }
+                                    // After a successful save, show the saved card in the Checklist section.
+                                    selected = 1
+                                    editingChecklist = null
+                                    showChecklistEditor = false
+                                } catch (error: Exception) {
+                                    drawerNotice = "Gagal menyimpan checklist: ${error.message ?: "kesalahan database"}"
+                                }
                             }
-                            editingChecklist = null
-                            showChecklistEditor = false
                         }) { Text(tr("Save", languageChoice), color = Color(0xFFFFF3D6), style = MaterialTheme.typography.titleMedium) }
                         Box {
                             IconButton(onClick = { checklistEditorMenuExpanded = true }, modifier = Modifier.size(40.dp)) { Icon(Icons.Default.MoreVert, contentDescription = "More options", tint = Color(0xFFFFF3D6)) }
@@ -1880,7 +1906,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
 
     if (showEditor) {
         Dialog(
-            onDismissRequest = { showEditor = false },
+            onDismissRequest = { keyboardController?.hide(); focusManager.clearFocus(); showEditor = false },
             properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = true)
         ) {
             Surface(modifier = Modifier.fillMaxSize(), color = Color(0xFFFFF3D6)) {
@@ -1889,7 +1915,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         modifier = Modifier.fillMaxWidth().background(Color(0xFFFBAC47)).padding(horizontal = 8.dp, vertical = 6.dp),
                         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
                     ) {
-                        IconButton(onClick = { showEditor = false }) {
+                        IconButton(onClick = { keyboardController?.hide(); focusManager.clearFocus(); showEditor = false }) {
                             Icon(Icons.Default.ArrowBack, contentDescription = tr("Back", languageChoice), tint = Color(0xFFFFF3D6))
                         }
                         Spacer(modifier = Modifier.weight(1f))
