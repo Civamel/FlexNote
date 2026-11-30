@@ -219,6 +219,20 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                     val checklistLines = list.items.lines().filter { it.isNotBlank() }
                                     val completedCount = checklistLines.count { it.startsWith("✓ ") }
                                     Text("$completedCount / ${checklistLines.size} completed", style = MaterialTheme.typography.labelMedium)
+                                    if (checklistLines.isNotEmpty()) {
+                                        TextButton(onClick = {
+                                            val markAll = completedCount < checklistLines.size
+                                            val updatedItems = list.items.lines().map { line ->
+                                                when {
+                                                    line.isBlank() -> line
+                                                    markAll && !line.startsWith("✓ ") -> "✓ $line"
+                                                    !markAll && line.startsWith("✓ ") -> line.removePrefix("✓ ")
+                                                    else -> line
+                                                }.trimEnd()
+                                            }.joinToString("\n")
+                                            scope.launch { checklistDao.update(list.copy(items = updatedItems, updatedAt = System.currentTimeMillis())) }
+                                        }) { Text(if (completedCount == checklistLines.size) "Uncheck all" else "Complete all") }
+                                    }
                                     if (completedCount > 0) {
                                         TextButton(onClick = {
                                             val remaining = list.items.lines().filter { it.isNotBlank() && !it.startsWith("✓ ") }.joinToString("\n")
