@@ -3,6 +3,7 @@ package com.civamel.flexnote
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -43,6 +44,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import com.civamel.flexnote.data.FlexNoteDatabase
@@ -70,6 +72,10 @@ private fun FlexNoteApp(dao: NoteDao) {
         NavItem("Settings", Icons.Default.Settings)
     )
     var selected by remember { mutableIntStateOf(0) }
+    var themeChoice by remember { mutableIntStateOf(0) }
+    val themeNames = listOf("Ocean", "Lavender", "Forest", "Sunset", "Midnight")
+    val themeColors = listOf(Color(0xFFE8F4FA), Color(0xFFF1EAFE), Color(0xFFE8F4E8), Color(0xFFFFF0E5), Color(0xFF20242C))
+    val themeTextColors = listOf(Color(0xFF183746), Color(0xFF392B58), Color(0xFF23452B), Color(0xFF633A20), Color(0xFFF4F4F5))
     val notes by dao.observeAll().collectAsState(initial = emptyList())
     val scope = rememberCoroutineScope()
     var editing by remember { mutableStateOf<NoteEntity?>(null) }
@@ -113,7 +119,7 @@ private fun FlexNoteApp(dao: NoteDao) {
         }
     ) { padding ->
         Column(
-            modifier = Modifier.fillMaxSize().padding(padding).padding(16.dp),
+            modifier = Modifier.fillMaxSize().background(if (selected == 2) themeColors[themeChoice] else MaterialTheme.colorScheme.background).padding(padding).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(
@@ -151,7 +157,25 @@ private fun FlexNoteApp(dao: NoteDao) {
                     }
                 }
                 1 -> Text("Checklist creation is the next feature to add.")
-                2 -> Text("Theme and background choices will be added here.")
+                2 -> {
+                    Text("Choose a theme", style = MaterialTheme.typography.titleMedium)
+                    LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        items(themeNames.size) { index ->
+                            Card(
+                                modifier = Modifier.fillMaxWidth().clickable { themeChoice = index },
+                                colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = themeColors[index])
+                            ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth().padding(16.dp),
+                                    horizontalArrangement = Arrangement.SpaceBetween
+                                ) {
+                                    Text(themeNames[index], color = themeTextColors[index])
+                                    Text(if (themeChoice == index) "Selected ✓" else "Choose", color = themeTextColors[index])
+                                }
+                            }
+                        }
+                    }
+                }
                 else -> Text("Settings will be added here.")
             }
         }
