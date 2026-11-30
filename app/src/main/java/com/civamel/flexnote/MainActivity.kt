@@ -498,6 +498,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
     var showCreateMenu by remember { mutableStateOf(false) }
     var showAudioRecorder by remember { mutableStateOf(false) }
     var searchExpanded by remember { mutableStateOf(false) }
+    var isListView by remember { mutableStateOf(context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE).getBoolean("note_list_view", false)) }
     var homeOverflow by remember { mutableStateOf(false) }
     var noteMenuId by remember { mutableStateOf(-1L) }
     val languages = listOf("English", "Indonesian", "Spanish", "French", "German", "Portuguese", "Italian", "Japanese", "Korean", "Chinese", "Arabic", "Hindi", "Turkish", "Russian", "Dutch", "Thai", "Vietnamese", "Bengali", "Urdu", "Polish")
@@ -1151,6 +1152,21 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         IconButton(onClick = { selected = 3 }, modifier = Modifier.size(40.dp)) {
                             Icon(Icons.Default.Edit, contentDescription = "Edit categories", tint = Color(0xFF8C9095), modifier = Modifier.size(19.dp))
                         }
+                        IconButton(
+                            onClick = {
+                                isListView = !isListView
+                                context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE)
+                                    .edit().putBoolean("note_list_view", isListView).apply()
+                            },
+                            modifier = Modifier.size(40.dp)
+                        ) {
+                            Icon(
+                                if (isListView) Icons.Default.GridView else Icons.Default.ViewAgenda,
+                                contentDescription = if (isListView) "Tampilan grid" else "Tampilan daftar",
+                                tint = Color(0xFF8C9095),
+                                modifier = Modifier.size(21.dp)
+                            )
+                        }
                     }
                     if (searchExpanded) {
                         OutlinedTextField(
@@ -1215,6 +1231,46 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     if (filteredNotes.isEmpty()) {
                         Text(if (showArchived) tr("No archived notes.", languageChoice) else if (noteSearch.isBlank()) tr("No notes yet. Tap + to create your first note.", languageChoice) else tr("No matching notes found.", languageChoice))
                     } else {
+                    if (isListView) {
+                        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            items(filteredNotes, key = { it.id }) { note ->
+                                Card(
+                                    modifier = Modifier.fillMaxWidth().height(108.dp).clickable { openNote(note) },
+                                    shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
+                                    elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 2.dp),
+                                    colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = Color(note.backgroundColor))
+                                ) {
+                                    Row(
+                                        modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 10.dp),
+                                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                                    ) {
+                                        Image(painter = painterResource(R.drawable.fly_note_item), contentDescription = null, modifier = Modifier.size(36.dp))
+                                        Column(
+                                            modifier = Modifier.weight(1f).padding(start = 12.dp),
+                                            verticalArrangement = Arrangement.spacedBy(5.dp)
+                                        ) {
+                                            Text(note.title.ifBlank { tr("Untitled note", languageChoice) }, style = MaterialTheme.typography.titleSmall, maxLines = 1, color = Color(0xFF242424))
+                                            if (note.body.isNotBlank()) {
+                                                Text(
+                                                    restoreBodyField(note.body, note.bodySpans).annotatedString,
+                                                    maxLines = 2,
+                                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                                                    style = TextStyle(fontSize = note.bodyFontSize.sp, lineHeight = (note.bodyFontSize * 1.3f).sp),
+                                                    color = Color(0xFF565656)
+                                                )
+                                            }
+                                            Text(
+                                                java.text.SimpleDateFormat("dd/MM/yyyy", java.util.Locale.getDefault()).format(java.util.Date(note.updatedAt)),
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = Color(0xFF686868)
+                                            )
+                                        }
+                                        Icon(Icons.Default.ChevronRight, contentDescription = null, tint = Color(0xFF8C8A86), modifier = Modifier.size(20.dp))
+                                    }
+                                }
+                            }
+                        }
+                    } else {
                     androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
                         columns = androidx.compose.foundation.lazy.grid.GridCells.Fixed(2),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -1222,7 +1278,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     ) {
                         gridItems(filteredNotes, key = { it.id }) { note ->
                             Card(
-                                modifier = Modifier.fillMaxWidth().height(184.dp).clickable { openNote(note) },
+                                modifier = Modifier.fillMaxWidth().aspectRatio(0.78f).clickable { openNote(note) },
                                 shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
                                 elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 2.dp),
                                 colors = androidx.compose.material3.CardDefaults.cardColors(
@@ -1301,6 +1357,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                 }
                             }
                         }
+                    }
                     }
                     }
                 }
