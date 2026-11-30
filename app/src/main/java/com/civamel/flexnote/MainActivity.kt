@@ -127,7 +127,11 @@ private val screenKeys = listOf(
     "Create",
     "Close create menu",
     "characters",
-    "words",
+    "words",,
+    "Category",
+    "A simple space for notes, ideas, and checklists.",
+    "Notes and checklists are stored locally on this device. They remain available when you reopen the app.",
+    "Organize everyday thoughts with notes, categories, archives, and checklists."
 )
 
 private val screenTranslations = listOf(
@@ -170,7 +174,27 @@ private val screenTranslations = listOf(
     listOf("Ghi chú mới", "Sửa ghi chú", "Danh sách mới", "Sửa danh sách", "Tiêu đề", "Danh mục (ví dụ: Công việc, Cá nhân, Ý tưởng)", "Viết ghi chú…", "Mục (mỗi dòng một mục)", "Xóa ghi chú?", "Ghi chú này sẽ bị xóa vĩnh viễn.", "Xóa danh sách?", "Danh sách này sẽ bị xóa vĩnh viễn.", "Xóa", "Ghi chú", "Ghi chú thoại AI", "Mới nhất / đã ghim", "Tất cả", "Ghi chú không tiêu đề", "Danh sách không tiêu đề", "đã hoàn thành", "Chủ đề hiện tại", "Mở menu điều hướng", "Tạo", "Đóng menu tạo", "ký tự", "từ"),
     listOf("নতুন নোট", "নোট সম্পাদনা", "নতুন তালিকা", "তালিকা সম্পাদনা", "শিরোনাম", "বিভাগ (যেমন কাজ, ব্যক্তিগত, ধারণা)", "একটি নোট লিখুন…", "আইটেম (প্রতি লাইনে একটি)", "নোট মুছবেন?", "এই নোট স্থায়ীভাবে মুছে যাবে।", "তালিকা মুছবেন?", "এই তালিকা স্থায়ীভাবে মুছে যাবে।", "মুছুন", "নোট", "AI ভয়েস নোট", "সাম্প্রতিক / পিন করা", "সব", "শিরোনামহীন নোট", "শিরোনামহীন তালিকা", "সম্পন্ন", "বর্তমান থিম", "নেভিগেশন মেনু খুলুন", "তৈরি করুন", "তৈরি মেনু বন্ধ করুন", "অক্ষর", "শব্দ"),
     listOf("نیا نوٹ", "نوٹ میں ترمیم", "نئی فہرست", "فہرست میں ترمیم", "عنوان", "زمرہ (مثلاً کام، ذاتی، خیالات)", "نوٹ لکھیں…", "آئٹمز (ہر سطر میں ایک)", "نوٹ حذف کریں؟", "یہ نوٹ مستقل طور پر حذف ہو جائے گا۔", "فہرست حذف کریں؟", "یہ فہرست مستقل طور پر حذف ہو جائے گی۔", "حذف کریں", "نوٹ", "AI صوتی نوٹ", "حالیہ / پن شدہ", "سب", "بلا عنوان نوٹ", "بلا عنوان فہرست", "مکمل", "موجودہ تھیم", "نیویگیشن مینو کھولیں", "بنائیں", "تخلیق مینو بند کریں", "حروف", "الفاظ"),
-    listOf("Nowa notatka", "Edytuj notatkę", "Nowa lista", "Edytuj listę", "Tytuł", "Kategoria (np. Praca, Osobiste, Pomysły)", "Napisz notatkę…", "Elementy (po jednym w wierszu)", "Usunąć notatkę?", "Ta notatka zostanie trwale usunięta.", "Usunąć listę?", "Ta lista zostanie trwale usunięta.", "Usuń", "Notatka", "Notatka głosowa AI", "Najnowsze / przypięte", "Wszystkie", "Notatka bez tytułu", "Lista bez tytułu", "ukończono", "Aktualny motyw", "Otwórz menu nawigacji", "Utwórz", "Zamknij menu tworzenia", "znaki", "słowa")
+    listOf("Nowa notatka", "Edytuj notatkę", "Nowa lista", "Edytuj listę", "Tytuł", "Kategoria (np. Praca, Osobiste, Pomysły)", "Napisz notatkę…", "Elementy (po jednym w wierszu)", "Usunąć notatkę?", "Ta notatka zostanie trwale usunięta.", "Usunąć listę?", "Ta lista zostanie trwale usunięta.", "Usuń", "Notatka", "Notatka głosowa AI", "Najnowsze / przypięte", "Wszystkie", "Notatka bez tytułu", "Lista bez tytułu", "ukończono", "Aktualny motyw", "Otwórz menu nawigacji", "Utwórz", "Zamknij menu tworzenia", "znaki", "słowa"),
+    listOf("Category", "A simple space for notes, ideas, and checklists.", "Notes and checklists are stored locally on this device. They remain available when you reopen the app.", "Organize everyday thoughts with notes, categories, archives, and checklists."),
+    listOf("Kategori", "Tempat sederhana untuk catatan, ide, dan daftar cek.", "Catatan dan daftar cek disimpan secara lokal di perangkat ini dan tersedia saat aplikasi dibuka kembali.", "Atur pemikiran sehari-hari dengan catatan, kategori, arsip, dan daftar cek."),
+    listOf("Categoría", "Un espacio sencillo para notas, ideas y listas.", "Las notas y listas se guardan localmente en este dispositivo y estarán disponibles al volver a abrir la aplicación.", "Organiza tus ideas diarias con notas, categorías, archivos y listas."),
+    listOf("Catégorie", "Un espace simple pour les notes, idées et listes.", "Les notes et listes sont stockées localement sur cet appareil et restent disponibles à la réouverture de l’application.", "Organisez vos pensées avec des notes, catégories, archives et listes."),
+    listOf("Kategorie", "Ein einfacher Ort für Notizen, Ideen und Checklisten.", "Notizen und Checklisten werden lokal auf diesem Gerät gespeichert und sind beim erneuten Öffnen verfügbar.", "Organisiere Gedanken mit Notizen, Kategorien, Archiven und Checklisten."),
+    listOf("Categoria", "Um espaço simples para notas, ideias e listas.", "Notas e listas são armazenadas localmente neste dispositivo e ficam disponíveis ao reabrir o app.", "Organize suas ideias com notas, categorias, arquivos e listas."),
+    listOf("Categoria", "Uno spazio semplice per note, idee ed elenchi.", "Note ed elenchi sono salvati localmente su questo dispositivo e restano disponibili alla riapertura dell'app.", "Organizza i tuoi pensieri con note, categorie, archivi ed elenchi."),
+    listOf("カテゴリ", "ノート、アイデア、チェックリストのためのシンプルな場所。", "ノートとチェックリストはこの端末に保存され、アプリを再度開いても利用できます。", "ノート、カテゴリ、アーカイブ、チェックリストで日々の考えを整理しましょう。"),
+    listOf("카테고리", "메모, 아이디어, 체크리스트를 위한 간단한 공간입니다.", "메모와 체크리스트는 이 기기에 저장되며 앱을 다시 열어도 사용할 수 있습니다.", "메모, 카테고리, 보관함, 체크리스트로 생각을 정리하세요."),
+    listOf("类别", "用于记录笔记、想法和清单的简洁空间。", "笔记和清单保存在此设备本地，重新打开应用后仍可使用。", "使用笔记、类别、归档和清单整理日常想法。"),
+    listOf("الفئة", "مساحة بسيطة للملاحظات والأفكار والقوائم.", "تُحفظ الملاحظات والقوائم على هذا الجهاز وتظل متاحة عند فتح التطبيق مجددًا.", "نظّم أفكارك اليومية باستخدام الملاحظات والفئات والأرشيف والقوائم."),
+    listOf("श्रेणी", "नोट्स, विचारों और सूचियों के लिए एक सरल स्थान।", "नोट्स और सूचियाँ इस डिवाइस पर स्थानीय रूप से संग्रहीत रहती हैं और ऐप दोबारा खोलने पर उपलब्ध होती हैं।", "नोट्स, श्रेणियों, संग्रह और सूचियों से अपने विचार व्यवस्थित करें।"),
+    listOf("Kategori", "Notlar, fikirler ve listeler için sade bir alan.", "Notlar ve listeler bu cihazda yerel olarak saklanır ve uygulamayı yeniden açtığınızda kullanılabilir.", "Notlar, kategoriler, arşivler ve listelerle günlük düşüncelerinizi düzenleyin."),
+    listOf("Категория", "Простое пространство для заметок, идей и списков.", "Заметки и списки хранятся на этом устройстве и доступны при повторном открытии приложения.", "Организуйте мысли с помощью заметок, категорий, архива и списков."),
+    listOf("Categorie", "Een eenvoudige plek voor notities, ideeën en checklists.", "Notities en checklists worden lokaal op dit apparaat opgeslagen en zijn beschikbaar wanneer je de app opnieuw opent.", "Orden je dagelijkse gedachten met notities, categorieën, archieven en checklists."),
+    listOf("หมวดหมู่", "พื้นที่เรียบง่ายสำหรับบันทึก ไอเดีย และรายการตรวจสอบ", "บันทึกและรายการจะถูกเก็บไว้ในอุปกรณ์นี้ และยังใช้ได้เมื่อเปิดแอปอีกครั้ง", "จัดระเบียบความคิดด้วยบันทึก หมวดหมู่ คลังเก็บ และรายการตรวจสอบ"),
+    listOf("Danh mục", "Không gian đơn giản cho ghi chú, ý tưởng và danh sách.", "Ghi chú và danh sách được lưu trên thiết bị này và vẫn có khi bạn mở lại ứng dụng.", "Sắp xếp suy nghĩ hằng ngày bằng ghi chú, danh mục, lưu trữ và danh sách."),
+    listOf("বিভাগ", "নোট, ধারণা এবং তালিকার জন্য একটি সহজ জায়গা।", "নোট ও তালিকা এই ডিভাইসে সংরক্ষিত থাকে এবং অ্যাপ আবার খুললেও পাওয়া যায়।", "নোট, বিভাগ, আর্কাইভ ও তালিকা দিয়ে দৈনন্দিন ভাবনা সাজান।"),
+    listOf("زمرہ", "نوٹس، خیالات اور فہرستوں کے لیے ایک سادہ جگہ۔", "نوٹس اور فہرستیں اسی ڈیوائس پر محفوظ رہتی ہیں اور ایپ دوبارہ کھولنے پر دستیاب ہوتی ہیں۔", "نوٹس، زمروں، آرکائیو اور فہرستوں سے روزمرہ خیالات منظم کریں۔"),
+    listOf("Kategoria", "Proste miejsce na notatki, pomysły i listy.", "Notatki i listy są przechowywane lokalnie na tym urządzeniu i będą dostępne po ponownym otwarciu aplikacji.", "Porządkuj codzienne myśli za pomocą notatek, kategorii, archiwum i list.")
 )
 
 private fun tr(key: String, languageIndex: Int): String {
