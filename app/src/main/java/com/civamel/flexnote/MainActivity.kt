@@ -373,7 +373,9 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
             },
             confirmButton = { TextButton(onClick = { showLanguagePicker = false }) { Text("Close") } }
         )
-    }\n\n    if (pendingDeleteNote != null) {
+    }
+
+    if (pendingDeleteNote != null) {
         AlertDialog(
             onDismissRequest = { pendingDeleteNote = null },
             title = { Text("Delete note?") },
