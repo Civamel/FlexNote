@@ -412,7 +412,8 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                     put("isArchived", note.isArchived)
                                     put("category", note.category)
                                     put("isDeleted", note.isDeleted)
-                                    put("backgroundColor", note.backgroundColor)\n                                    put("reminderAt", note.reminderAt)
+                                    put("backgroundColor", note.backgroundColor)
+                                    put("reminderAt", note.reminderAt)
                                 })
                             }
                         })
@@ -463,7 +464,8 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                 isArchived = item.optBoolean("isArchived"),
                                 category = item.optString("category", "Umum"),
                                 isDeleted = item.optBoolean("isDeleted"),
-                                backgroundColor = item.optInt("backgroundColor", 0xFFFFEDDE.toInt()),\n                                reminderAt = if (item.has("reminderAt") && !item.isNull("reminderAt")) item.optLong("reminderAt") else null
+                                backgroundColor = item.optInt("backgroundColor", 0xFFFFEDDE.toInt()),
+                                reminderAt = if (item.has("reminderAt") && !item.isNull("reminderAt")) item.optLong("reminderAt") else null
                             ))
                         }
                     }
