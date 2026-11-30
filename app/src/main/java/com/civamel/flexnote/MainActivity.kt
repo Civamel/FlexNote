@@ -1424,14 +1424,21 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                             }
                         }
                     )
+                    HorizontalDivider(color = Color(0xFFE8DCCB), thickness = 0.7.dp)
                     Row(
-                        modifier = Modifier.fillMaxWidth().background(Color.White).padding(horizontal = 8.dp, vertical = 8.dp),
+                        modifier = Modifier.fillMaxWidth().background(Color(0xFFFFF8EF)).padding(horizontal = 12.dp, vertical = 3.dp),
                         horizontalArrangement = Arrangement.SpaceEvenly,
                         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
                     ) {
-                        TextButton(onClick = { checklistItems = if (checklistItems.isBlank()) "[ ] " else checklistItems + "\n[ ] " }) { Text("☑", fontSize = 22.sp, color = Color(0xFF59627A)) }
-                        TextButton(onClick = { checklistItems += if (checklistItems.isBlank()) "1. " else "\n1. " }) { Text("1.", fontSize = 20.sp, color = Color(0xFF59627A)) }
-                        TextButton(onClick = { checklistItems += if (checklistItems.isBlank()) "• " else "\n• " }) { Text("•", fontSize = 22.sp, color = Color(0xFF59627A)) }
+                        IconButton(onClick = { checklistItems = if (checklistItems.isBlank()) "[ ] " else checklistItems + "\n[ ] " }, modifier = Modifier.size(44.dp)) {
+                            Icon(Icons.Default.CheckBox, contentDescription = "Checklist item", tint = Color(0xFF65594F))
+                        }
+                        IconButton(onClick = { checklistItems += if (checklistItems.isBlank()) "1. " else "\n1. " }, modifier = Modifier.size(44.dp)) {
+                            Icon(Icons.Default.FormatListNumbered, contentDescription = "Numbered list", tint = Color(0xFF65594F))
+                        }
+                        IconButton(onClick = { checklistItems += if (checklistItems.isBlank()) "• " else "\n• " }, modifier = Modifier.size(44.dp)) {
+                            Icon(Icons.Default.FormatListBulleted, contentDescription = "Bulleted list", tint = Color(0xFF65594F))
+                        }
                     }
                 }
             }
