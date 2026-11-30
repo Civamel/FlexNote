@@ -347,17 +347,6 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                     showCreateMenu = false
                                     startNewNote()
                                     title = tr("AI Voice Note", languageChoice)
-                                    val voiceIntent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
-                                        putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                                        putExtra(RecognizerIntent.EXTRA_LANGUAGE, when (languageChoice) {
-                                            1 -> "id-ID"; 2 -> "es-ES"; 3 -> "fr-FR"; 4 -> "de-DE"; 5 -> "pt-PT"; 6 -> "it-IT"
-                                            7 -> "ja-JP"; 8 -> "ko-KR"; 9 -> "zh-CN"; 10 -> "ar-SA"; 11 -> "hi-IN"
-                                            12 -> "tr-TR"; 13 -> "ru-RU"; 14 -> "nl-NL"; 15 -> "th-TH"; 16 -> "vi-VN"
-                                            17 -> "bn-BD"; 18 -> "ur-PK"; 19 -> "pl-PL"; else -> "en-US"
-                                        })
-                                        putExtra(RecognizerIntent.EXTRA_PROMPT, tr("AI Voice Note", languageChoice))
-                                    }
-                                    runCatching { voiceInputLauncher.launch(voiceIntent) }
                                 },
                                 modifier = Modifier.fillMaxWidth()
                             ) {
