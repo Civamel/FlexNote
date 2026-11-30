@@ -376,14 +376,17 @@ private fun DrawerMenuRow(
     icon: ImageVector,
     label: String,
     showDot: Boolean = false,
+    selected: Boolean = false,
     onClick: () -> Unit
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth().height(56.dp).clickable(onClick = onClick).padding(horizontal = 18.dp),
+        modifier = Modifier.fillMaxWidth().height(56.dp)
+            .background(if (selected) Color(0xFFF7EFE8) else Color.Transparent)
+            .clickable(onClick = onClick).padding(horizontal = 18.dp),
         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
     ) {
-        Icon(icon, contentDescription = null, tint = Color(0xFFA8ADB4), modifier = Modifier.size(24.dp))
-        Text(label, modifier = Modifier.weight(1f).padding(start = 18.dp), color = Color(0xFF24272B), style = MaterialTheme.typography.titleMedium)
+        Icon(icon, contentDescription = null, tint = if (selected) Color(0xFF9A6A45) else Color(0xFFA8ADB4), modifier = Modifier.size(24.dp))
+        Text(label, modifier = Modifier.weight(1f).padding(start = 18.dp), color = if (selected) Color(0xFF9A6A45) else Color(0xFF24272B), style = MaterialTheme.typography.titleMedium)
         if (showDot) Box(modifier = Modifier.padding(end = 8.dp).size(7.dp).background(Color(0xFFE85D62), androidx.compose.foundation.shape.CircleShape))
         Icon(Icons.Default.ChevronRight, contentDescription = null, tint = Color(0xFF45494E), modifier = Modifier.size(22.dp))
     }
@@ -774,6 +777,18 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                             }
                         }
                     }
+                    HorizontalDivider(color = Color(0xFFE7E7E7), modifier = Modifier.padding(horizontal = 18.dp, vertical = 8.dp))
+                    items.forEachIndexed { index, item ->
+                        DrawerMenuRow(item.icon, item.label, selected = selected == index) {
+                            scope.launch { drawerState.close() }
+                            selected = index
+                            showArchived = false
+                            searchExpanded = false
+                            noteSearch = ""
+                            showCreateMenu = false
+                        }
+                    }
+                    HorizontalDivider(color = Color(0xFFE7E7E7), modifier = Modifier.padding(horizontal = 18.dp, vertical = 8.dp))
                     DrawerMenuRow(Icons.Default.Delete, "Sampah") {
                         scope.launch { drawerState.close() }
                         showArchived = false
