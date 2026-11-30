@@ -1542,6 +1542,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                             DropdownMenu(expanded = checklistEditorMenuExpanded, onDismissRequest = { checklistEditorMenuExpanded = false }) {
                                 DropdownMenuItem(
                                     text = { Text(tr("Share", languageChoice)) },
+                                    leadingIcon = { Icon(Icons.Default.Share, contentDescription = null, tint = Color(0xFF80634F)) },
                                     onClick = {
                                         val sendIntent = Intent(Intent.ACTION_SEND).apply {
                                             type = "text/plain"
@@ -1554,6 +1555,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                 if (editingChecklist != null) {
                                     DropdownMenuItem(
                                         text = { Text("Move to Trash") },
+                                        leadingIcon = { Icon(Icons.Default.DeleteOutline, contentDescription = null, tint = Color(0xFFB45D4A)) },
                                         onClick = {
                                             pendingDeleteChecklist = editingChecklist
                                             checklistEditorMenuExpanded = false
@@ -1648,6 +1650,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                             DropdownMenu(expanded = noteEditorMenuExpanded, onDismissRequest = { noteEditorMenuExpanded = false }) {
                                 DropdownMenuItem(
                                     text = { Text(tr("Share", languageChoice)) },
+                                    leadingIcon = { Icon(Icons.Default.Share, contentDescription = null, tint = Color(0xFF80634F)) },
                                     onClick = {
                                         val sendIntent = Intent(Intent.ACTION_SEND).apply {
                                             type = "text/plain"
