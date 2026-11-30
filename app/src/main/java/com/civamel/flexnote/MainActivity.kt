@@ -336,6 +336,13 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     }
                     Card(modifier = Modifier.fillMaxWidth()) {
                         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text("Language", style = MaterialTheme.typography.titleMedium)
+                            Text("Current language: ${languages[languageChoice]}")
+                            TextButton(onClick = { showLanguagePicker = true }) { Text("Choose language") }
+                        }
+                    }
+                    Card(modifier = Modifier.fillMaxWidth()) {
+                        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text("Appearance", style = MaterialTheme.typography.titleMedium)
                             Text("Current theme: ${themeNames[themeChoice]}")
                             TextButton(onClick = { selected = 2 }) { Text("Change theme") }
