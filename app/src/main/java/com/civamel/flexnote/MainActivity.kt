@@ -883,7 +883,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     ) {
                         gridItems(filteredNotes, key = { it.id }) { note ->
                             Card(
-                                modifier = Modifier.fillMaxWidth().height(188.dp).clickable { openNote(note) },
+                                modifier = Modifier.fillMaxWidth().height(184.dp).clickable { openNote(note) },
                                 shape = androidx.compose.foundation.shape.RoundedCornerShape(10.dp),
                                 elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 2.dp),
                                 colors = androidx.compose.material3.CardDefaults.cardColors(
@@ -891,14 +891,14 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                 )
                             ) {
                                 Column(modifier = Modifier.fillMaxSize()) {
-                                    Box(modifier = Modifier.fillMaxWidth().height(8.dp).background(listOf(Color(0xFFB9824A), Color(0xFF64B5F6), Color(0xFF9B82E8), Color(0xFF78A88A), Color(0xFFB9824A))[(note.id % 5).toInt()]))
-                                    Row(modifier = Modifier.fillMaxWidth().padding(start = 10.dp, end = 2.dp, top = 3.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                                        androidx.compose.material3.Surface(shape = androidx.compose.foundation.shape.RoundedCornerShape(7.dp), color = Color(0xFF9A6A45), modifier = Modifier.size(30.dp)) {
-                                            Box(contentAlignment = androidx.compose.ui.Alignment.Center) { Icon(Icons.Default.Description, contentDescription = null, tint = Color(0xFFFFF2B0), modifier = Modifier.size(18.dp)) }
+                                    Box(modifier = Modifier.fillMaxWidth().height(6.dp).background(listOf(Color(0xFFB9824A), Color(0xFF64B5F6), Color(0xFF9B82E8), Color(0xFF78A88A), Color(0xFFB9824A))[(note.id % 5).toInt()]))
+                                    Row(modifier = Modifier.fillMaxWidth().padding(start = 10.dp, end = 3.dp, top = 4.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                        androidx.compose.material3.Surface(shape = androidx.compose.foundation.shape.RoundedCornerShape(7.dp), color = Color(0xFF9A6A45), modifier = Modifier.size(28.dp)) {
+                                            Box(contentAlignment = androidx.compose.ui.Alignment.Center) { Icon(Icons.Default.Description, contentDescription = null, tint = Color(0xFFFFF2B0), modifier = Modifier.size(17.dp)) }
                                         }
                                         Spacer(modifier = Modifier.weight(1f))
                                         androidx.compose.foundation.layout.Box {
-                                            IconButton(onClick = { noteMenuId = note.id }) { Icon(Icons.Default.MoreVert, contentDescription = "More", tint = Color(0xFF8C8A86)) }
+                                            IconButton(onClick = { noteMenuId = note.id }, modifier = Modifier.size(34.dp)) { Icon(Icons.Default.MoreVert, contentDescription = "More", tint = Color(0xFF8C8A86), modifier = Modifier.size(20.dp)) }
                                             DropdownMenu(expanded = noteMenuId == note.id, onDismissRequest = { noteMenuId = -1 }) {
                                                 DropdownMenuItem(text = { Text(if (note.isPinned) tr("Unpin", languageChoice) else tr("Pin", languageChoice)) }, onClick = { scope.launch { dao.update(note.copy(isPinned = !note.isPinned, updatedAt = System.currentTimeMillis())) }; noteMenuId = -1 })
                                                 DropdownMenuItem(text = { Text(if (note.isArchived) tr("Restore", languageChoice) else tr("Archive", languageChoice)) }, onClick = { scope.launch { dao.update(note.copy(isArchived = !note.isArchived, updatedAt = System.currentTimeMillis())) }; noteMenuId = -1 })
@@ -927,11 +927,11 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                             Text("Catatan terkunci", modifier = Modifier.padding(start = 8.dp), style = MaterialTheme.typography.titleMedium, color = Color(0xFF565656))
                                         }
                                     } else {
-                                        Text(note.title.ifBlank { tr("Untitled note", languageChoice) }, modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp), style = MaterialTheme.typography.titleMedium, maxLines = 2, color = Color(0xFF242424))
-                                        if (note.body.isNotBlank()) Text(restoreBodyField(note.body, note.bodySpans).annotatedString, modifier = Modifier.padding(horizontal = 12.dp), maxLines = 3, style = TextStyle(fontSize = note.bodyFontSize.sp), color = Color(0xFF565656))
+                                        Text(note.title.ifBlank { tr("Untitled note", languageChoice) }, modifier = Modifier.padding(horizontal = 11.dp, vertical = 4.dp), style = MaterialTheme.typography.titleSmall, maxLines = 2, color = Color(0xFF242424))
+                                        if (note.body.isNotBlank()) Text(restoreBodyField(note.body, note.bodySpans).annotatedString, modifier = Modifier.padding(horizontal = 11.dp), maxLines = 3, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, style = TextStyle(fontSize = note.bodyFontSize.sp, lineHeight = (note.bodyFontSize * 1.3f).sp), color = Color(0xFF565656))
                                     }
                                     Spacer(modifier = Modifier.weight(1f))
-                                    Text(java.text.SimpleDateFormat("dd/MM/yyyy", java.util.Locale.getDefault()).format(java.util.Date(note.updatedAt)), modifier = Modifier.align(androidx.compose.ui.Alignment.End).padding(10.dp), color = Color(0xFF686868), style = MaterialTheme.typography.bodySmall)
+                                    Text(java.text.SimpleDateFormat("dd/MM/yyyy", java.util.Locale.getDefault()).format(java.util.Date(note.updatedAt)), modifier = Modifier.align(androidx.compose.ui.Alignment.End).padding(horizontal = 10.dp, vertical = 8.dp), color = Color(0xFF686868), style = MaterialTheme.typography.bodySmall)
                                 }
                             }
                         }
