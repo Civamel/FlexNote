@@ -24,6 +24,8 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.Image
+import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Spacer
@@ -1510,14 +1512,14 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
             onDismissRequest = { editingChecklist = null; showChecklistEditor = false },
             properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = true)
         ) {
-            Surface(modifier = Modifier.fillMaxSize(), color = Color(0xFFFFEFDF)) {
+            Surface(modifier = Modifier.fillMaxSize(), color = Color(0xFFFFF3D6)) {
                 Column(modifier = Modifier.fillMaxSize()) {
                     Row(
-                        modifier = Modifier.fillMaxWidth().background(Color(0xFF795548)).padding(horizontal = 8.dp, vertical = 6.dp),
+                        modifier = Modifier.fillMaxWidth().background(Color(0xFFFBAC47)).padding(horizontal = 8.dp, vertical = 6.dp),
                         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
                     ) {
                         IconButton(onClick = { editingChecklist = null; showChecklistEditor = false }) {
-                            Icon(Icons.Default.Close, contentDescription = tr("Cancel", languageChoice), tint = Color.White)
+                            Icon(Icons.Default.Close, contentDescription = tr("Cancel", languageChoice), tint = Color(0xFFFFF3D6))
                         }
                         Spacer(modifier = Modifier.weight(1f))
                         TextButton(onClick = {
@@ -1536,9 +1538,9 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                             }
                             editingChecklist = null
                             showChecklistEditor = false
-                        }) { Text(tr("Save", languageChoice), color = Color.White, style = MaterialTheme.typography.titleMedium) }
+                        }) { Text(tr("Save", languageChoice), color = Color(0xFFFFF3D6), style = MaterialTheme.typography.titleMedium) }
                         Box {
-                            IconButton(onClick = { checklistEditorMenuExpanded = true }, modifier = Modifier.size(40.dp)) { Icon(Icons.Default.MoreVert, contentDescription = "More options", tint = Color.White) }
+                            IconButton(onClick = { checklistEditorMenuExpanded = true }, modifier = Modifier.size(40.dp)) { Icon(Icons.Default.MoreVert, contentDescription = "More options", tint = Color(0xFFFFF3D6)) }
                             DropdownMenu(expanded = checklistEditorMenuExpanded, onDismissRequest = { checklistEditorMenuExpanded = false }) {
                                 DropdownMenuItem(
                                     text = { Text(tr("Share", languageChoice)) },
@@ -1596,18 +1598,18 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     )
                     HorizontalDivider(color = Color(0xFFE8DCCB), thickness = 0.7.dp)
                     Row(
-                        modifier = Modifier.fillMaxWidth().background(Color(0xFFFFF8EF)).padding(horizontal = 12.dp, vertical = 3.dp),
+                        modifier = Modifier.fillMaxWidth().background(Color(0xFFEEF8FF)).padding(horizontal = 12.dp, vertical = 3.dp),
                         horizontalArrangement = Arrangement.SpaceEvenly,
                         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
                     ) {
                         IconButton(onClick = { checklistItems = if (checklistItems.isBlank()) "[ ] " else checklistItems + "\n[ ] " }, modifier = Modifier.size(44.dp)) {
-                            Icon(Icons.Default.CheckBox, contentDescription = "Checklist item", tint = Color(0xFF65594F))
+                            Icon(Icons.Default.CheckBox, contentDescription = "Checklist item", tint = Color(0xFF676F91))
                         }
                         IconButton(onClick = { checklistItems += if (checklistItems.isBlank()) "1. " else "\n1. " }, modifier = Modifier.size(44.dp)) {
-                            Icon(Icons.Default.FormatListNumbered, contentDescription = "Numbered list", tint = Color(0xFF65594F))
+                            Image(painter = painterResource(R.drawable.fly_text_numbered), contentDescription = "Numbered list", modifier = Modifier.size(24.dp))
                         }
                         IconButton(onClick = { checklistItems += if (checklistItems.isBlank()) "• " else "\n• " }, modifier = Modifier.size(44.dp)) {
-                            Icon(Icons.Default.FormatListBulleted, contentDescription = "Bulleted list", tint = Color(0xFF65594F))
+                            Image(painter = painterResource(R.drawable.fly_text_bullet), contentDescription = "Bulleted list", modifier = Modifier.size(24.dp))
                         }
                     }
                 }
@@ -1622,14 +1624,14 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
             onDismissRequest = { showEditor = false },
             properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = true)
         ) {
-            Surface(modifier = Modifier.fillMaxSize(), color = Color(0xFFFFEFDF)) {
+            Surface(modifier = Modifier.fillMaxSize(), color = Color(0xFFFFF3D6)) {
                 Column(modifier = Modifier.fillMaxSize()) {
                     Row(
-                        modifier = Modifier.fillMaxWidth().background(Color(0xFF795548)).padding(horizontal = 8.dp, vertical = 6.dp),
+                        modifier = Modifier.fillMaxWidth().background(Color(0xFFFBAC47)).padding(horizontal = 8.dp, vertical = 6.dp),
                         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
                     ) {
                         IconButton(onClick = { showEditor = false }) {
-                            Icon(Icons.Default.Close, contentDescription = tr("Cancel", languageChoice), tint = Color.White)
+                            Icon(Icons.Default.Close, contentDescription = tr("Cancel", languageChoice), tint = Color(0xFFFFF3D6))
                         }
                         Spacer(modifier = Modifier.weight(1f))
                         TextButton(onClick = {
@@ -1644,9 +1646,9 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                 }
                             }
                             showEditor = false
-                        }) { Text(tr("Save", languageChoice), color = Color.White, style = MaterialTheme.typography.titleMedium) }
+                        }) { Text(tr("Save", languageChoice), color = Color(0xFFFFF3D6), style = MaterialTheme.typography.titleMedium) }
                         Box {
-                            IconButton(onClick = { noteEditorMenuExpanded = true }, modifier = Modifier.size(40.dp)) { Icon(Icons.Default.MoreVert, contentDescription = "More options", tint = Color.White) }
+                            IconButton(onClick = { noteEditorMenuExpanded = true }, modifier = Modifier.size(40.dp)) { Icon(Icons.Default.MoreVert, contentDescription = "More options", tint = Color(0xFFFFF3D6)) }
                             DropdownMenu(expanded = noteEditorMenuExpanded, onDismissRequest = { noteEditorMenuExpanded = false }) {
                                 DropdownMenuItem(
                                     text = { Text(tr("Share", languageChoice)) },
@@ -1716,27 +1718,27 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     )
                     HorizontalDivider(color = Color(0xFFE8DCCB), thickness = 0.7.dp)
                     Row(
-                        modifier = Modifier.fillMaxWidth().background(Color(0xFFFFF8EF)).padding(horizontal = 4.dp, vertical = 1.dp),
+                        modifier = Modifier.fillMaxWidth().background(Color(0xFFEEF8FF)).padding(horizontal = 4.dp, vertical = 1.dp),
                         horizontalArrangement = Arrangement.SpaceEvenly,
                         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
                     ) {
-                        IconButton(onClick = { applyInlineStyle("bold") }, modifier = Modifier.size(40.dp)) { Icon(Icons.Default.FormatBold, contentDescription = "Bold", tint = Color(0xFF65594F)) }
-                        IconButton(onClick = { applyInlineStyle("italic") }, modifier = Modifier.size(40.dp)) { Icon(Icons.Default.FormatItalic, contentDescription = "Italic", tint = Color(0xFF65594F)) }
-                        IconButton(onClick = { applyInlineStyle("underline") }, modifier = Modifier.size(40.dp)) { Icon(Icons.Default.FormatUnderlined, contentDescription = "Underline", tint = Color(0xFF65594F)) }
-                        IconButton(onClick = { bodyFontSize = (bodyFontSize - 2f).coerceAtLeast(12f) }, modifier = Modifier.size(40.dp)) { Icon(Icons.Default.FormatSize, contentDescription = "Smaller text", tint = Color(0xFF65594F)) }
-                        IconButton(onClick = { bodyFontSize = (bodyFontSize + 2f).coerceAtMost(32f) }, modifier = Modifier.size(40.dp)) { Icon(Icons.Default.FormatColorText, contentDescription = "Text size", tint = Color(0xFF65594F)) }
-                        IconButton(onClick = { applyInlineStyle("highlight") }, modifier = Modifier.size(40.dp)) { Icon(Icons.Default.BorderColor, contentDescription = "Highlight", tint = Color(0xFF65594F)) }
-                        IconButton(onClick = { showTextColorPicker = true }, modifier = Modifier.size(40.dp)) { Icon(Icons.Default.Palette, contentDescription = "Text color", tint = Color(0xFFD07836)) }
+                        IconButton(onClick = { applyInlineStyle("bold") }, modifier = Modifier.size(40.dp)) { Image(painter = painterResource(R.drawable.fly_text_bold), contentDescription = "Bold", modifier = Modifier.size(24.dp)) }
+                        IconButton(onClick = { applyInlineStyle("italic") }, modifier = Modifier.size(40.dp)) { Image(painter = painterResource(R.drawable.fly_text_italic), contentDescription = "Italic", modifier = Modifier.size(24.dp)) }
+                        IconButton(onClick = { applyInlineStyle("underline") }, modifier = Modifier.size(40.dp)) { Image(painter = painterResource(R.drawable.fly_text_underline), contentDescription = "Underline", modifier = Modifier.size(24.dp)) }
+                        IconButton(onClick = { bodyFontSize = (bodyFontSize - 2f).coerceAtLeast(12f) }, modifier = Modifier.size(40.dp)) { Icon(Icons.Default.FormatSize, contentDescription = "Smaller text", tint = Color(0xFF676F91)) }
+                        IconButton(onClick = { bodyFontSize = (bodyFontSize + 2f).coerceAtMost(32f) }, modifier = Modifier.size(40.dp)) { Icon(Icons.Default.FormatColorText, contentDescription = "Text size", tint = Color(0xFF676F91)) }
+                        IconButton(onClick = { applyInlineStyle("highlight") }, modifier = Modifier.size(40.dp)) { Icon(Icons.Default.BorderColor, contentDescription = "Highlight", tint = Color(0xFF676F91)) }
+                        IconButton(onClick = { showTextColorPicker = true }, modifier = Modifier.size(40.dp)) { Icon(Icons.Default.Palette, contentDescription = "Text color", tint = Color(0xFF676F91)) }
                     }
                     Row(
-                        modifier = Modifier.fillMaxWidth().background(Color(0xFFFFF8EF)).padding(horizontal = 4.dp, vertical = 1.dp),
+                        modifier = Modifier.fillMaxWidth().background(Color(0xFFEEF8FF)).padding(horizontal = 4.dp, vertical = 1.dp),
                         horizontalArrangement = Arrangement.SpaceEvenly,
                         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
                     ) {
-                        IconButton(onClick = { showNoteColorPicker = true }, modifier = Modifier.size(40.dp)) { Icon(Icons.Default.Palette, contentDescription = "Note background", tint = Color(0xFF65594F)) }
-                        IconButton(onClick = { insertAtBodyCursor("\n") }, modifier = Modifier.size(40.dp)) { Icon(Icons.Default.KeyboardReturn, contentDescription = "New line", tint = Color(0xFF65594F)) }
-                        IconButton(onClick = { insertAtBodyCursor("\n• ") }, modifier = Modifier.size(40.dp)) { Icon(Icons.Default.FormatListBulleted, contentDescription = "Bulleted list", tint = Color(0xFF65594F)) }
-                        IconButton(onClick = { insertAtBodyCursor("\n1. ") }, modifier = Modifier.size(40.dp)) { Icon(Icons.Default.FormatListNumbered, contentDescription = "Numbered list", tint = Color(0xFF65594F)) }
+                        IconButton(onClick = { showNoteColorPicker = true }, modifier = Modifier.size(40.dp)) { Icon(Icons.Default.Palette, contentDescription = "Note background", tint = Color(0xFF676F91)) }
+                        IconButton(onClick = { insertAtBodyCursor("\n") }, modifier = Modifier.size(40.dp)) { Icon(Icons.Default.KeyboardReturn, contentDescription = "New line", tint = Color(0xFF676F91)) }
+                        IconButton(onClick = { insertAtBodyCursor("\n• ") }, modifier = Modifier.size(40.dp)) { Image(painter = painterResource(R.drawable.fly_text_bullet), contentDescription = "Bulleted list", modifier = Modifier.size(24.dp)) }
+                        IconButton(onClick = { insertAtBodyCursor("\n1. ") }, modifier = Modifier.size(40.dp)) { Image(painter = painterResource(R.drawable.fly_text_numbered), contentDescription = "Numbered list", modifier = Modifier.size(24.dp)) }
                         IconButton(onClick = {
                             val voiceIntent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
                                 putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
@@ -1749,7 +1751,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                 putExtra(RecognizerIntent.EXTRA_PROMPT, tr("AI Voice Note", languageChoice))
                             }
                             runCatching { voiceInputLauncher.launch(voiceIntent) }
-                        }, modifier = Modifier.size(40.dp)) { Icon(Icons.Default.Mic, contentDescription = tr("AI Voice Note", languageChoice), tint = Color(0xFF65594F)) }
+                        }, modifier = Modifier.size(40.dp)) { Icon(Icons.Default.Mic, contentDescription = tr("AI Voice Note", languageChoice), tint = Color(0xFF676F91)) }
                     }
                 }
             }
