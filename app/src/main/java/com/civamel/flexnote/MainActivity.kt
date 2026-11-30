@@ -359,6 +359,11 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
     var categoryDraft by remember { mutableStateOf("") }
     var noteColor by remember { mutableIntStateOf(0xFFFFEDDE.toInt()) }
     var reminderAt by remember { mutableStateOf<Long?>(null) }
+    var bodyBold by remember { mutableStateOf(false) }
+    var bodyItalic by remember { mutableStateOf(false) }
+    var bodyUnderline by remember { mutableStateOf(false) }
+    var bodyFontSize by remember { mutableStateOf(18f) }
+    var bodyHighlightColor by remember { mutableIntStateOf(0) }
     var title by remember { mutableStateOf("") }
     var body by remember { mutableStateOf("") }
     var category by remember { mutableStateOf("Umum") }
@@ -375,6 +380,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
         body = ""
         category = "Umum"
         noteColor = 0xFFFFEDDE.toInt()
+        bodyBold = false; bodyItalic = false; bodyUnderline = false; bodyFontSize = 18f; bodyHighlightColor = 0
         showEditor = true
     }
     fun startEdit(note: NoteEntity) {
@@ -383,6 +389,9 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
         body = note.body
         category = note.category
         noteColor = note.backgroundColor
+        bodyBold = note.bodyBold; bodyItalic = note.bodyItalic; bodyUnderline = note.bodyUnderline
+        bodyFontSize = note.bodyFontSize.coerceIn(12f, 32f); bodyHighlightColor = note.bodyHighlightColor
+        reminderAt = note.reminderAt
         showEditor = true
     }
     val voiceInputLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -415,6 +424,11 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                     put("isDeleted", note.isDeleted)
                                     put("backgroundColor", note.backgroundColor)
                                     put("reminderAt", note.reminderAt)
+                                    put("bodyBold", note.bodyBold)
+                                    put("bodyItalic", note.bodyItalic)
+                                    put("bodyUnderline", note.bodyUnderline)
+                                    put("bodyFontSize", note.bodyFontSize)
+                                    put("bodyHighlightColor", note.bodyHighlightColor)
                                 })
                             }
                         })
@@ -466,7 +480,12 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                 category = item.optString("category", "Umum"),
                                 isDeleted = item.optBoolean("isDeleted"),
                                 backgroundColor = item.optInt("backgroundColor", 0xFFFFEDDE.toInt()),
-                                reminderAt = if (item.has("reminderAt") && !item.isNull("reminderAt")) item.optLong("reminderAt") else null
+                                reminderAt = if (item.has("reminderAt") && !item.isNull("reminderAt")) item.optLong("reminderAt") else null,
+                                bodyBold = item.optBoolean("bodyBold", false),
+                                bodyItalic = item.optBoolean("bodyItalic", false),
+                                bodyUnderline = item.optBoolean("bodyUnderline", false),
+                                bodyFontSize = item.optDouble("bodyFontSize", 18.0).toFloat().coerceIn(12f, 32f),
+                                bodyHighlightColor = item.optInt("bodyHighlightColor", 0)
                             ))
                         }
                     }
@@ -747,7 +766,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                         }
                                     }
                                     Text(note.title.ifBlank { tr("Untitled note", languageChoice) }, modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp), style = MaterialTheme.typography.titleMedium, maxLines = 2, color = Color(0xFF242424))
-                                    if (note.body.isNotBlank()) Text(note.body, modifier = Modifier.padding(horizontal = 12.dp), maxLines = 3, style = MaterialTheme.typography.bodyMedium, color = Color(0xFF565656))
+                                    if (note.body.isNotBlank()) Text(note.body, modifier = Modifier.padding(horizontal = 12.dp).background(if (note.bodyHighlightColor == 0) Color.Transparent else Color(note.bodyHighlightColor)), maxLines = 3, style = TextStyle(fontSize = note.bodyFontSize.sp, fontWeight = if (note.bodyBold) androidx.compose.ui.text.font.FontWeight.Bold else androidx.compose.ui.text.font.FontWeight.Normal, fontStyle = if (note.bodyItalic) androidx.compose.ui.text.font.FontStyle.Italic else androidx.compose.ui.text.font.FontStyle.Normal, textDecoration = if (note.bodyUnderline) androidx.compose.ui.text.style.TextDecoration.Underline else androidx.compose.ui.text.style.TextDecoration.None), color = Color(0xFF565656))
                                     Spacer(modifier = Modifier.weight(1f))
                                     Text(java.text.SimpleDateFormat("dd/MM/yyyy", java.util.Locale.getDefault()).format(java.util.Date(note.updatedAt)), modifier = Modifier.align(androidx.compose.ui.Alignment.End).padding(10.dp), color = Color(0xFF686868), style = MaterialTheme.typography.bodySmall)
                                 }
@@ -1239,10 +1258,10 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                             val old = editing
                             scope.launch {
                                 if (old == null) {
-                                    val id = dao.insert(NoteEntity(title = title.trim(), body = body.trim(), category = category.trim().ifBlank { "Umum" }, backgroundColor = noteColor, reminderAt = reminderAt))
+                                    val id = dao.insert(NoteEntity(title = title.trim(), body = body.trim(), category = category.trim().ifBlank { "Umum" }, backgroundColor = noteColor, reminderAt = reminderAt, bodyBold = bodyBold, bodyItalic = bodyItalic, bodyUnderline = bodyUnderline, bodyFontSize = bodyFontSize, bodyHighlightColor = bodyHighlightColor))
                                     ReminderScheduler.schedule(context, id, title.trim(), body.trim(), reminderAt)
                                 } else {
-                                    dao.update(old.copy(title = title.trim(), body = body.trim(), category = category.trim().ifBlank { "Umum" }, backgroundColor = noteColor, reminderAt = reminderAt, updatedAt = System.currentTimeMillis()))
+                                    dao.update(old.copy(title = title.trim(), body = body.trim(), category = category.trim().ifBlank { "Umum" }, backgroundColor = noteColor, reminderAt = reminderAt, bodyBold = bodyBold, bodyItalic = bodyItalic, bodyUnderline = bodyUnderline, bodyFontSize = bodyFontSize, bodyHighlightColor = bodyHighlightColor, updatedAt = System.currentTimeMillis()))
                                     ReminderScheduler.schedule(context, old.id, title.trim(), body.trim(), reminderAt)
                                 }
                             }
@@ -1307,8 +1326,8 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     androidx.compose.foundation.text.BasicTextField(
                         value = body,
                         onValueChange = { body = it },
-                        modifier = Modifier.fillMaxWidth().weight(1f).padding(horizontal = 48.dp, vertical = 8.dp).verticalScroll(rememberScrollState()),
-                        textStyle = TextStyle(fontSize = 18.sp, color = Color(0xFF665B52), lineHeight = 46.sp),
+                        modifier = Modifier.fillMaxWidth().weight(1f).padding(horizontal = 48.dp, vertical = 8.dp).background(if (bodyHighlightColor == 0) Color.Transparent else Color(bodyHighlightColor)).verticalScroll(rememberScrollState()),
+                        textStyle = TextStyle(fontSize = bodyFontSize.sp, color = Color(0xFF665B52), lineHeight = (bodyFontSize * 2.55f).sp, fontWeight = if (bodyBold) androidx.compose.ui.text.font.FontWeight.Bold else androidx.compose.ui.text.font.FontWeight.Normal, fontStyle = if (bodyItalic) androidx.compose.ui.text.font.FontStyle.Italic else androidx.compose.ui.text.font.FontStyle.Normal, textDecoration = if (bodyUnderline) androidx.compose.ui.text.style.TextDecoration.Underline else androidx.compose.ui.text.style.TextDecoration.None),
                         decorationBox = { inner ->
                             Column {
                                 if (body.isEmpty()) Text(tr("Write a note…", languageChoice), color = Color(0xFFB4A99B), fontSize = 18.sp)
@@ -1316,6 +1335,18 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                             }
                         }
                     )
+                    Row(
+                        modifier = Modifier.fillMaxWidth().background(Color(0xFFFFF8EF)).padding(horizontal = 4.dp, vertical = 2.dp),
+                        horizontalArrangement = Arrangement.SpaceEvenly,
+                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                    ) {
+                        TextButton(onClick = { bodyBold = !bodyBold }) { Text("B", fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, color = if (bodyBold) Color(0xFFEF8C24) else Color(0xFF59627A)) }
+                        TextButton(onClick = { bodyItalic = !bodyItalic }) { Text("I", fontStyle = androidx.compose.ui.text.font.FontStyle.Italic, color = if (bodyItalic) Color(0xFFEF8C24) else Color(0xFF59627A)) }
+                        TextButton(onClick = { bodyUnderline = !bodyUnderline }) { Text("U", textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline, color = if (bodyUnderline) Color(0xFFEF8C24) else Color(0xFF59627A)) }
+                        TextButton(onClick = { bodyFontSize = (bodyFontSize - 2f).coerceAtLeast(12f) }) { Text("A−", color = Color(0xFF59627A)) }
+                        TextButton(onClick = { bodyFontSize = (bodyFontSize + 2f).coerceAtMost(32f) }) { Text("A+", color = Color(0xFF59627A)) }
+                        TextButton(onClick = { bodyHighlightColor = if (bodyHighlightColor == 0) 0xFFFFF176.toInt() else 0 }) { Text("🖍", color = if (bodyHighlightColor == 0) Color(0xFF59627A) else Color(0xFFEF8C24)) }
+                    }
                     Row(
                         modifier = Modifier.fillMaxWidth().background(Color.White).padding(horizontal = 4.dp, vertical = 6.dp),
                         horizontalArrangement = Arrangement.SpaceEvenly,
