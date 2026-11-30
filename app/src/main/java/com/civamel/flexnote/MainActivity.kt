@@ -1868,7 +1868,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     }
                     Row(modifier = Modifier.fillMaxWidth().height(44.dp).horizontalScroll(rememberScrollState()), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                         editorThemeCategories.forEach { name ->
-                            Column(modifier = Modifier.width(82.dp).fillMaxHeight().clickable { themeCategory = name }, horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally, verticalArrangement = Arrangement.Bottom) {
+                            Column(modifier = Modifier.width(72.dp).fillMaxHeight().clickable { themeCategory = name }, horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally, verticalArrangement = Arrangement.Bottom) {
                                 Box(modifier = Modifier.weight(1f), contentAlignment = androidx.compose.ui.Alignment.Center) { Text(name, fontSize = 13.sp, color = if (themeCategory == name) Color(0xFF777777) else Color(0xFFAAAAAA), maxLines = 1) }
                                 Box(modifier = Modifier.fillMaxWidth().height(2.dp).background(if (themeCategory == name) Color(0xFF2196F3) else Color.Transparent))
                             }
@@ -1894,7 +1894,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                     Text("‹", color = Color.White, fontSize = 11.sp); Spacer(modifier = Modifier.weight(1f))
                                     Text("Flex Note", color = Color.White, fontSize = 5.sp); Spacer(modifier = Modifier.weight(1f)); Text("•••", color = Color.White, fontSize = 5.sp)
                                 }
-                                Column(modifier = Modifier.fillMaxSize().background(Color(previewBackground)).padding(horizontal = 7.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                                Column(modifier = Modifier.weight(1f).fillMaxWidth().background(Color(previewBackground)).padding(horizontal = 7.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                                     Text("Edit judul", fontSize = 7.sp, color = Color(theme.text), fontWeight = FontWeight.SemiBold, maxLines = 1)
                                     repeat(7) { HorizontalDivider(color = Color(if (theme.line == 0) 0xFFE8DCCB.toInt() else theme.line), thickness = 0.5.dp) }
                                 }
