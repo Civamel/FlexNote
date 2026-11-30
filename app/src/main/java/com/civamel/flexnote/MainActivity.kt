@@ -954,7 +954,19 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     }
                     DrawerMenuRow(Icons.Default.Widgets, "Widget") {
                         scope.launch { drawerState.close() }
-                        drawerNotice = "Widget Flex Note belum tersedia."
+                        val widgetManager = android.appwidget.AppWidgetManager.getInstance(context)
+                        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O &&
+                            widgetManager.isRequestPinAppWidgetSupported
+                        ) {
+                            val requested = widgetManager.requestPinAppWidget(
+                                android.content.ComponentName(context, FlexNoteWidgetProvider::class.java),
+                                null,
+                                null
+                            )
+                            if (!requested) drawerNotice = "Tidak dapat menambahkan widget. Coba tambahkan Flex Note dari daftar widget layar utama."
+                        } else {
+                            drawerNotice = "Buka daftar Widget pada layar utama perangkat, lalu pilih Flex Note untuk menambahkannya."
+                        }
                     }
                     DrawerMenuRow(Icons.Default.OpenInNew, "Jalan pintas") {
                         scope.launch { drawerState.close() }
