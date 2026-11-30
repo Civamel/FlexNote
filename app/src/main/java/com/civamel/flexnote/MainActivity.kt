@@ -167,6 +167,11 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                             Text(note.body, maxLines = 3, style = MaterialTheme.typography.bodyMedium)
                                         }
                                     }
+                                    TextButton(onClick = {
+                                        scope.launch {
+                                            dao.update(note.copy(isPinned = !note.isPinned, updatedAt = System.currentTimeMillis()))
+                                        }
+                                    }) { Text(if (note.isPinned) "Unpin" else "Pin") }
                                     IconButton(onClick = { scope.launch { dao.delete(note) } }) {
                                         Icon(Icons.Default.Delete, contentDescription = "Delete note")
                                     }
