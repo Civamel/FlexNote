@@ -251,6 +251,48 @@ private fun tr(key: String, languageIndex: Int): String {
     return coreTranslations.getOrNull(languageIndex)?.get(key) ?: key
 }
 
+private fun trashText(key: String, languageIndex: Int): String {
+    val english = mapOf(
+        "trashTitle" to "Trash",
+        "trashEmpty" to "Trash is empty. Deleted notes and checklists will appear here.",
+        "notesHeader" to "NOTES",
+        "checklistsHeader" to "CHECKLISTS",
+        "untitledNote" to "Untitled note",
+        "untitledChecklist" to "Untitled checklist",
+        "restore" to "Restore",
+        "deleteForever" to "Delete permanently",
+        "moveNoteTitle" to "Move note to Trash?",
+        "moveNoteBody" to "You can restore this note later from Trash.",
+        "moveChecklistTitle" to "Move checklist to Trash?",
+        "moveChecklistBody" to "You can restore this checklist later from Trash.",
+        "move" to "Move",
+        "permanentNoteTitle" to "Delete note permanently?",
+        "permanentChecklistTitle" to "Delete checklist permanently?",
+        "permanentBody" to "This item cannot be restored after it is deleted.",
+        "cancel" to "Cancel"
+    )
+    val indonesian = mapOf(
+        "trashTitle" to "Sampah",
+        "trashEmpty" to "Sampah kosong. Catatan dan checklist yang dihapus akan muncul di sini.",
+        "notesHeader" to "CATATAN",
+        "checklistsHeader" to "CHECKLIST",
+        "untitledNote" to "Tanpa judul",
+        "untitledChecklist" to "Checklist tanpa judul",
+        "restore" to "Pulihkan",
+        "deleteForever" to "Hapus permanen",
+        "moveNoteTitle" to "Pindahkan catatan ke Sampah?",
+        "moveNoteBody" to "Catatan masih dapat dipulihkan nanti dari menu Sampah.",
+        "moveChecklistTitle" to "Pindahkan checklist ke Sampah?",
+        "moveChecklistBody" to "Checklist masih dapat dipulihkan nanti dari menu Sampah.",
+        "move" to "Pindahkan",
+        "permanentNoteTitle" to "Hapus catatan permanen?",
+        "permanentChecklistTitle" to "Hapus checklist permanen?",
+        "permanentBody" to "Item ini tidak dapat dipulihkan setelah dihapus.",
+        "cancel" to "Batal"
+    )
+    return (if (languageIndex == 1) indonesian else english)[key] ?: key
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun DrawerMenuRow(
@@ -513,7 +555,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     text = when (selected) {
                         1 -> tr("Your checklists", languageChoice)
                         2 -> tr("Choose your style", languageChoice)
-                        4 -> "Sampah"
+                        4 -> trashText("trashTitle", languageChoice)
                         else -> tr("Settings", languageChoice)
                     },
                     style = MaterialTheme.typography.headlineSmall
@@ -677,38 +719,38 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     val trashedNotes = notes.filter { it.isDeleted }.sortedByDescending { it.updatedAt }
                     val trashedChecklists = checklists.filter { it.isDeleted }.sortedByDescending { it.updatedAt }
                     if (trashedNotes.isEmpty() && trashedChecklists.isEmpty()) {
-                        Text("Sampah kosong. Catatan atau checklist yang dihapus akan muncul di sini.")
+                        Text(trashText("trashEmpty", languageChoice))
                     } else {
                         LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             if (trashedNotes.isNotEmpty()) {
-                                item { Text("CATATAN", style = MaterialTheme.typography.labelLarge, color = Color(0xFF777777)) }
+                                item { Text(trashText("notesHeader", languageChoice), style = MaterialTheme.typography.labelLarge, color = Color(0xFF777777)) }
                                 items(trashedNotes, key = { "note-${it.id}" }) { note ->
                                     Card(modifier = Modifier.fillMaxWidth()) {
                                         Column(modifier = Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                            Text(note.title.ifBlank { "Tanpa judul" }, style = MaterialTheme.typography.titleMedium)
+                                            Text(note.title.ifBlank { trashText("untitledNote", languageChoice) }, style = MaterialTheme.typography.titleMedium)
                                             if (note.body.isNotBlank()) Text(note.body, maxLines = 2, style = MaterialTheme.typography.bodyMedium)
                                             Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
                                                 TextButton(onClick = {
                                                     scope.launch { dao.update(note.copy(isDeleted = false, updatedAt = System.currentTimeMillis())) }
-                                                }) { Text("Pulihkan") }
-                                                TextButton(onClick = { pendingPermanentNote = note }) { Text("Hapus permanen", color = Color(0xFFB3261E)) }
+                                                }) { Text(trashText("restore", languageChoice)) }
+                                                TextButton(onClick = { pendingPermanentNote = note }) { Text(trashText("deleteForever", languageChoice), color = Color(0xFFB3261E)) }
                                             }
                                         }
                                     }
                                 }
                             }
                             if (trashedChecklists.isNotEmpty()) {
-                                item { Text("CHECKLIST", style = MaterialTheme.typography.labelLarge, color = Color(0xFF777777)) }
+                                item { Text(trashText("checklistsHeader", languageChoice), style = MaterialTheme.typography.labelLarge, color = Color(0xFF777777)) }
                                 items(trashedChecklists, key = { "checklist-${it.id}" }) { list ->
                                     Card(modifier = Modifier.fillMaxWidth()) {
                                         Column(modifier = Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                            Text(list.title.ifBlank { "Checklist tanpa judul" }, style = MaterialTheme.typography.titleMedium)
+                                            Text(list.title.ifBlank { trashText("untitledChecklist", languageChoice) }, style = MaterialTheme.typography.titleMedium)
                                             Text(list.items.lines().filter { it.isNotBlank() }.take(3).joinToString(" • ") { it.removePrefix("✓ ") }, maxLines = 2)
                                             Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
                                                 TextButton(onClick = {
                                                     scope.launch { checklistDao.update(list.copy(isDeleted = false, updatedAt = System.currentTimeMillis())) }
-                                                }) { Text("Pulihkan") }
-                                                TextButton(onClick = { pendingPermanentChecklist = list }) { Text("Hapus permanen", color = Color(0xFFB3261E)) }
+                                                }) { Text(trashText("restore", languageChoice)) }
+                                                TextButton(onClick = { pendingPermanentChecklist = list }) { Text(trashText("deleteForever", languageChoice), color = Color(0xFFB3261E)) }
                                             }
                                         }
                                     }
@@ -796,64 +838,64 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
     if (pendingDeleteNote != null) {
         AlertDialog(
             onDismissRequest = { pendingDeleteNote = null },
-            title = { Text("Pindahkan catatan ke Sampah?") },
-            text = { Text("Catatan masih dapat dipulihkan nanti dari menu Sampah.") },
+            title = { Text(trashText("moveNoteTitle", languageChoice)) },
+            text = { Text(trashText("moveNoteBody", languageChoice)) },
             confirmButton = {
                 Button(onClick = {
                     val noteToDelete = pendingDeleteNote
                     pendingDeleteNote = null
                     if (noteToDelete != null) scope.launch { dao.update(noteToDelete.copy(isDeleted = true, updatedAt = System.currentTimeMillis())) }
-                }) { Text("Pindahkan") }
+                }) { Text(trashText("move", languageChoice)) }
             },
-            dismissButton = { TextButton(onClick = { pendingDeleteNote = null }) { Text(tr("Cancel", languageChoice)) } }
+            dismissButton = { TextButton(onClick = { pendingDeleteNote = null }) { Text(trashText("cancel", languageChoice)) } }
         )
     }
 
     if (pendingDeleteChecklist != null) {
         AlertDialog(
             onDismissRequest = { pendingDeleteChecklist = null },
-            title = { Text("Pindahkan checklist ke Sampah?") },
-            text = { Text("Checklist masih dapat dipulihkan nanti dari menu Sampah.") },
+            title = { Text(trashText("moveChecklistTitle", languageChoice)) },
+            text = { Text(trashText("moveChecklistBody", languageChoice)) },
             confirmButton = {
                 Button(onClick = {
                     val checklistToDelete = pendingDeleteChecklist
                     pendingDeleteChecklist = null
                     if (checklistToDelete != null) scope.launch { checklistDao.update(checklistToDelete.copy(isDeleted = true, updatedAt = System.currentTimeMillis())) }
-                }) { Text("Pindahkan") }
+                }) { Text(trashText("move", languageChoice)) }
             },
-            dismissButton = { TextButton(onClick = { pendingDeleteChecklist = null }) { Text(tr("Cancel", languageChoice)) } }
+            dismissButton = { TextButton(onClick = { pendingDeleteChecklist = null }) { Text(trashText("cancel", languageChoice)) } }
         )
     }
 
     if (pendingPermanentNote != null) {
         AlertDialog(
             onDismissRequest = { pendingPermanentNote = null },
-            title = { Text("Hapus catatan permanen?") },
-            text = { Text("Catatan ini tidak dapat dipulihkan setelah dihapus.") },
+            title = { Text(trashText("permanentNoteTitle", languageChoice)) },
+            text = { Text(trashText("permanentBody", languageChoice)) },
             confirmButton = {
                 Button(onClick = {
                     val item = pendingPermanentNote
                     pendingPermanentNote = null
                     if (item != null) scope.launch { dao.delete(item) }
-                }) { Text("Hapus permanen") }
+                }) { Text(trashText("deleteForever", languageChoice)) }
             },
-            dismissButton = { TextButton(onClick = { pendingPermanentNote = null }) { Text("Batal") } }
+            dismissButton = { TextButton(onClick = { pendingPermanentNote = null }) { Text(trashText("cancel", languageChoice)) } }
         )
     }
 
     if (pendingPermanentChecklist != null) {
         AlertDialog(
             onDismissRequest = { pendingPermanentChecklist = null },
-            title = { Text("Hapus checklist permanen?") },
+            title = { Text(trashText("permanentChecklistTitle", languageChoice)) },
             text = { Text("Checklist ini tidak dapat dipulihkan setelah dihapus.") },
             confirmButton = {
                 Button(onClick = {
                     val item = pendingPermanentChecklist
                     pendingPermanentChecklist = null
                     if (item != null) scope.launch { checklistDao.delete(item) }
-                }) { Text("Hapus permanen") }
+                }) { Text(trashText("deleteForever", languageChoice)) }
             },
-            dismissButton = { TextButton(onClick = { pendingPermanentChecklist = null }) { Text("Batal") } }
+            dismissButton = { TextButton(onClick = { pendingPermanentChecklist = null }) { Text(trashText("cancel", languageChoice)) } }
         )
     }
 
