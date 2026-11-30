@@ -474,15 +474,15 @@ private fun DrawerMenuRow(
     onClick: () -> Unit
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth().height(56.dp)
+        modifier = Modifier.fillMaxWidth().height(40.dp)
             .background(if (selected) Color(0xFFF7EFE8) else Color.Transparent)
-            .clickable(onClick = onClick).padding(horizontal = 18.dp),
+            .clickable(onClick = onClick).padding(horizontal = 5.dp),
         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
     ) {
-        Icon(icon, contentDescription = null, tint = if (selected) Color(0xFF9A6A45) else Color(0xFFA8ADB4), modifier = Modifier.size(24.dp))
-        Text(label, modifier = Modifier.weight(1f).padding(start = 18.dp), color = if (selected) Color(0xFF9A6A45) else Color(0xFF24272B), style = MaterialTheme.typography.titleMedium)
+        Icon(icon, contentDescription = null, tint = if (selected) Color(0xFF9A6A45) else Color(0xFFA8ADB4), modifier = Modifier.size(30.dp).padding(5.dp))
+        Text(label, modifier = Modifier.weight(1f).padding(start = 5.dp), color = if (selected) Color(0xFF9A6A45) else Color(0xFF24272B), fontSize = 12.sp)
         if (showDot) Box(modifier = Modifier.padding(end = 8.dp).size(7.dp).background(Color(0xFFE85D62), androidx.compose.foundation.shape.CircleShape))
-        Icon(Icons.Default.ChevronRight, contentDescription = null, tint = Color(0xFF45494E), modifier = Modifier.size(22.dp))
+        Icon(Icons.Default.ChevronRight, contentDescription = null, tint = Color(0xFF45494E), modifier = Modifier.size(18.dp))
     }
 }
 
@@ -893,37 +893,18 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
         gesturesEnabled = !showEditor && !showChecklistEditor,
         drawerContent = {
             ModalDrawerSheet(
-                modifier = Modifier.fillMaxHeight().widthIn(max = 300.dp),
+                modifier = Modifier.fillMaxHeight().fillMaxWidth(),
                 drawerContainerColor = Color.White
             ) {
                 Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-                    Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Card(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp),
-                            colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = Color(0xFFF3F6F9))
-                        ) {
-                            Column(modifier = Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
-                                Text("Flex Note", color = Color(0xFF9A6A45), style = MaterialTheme.typography.headlineMedium)
-                                Text("Catatan, ide, dan daftar dalam satu tempat", color = Color(0xFF6F7780), style = MaterialTheme.typography.bodySmall)
-                            }
-                        }
-                        Card(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp),
-                            colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = Color(0xFFFFA044))
-                        ) {
-                            Row(modifier = Modifier.padding(16.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                                    Text("FLEX NOTE", color = Color.White, style = MaterialTheme.typography.labelLarge)
-                                    Text("Ruang ide tanpa batas", color = Color.White, style = MaterialTheme.typography.titleLarge)
-                                    Text("Simpan dan kelola catatan dengan mudah", color = Color.White, style = MaterialTheme.typography.bodySmall)
-                                }
-                                Icon(Icons.Default.Description, contentDescription = null, tint = Color.White, modifier = Modifier.size(42.dp))
-                            }
-                        }
+                    Column(
+                        modifier = Modifier.fillMaxWidth().padding(start = 10.dp, top = 20.dp, end = 10.dp, bottom = 16.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Text("Flex Note", color = Color(0xFF292929), fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+                        Text("Catatan, ide, dan daftar dalam satu tempat", color = Color(0xFF777777), fontSize = 12.sp)
                     }
-                    HorizontalDivider(color = Color(0xFFE7E7E7), modifier = Modifier.padding(horizontal = 18.dp, vertical = 8.dp))
+                    HorizontalDivider(color = Color(0xFFE7E7E7), modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp))
                     items.forEachIndexed { index, item ->
                         DrawerMenuRow(item.icon, item.label, selected = selected == index) {
                             scope.launch { drawerState.close() }
