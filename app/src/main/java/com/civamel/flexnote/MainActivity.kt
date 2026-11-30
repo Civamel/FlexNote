@@ -260,11 +260,11 @@ private fun readableTextColor(background: Int): Int =
 
 private fun themePaperColor(theme: EditorTheme): Int {
     val source = if (theme.background != 0 && (theme.background ushr 24) >= 0x80) theme.background else theme.header
-    val lightness = if (colorLuminance(source) >= 0.42f) 0.84f else 0.22f
+    val lightness = if (colorLuminance(source) >= 0.42f) 0.78f else 0.22f
     return blendArgb(source, 0xFFFFFFFF.toInt(), lightness)
 }
 
-private fun themeRuleColor(paper: Int, text: Int): Int = blendArgb(paper, text, 0.13f)
+private fun themeRuleColor(paper: Int, header: Int): Int = if (colorLuminance(paper) >= 0.42f) blendArgb(paper, header, 0.10f) else blendArgb(paper, 0xFFFFFFFF.toInt(), 0.28f)
 
 private val editorThemes = listOf(
 EditorTheme(1,"Warna",0xFF2597F5.toInt(),0xFFFFFFFA.toInt(),0xFF1A1A1A.toInt(),0xFF1A1A1A.toInt()),
@@ -1913,7 +1913,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                             val selectedTheme = activeThemeId == theme.id
                             val previewBackground = themePaperColor(theme)
                             val previewText = readableTextColor(previewBackground)
-                            val previewLine = themeRuleColor(previewBackground, previewText)
+                            val previewLine = themeRuleColor(previewBackground, theme.header)
                             val headerText = readableTextColor(theme.header)
                             Column(modifier = Modifier.width(89.dp).height(143.dp).clip(RoundedCornerShape(8.dp))
                                 .border(if (selectedTheme) 2.dp else 1.dp, if (selectedTheme) Color(0xFF2196F3) else Color(0xFFE1E1E1), RoundedCornerShape(8.dp))
