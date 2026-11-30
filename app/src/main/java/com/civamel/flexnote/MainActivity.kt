@@ -351,6 +351,8 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
     val scope = rememberCoroutineScope()
     var editing by remember { mutableStateOf<NoteEntity?>(null) }
     var showEditor by remember { mutableStateOf(false) }
+    var showNoteColorPicker by remember { mutableStateOf(false) }
+    var noteColor by remember { mutableIntStateOf(0xFFFFEDDE.toInt()) }
     var title by remember { mutableStateOf("") }
     var body by remember { mutableStateOf("") }
     var category by remember { mutableStateOf("Umum") }
@@ -366,6 +368,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
         title = ""
         body = ""
         category = "Umum"
+        noteColor = 0xFFFFEDDE.toInt()
         showEditor = true
     }
     fun startEdit(note: NoteEntity) {
@@ -373,6 +376,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
         title = note.title
         body = note.body
         category = note.category
+        noteColor = note.backgroundColor
         showEditor = true
     }
     val voiceInputLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -403,6 +407,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                     put("isArchived", note.isArchived)
                                     put("category", note.category)
                                     put("isDeleted", note.isDeleted)
+                                    put("backgroundColor", note.backgroundColor)
                                 })
                             }
                         })
@@ -452,7 +457,8 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                 isPinned = item.optBoolean("isPinned"),
                                 isArchived = item.optBoolean("isArchived"),
                                 category = item.optString("category", "Umum"),
-                                isDeleted = item.optBoolean("isDeleted")
+                                isDeleted = item.optBoolean("isDeleted"),
+                                backgroundColor = item.optInt("backgroundColor", 0xFFFFEDDE.toInt())
                             ))
                         }
                     }
@@ -700,7 +706,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                 shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp),
                                 elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 3.dp),
                                 colors = androidx.compose.material3.CardDefaults.cardColors(
-                                    containerColor = listOf(Color(0xFFFFEDDE), Color(0xFFE4F5FB), Color(0xFFE2DCFA), Color(0xFFE3F7ED), Color(0xFFFFF1D9))[(note.id % 5).toInt()]
+                                    containerColor = Color(note.backgroundColor)
                                 )
                             ) {
                                 Column(modifier = Modifier.fillMaxSize()) {
@@ -908,6 +914,49 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
         }
     }
 
+    if (showNoteColorPicker) {
+        val noteColorOptions = listOf(
+            0xFFFFEDDE.toInt(), 0xFFE4F5FB.toInt(), 0xFFE2DCFA.toInt(),
+            0xFFE3F7ED.toInt(), 0xFFFFF1D9.toInt(), 0xFFFFFFFF.toInt(),
+            0xFFFCE4EC.toInt(), 0xFFE0F2F1.toInt(), 0xFFECEFF1.toInt()
+        )
+        AlertDialog(
+            onDismissRequest = { showNoteColorPicker = false },
+            title = { Text(if (languageChoice == 1) "Warna latar catatan" else "Note background") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    noteColorOptions.chunked(3).forEach { colorRow ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            colorRow.forEach { colorValue ->
+                                Surface(
+                                    modifier = Modifier.size(44.dp).clickable {
+                                        noteColor = colorValue
+                                        showNoteColorPicker = false
+                                    },
+                                    shape = androidx.compose.foundation.shape.CircleShape,
+                                    color = Color(colorValue),
+                                    border = androidx.compose.foundation.BorderStroke(
+                                        1.dp,
+                                        if (noteColor == colorValue) Color(0xFF2196F3) else Color(0xFFD0D4D8)
+                                    )
+                                ) {
+                                    Box(contentAlignment = androidx.compose.ui.Alignment.Center) {
+                                        if (noteColor == colorValue) Text("✓", color = Color(0xFF263238))
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showNoteColorPicker = false }) {
+                    Text(if (languageChoice == 1) "Tutup" else "Close")
+                }
+            }
+        )
+    }
+
     if (showLanguagePicker) {
         AlertDialog(
             onDismissRequest = { showLanguagePicker = false },
@@ -1098,8 +1147,8 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         TextButton(onClick = {
                             val old = editing
                             scope.launch {
-                                if (old == null) dao.insert(NoteEntity(title = title.trim(), body = body.trim(), category = category.trim().ifBlank { "Umum" }))
-                                else dao.update(old.copy(title = title.trim(), body = body.trim(), category = category.trim().ifBlank { "Umum" }, updatedAt = System.currentTimeMillis()))
+                                if (old == null) dao.insert(NoteEntity(title = title.trim(), body = body.trim(), category = category.trim().ifBlank { "Umum" }, backgroundColor = noteColor))
+                                else dao.update(old.copy(title = title.trim(), body = body.trim(), category = category.trim().ifBlank { "Umum" }, backgroundColor = noteColor, updatedAt = System.currentTimeMillis()))
                             }
                             showEditor = false
                         }) { Text(tr("Save", languageChoice), color = Color.White, style = MaterialTheme.typography.titleMedium) }
@@ -1138,8 +1187,8 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         horizontalArrangement = Arrangement.SpaceEvenly,
                         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
                     ) {
-                        TextButton(onClick = { }) { Icon(Icons.Default.Palette, contentDescription = "Background", tint = Color(0xFF59627A)) }
-                        TextButton(onClick = { body += " " }) { Text("T", fontSize = 22.sp, color = Color(0xFF59627A)) }
+                        TextButton(onClick = { showNoteColorPicker = true }) { Icon(Icons.Default.Palette, contentDescription = "Choose note background", tint = Color(0xFF59627A)) }
+                        TextButton(onClick = { body += "\n" }) { Text("↵", fontSize = 22.sp, color = Color(0xFF59627A)) }
                         TextButton(onClick = { body = body + "\n• " }) { Text("•", fontSize = 24.sp, color = Color(0xFF59627A)) }
                         TextButton(onClick = { body = body + "\n1. " }) { Text("1.", fontSize = 20.sp, color = Color(0xFF59627A)) }
                         TextButton(onClick = {
