@@ -153,7 +153,10 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
             )
             when (selected) {
                 0 -> {
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {\n                        TextButton(onClick = { showArchived = false }) { Text("Notes") }\n                        TextButton(onClick = { showArchived = true }) { Text("Archive") }\n                    }\n                    OutlinedTextField(value = noteSearch, onValueChange = { noteSearch = it }, label = { Text("Search notes") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) { 
+                        TextButton(onClick = { showArchived = false }) { Text("Notes") } 
+                        TextButton(onClick = { showArchived = true }) { Text("Archive") } 
+                    }\n                    OutlinedTextField(value = noteSearch, onValueChange = { noteSearch = it }, label = { Text("Search notes") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
                     if (filteredNotes.isEmpty()) {
                         Text(if (showArchived) "No archived notes." else if (noteSearch.isBlank()) "No notes yet. Tap + to create your first note." else "No matching notes found.")
                     } else {
@@ -175,6 +178,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                             dao.update(note.copy(isPinned = !note.isPinned, updatedAt = System.currentTimeMillis()))
                                         }
                                     }) { Text(if (note.isPinned) "Unpin" else "Pin") }
+                                    TextButton(onClick = { scope.launch { dao.update(note.copy(isArchived = !note.isArchived, updatedAt = System.currentTimeMillis())) } }) { Text(if (note.isArchived) "Restore" else "Archive") }
                                     IconButton(onClick = { scope.launch { dao.delete(note) } }) {
                                         Icon(Icons.Default.Delete, contentDescription = "Delete note")
                                     }
