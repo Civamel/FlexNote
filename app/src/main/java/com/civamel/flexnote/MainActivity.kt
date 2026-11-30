@@ -959,11 +959,12 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                 colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = Color(0xFFFFFBF6))
                             ) {
                                 Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                                    var showChecklistOptions by remember(list.id) { mutableStateOf(false) }
                                     Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                                         Box(
-                                            modifier = Modifier.size(32.dp).background(Color(0xFFE9DED2), androidx.compose.foundation.shape.RoundedCornerShape(8.dp)),
+                                            modifier = Modifier.size(30.dp).background(Color(0xFFE9DED2), androidx.compose.foundation.shape.RoundedCornerShape(7.dp)),
                                             contentAlignment = androidx.compose.ui.Alignment.Center
-                                        ) { Icon(Icons.Default.CheckBox, contentDescription = null, tint = Color(0xFF9A6A45), modifier = Modifier.size(19.dp)) }
+                                        ) { Icon(Icons.Default.CheckBox, contentDescription = null, tint = Color(0xFF9A6A45), modifier = Modifier.size(18.dp)) }
                                         Text(
                                             list.title.ifBlank { tr("Untitled checklist", languageChoice) },
                                             style = MaterialTheme.typography.titleSmall,
@@ -971,23 +972,48 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                             maxLines = 1,
                                             modifier = Modifier.weight(1f).padding(start = 9.dp)
                                         )
-                                        IconButton(onClick = {
-                                            val sharedText = buildString {
-                                                append(list.title.ifBlank { tr("Untitled checklist", languageChoice) })
-                                                append("\n\n")
-                                                append(list.items.lines().joinToString("\n") { if (it.startsWith("✓ ")) "[x] ${it.removePrefix("✓ ")}" else "[ ] $it" })
+                                        Box {
+                                            IconButton(onClick = { showChecklistOptions = true }, modifier = Modifier.size(36.dp)) {
+                                                Icon(Icons.Default.MoreVert, contentDescription = "Opsi daftar cek", tint = Color(0xFF8A725F), modifier = Modifier.size(20.dp))
                                             }
-                                            val sendIntent = Intent(Intent.ACTION_SEND).apply {
-                                                type = "text/plain"
-                                                putExtra(Intent.EXTRA_TEXT, sharedText)
+                                            DropdownMenu(expanded = showChecklistOptions, onDismissRequest = { showChecklistOptions = false }) {
+                                                DropdownMenuItem(
+                                                    text = { Text(tr("Share", languageChoice)) },
+                                                    leadingIcon = { Icon(Icons.Default.Share, contentDescription = null) },
+                                                    onClick = {
+                                                        showChecklistOptions = false
+                                                        val sharedText = buildString {
+                                                            append(list.title.ifBlank { tr("Untitled checklist", languageChoice) })
+                                                            append("\n\n")
+                                                            append(list.items.lines().joinToString("\n") { if (it.startsWith("✓ ")) "[x] ${it.removePrefix("✓ ")}" else "[ ] $it" })
+                                                        }
+                                                        val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                                                            type = "text/plain"
+                                                            putExtra(Intent.EXTRA_TEXT, sharedText)
+                                                        }
+                                                        context.startActivity(Intent.createChooser(sendIntent, tr("Share", languageChoice)))
+                                                    }
+                                                )
+                                                DropdownMenuItem(
+                                                    text = { Text(tr("Edit", languageChoice)) },
+                                                    leadingIcon = { Icon(Icons.Default.Edit, contentDescription = null) },
+                                                    onClick = {
+                                                        showChecklistOptions = false
+                                                        editingChecklist = list
+                                                        checklistTitle = list.title
+                                                        checklistItems = list.items.lines().joinToString("\n") { if (it.startsWith("✓ ")) "[x] ${it.removePrefix("✓ ")}" else it }
+                                                        showChecklistEditor = true
+                                                    }
+                                                )
+                                                DropdownMenuItem(
+                                                    text = { Text("Pindahkan ke Sampah") },
+                                                    leadingIcon = { Icon(Icons.Default.DeleteOutline, contentDescription = null) },
+                                                    onClick = {
+                                                        showChecklistOptions = false
+                                                        pendingDeleteChecklist = list
+                                                    }
+                                                )
                                             }
-                                            context.startActivity(Intent.createChooser(sendIntent, tr("Share", languageChoice)))
-                                        }) { Icon(Icons.Default.Share, contentDescription = tr("Share", languageChoice), tint = Color(0xFF8A725F), modifier = Modifier.size(19.dp)) }
-                                        IconButton(onClick = { editingChecklist = list; checklistTitle = list.title; checklistItems = list.items.lines().joinToString("\n") { if (it.startsWith("✓ ")) "[x] ${it.removePrefix("✓ ")}" else "[ ] $it" }; showChecklistEditor = true }) {
-                                            Icon(Icons.Default.Edit, contentDescription = tr("Edit", languageChoice), tint = Color(0xFF8A725F), modifier = Modifier.size(19.dp))
-                                        }
-                                        IconButton(onClick = { pendingDeleteChecklist = list }) {
-                                            Icon(Icons.Default.DeleteOutline, contentDescription = "Pindahkan ke Sampah", tint = Color(0xFF9A6A45), modifier = Modifier.size(19.dp))
                                         }
                                     }
                                     val checklistLines = list.items.lines().filter { it.isNotBlank() }
