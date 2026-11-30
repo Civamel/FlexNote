@@ -98,17 +98,17 @@ private fun tr(key: String, languageIndex: Int): String =
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
+    val context = LocalContext.current
+    var selected by remember { mutableIntStateOf(0) }
+    var showLanguagePicker by remember { mutableStateOf(false) }
+    val languages = listOf("English", "Indonesian", "Spanish", "French", "German", "Portuguese", "Italian", "Japanese", "Korean", "Chinese", "Arabic", "Hindi", "Turkish", "Russian", "Dutch", "Thai", "Vietnamese", "Bengali", "Urdu", "Polish")
+    var languageChoice by remember { mutableIntStateOf(context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE).getInt("language_choice", 0).coerceIn(0, 19)) }
     val items = listOf(
         NavItem(tr("Notes", languageChoice), Icons.Default.Description),
         NavItem(tr("Checklist", languageChoice), Icons.Default.CheckBox),
         NavItem(tr("Themes", languageChoice), Icons.Default.Palette),
         NavItem(tr("Settings", languageChoice), Icons.Default.Settings)
     )
-    val context = LocalContext.current
-    var selected by remember { mutableIntStateOf(0) }
-    var showLanguagePicker by remember { mutableStateOf(false) }
-    val languages = listOf("English", "Indonesian", "Spanish", "French", "German", "Portuguese", "Italian", "Japanese", "Korean", "Chinese", "Arabic", "Hindi", "Turkish", "Russian", "Dutch", "Thai", "Vietnamese", "Bengali", "Urdu", "Polish")
-    var languageChoice by remember { mutableIntStateOf(context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE).getInt("language_choice", 0).coerceIn(0, 19)) }
     var themeChoice by remember { mutableIntStateOf(context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE).getInt("theme_choice", 0).coerceIn(0, 4)) }
     val themeNames = listOf("Ocean", "Lavender", "Forest", "Sunset", "Midnight")
     val themeColors = listOf(Color(0xFFE8F4FA), Color(0xFFF1EAFE), Color(0xFFE8F4E8), Color(0xFFFFF0E5), Color(0xFF20242C))
