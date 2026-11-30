@@ -211,7 +211,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                 Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                     Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
                                         Text(list.title.ifBlank { "Untitled checklist" }, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                                        TextButton(onClick = { editingChecklist = list; checklistTitle = list.title; checklistItems = list.items.lines().joinToString("\n") { it.removePrefix("✓ ") }; showChecklistEditor = true }) { Text("Edit") }
+                                        TextButton(onClick = { editingChecklist = list; checklistTitle = list.title; checklistItems = list.items.lines().joinToString("\n") { if (it.startsWith("✓ ")) "[x] ${it.removePrefix("✓ ")}" else "[ ] $it" }; showChecklistEditor = true }) { Text("Edit") }
                                         IconButton(onClick = { scope.launch { checklistDao.delete(list) } }) {
                                             Icon(Icons.Default.Delete, contentDescription = "Delete checklist")
                                         }
@@ -272,7 +272,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
             },
             confirmButton = {
                 Button(onClick = {
-                    val lines = checklistItems.lines().map { it.trim() }.filter { it.isNotEmpty() }.joinToString("\n")
+                    val lines = checklistItems.lines().map { it.trim() }.filter { it.isNotEmpty() }.joinToString("\n") { line -> when { line.startsWith("[x] ", ignoreCase = true) -> "✓ ${line.substring(4).trim()}"; line.startsWith("[ ] ") -> line.substring(4).trim(); else -> line } }
                     scope.launch {
                         val existing = editingChecklist
                         if (existing == null) checklistDao.insert(ChecklistEntity(title = checklistTitle.trim(), items = lines))
