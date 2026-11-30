@@ -7,7 +7,7 @@ import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
-@Database(entities = [NoteEntity::class, ChecklistEntity::class], version = 6, exportSchema = false)
+@Database(entities = [NoteEntity::class, ChecklistEntity::class], version = 7, exportSchema = false)
 abstract class FlexNoteDatabase : RoomDatabase() {
     abstract fun noteDao(): NoteDao
     abstract fun checklistDao(): ChecklistDao
