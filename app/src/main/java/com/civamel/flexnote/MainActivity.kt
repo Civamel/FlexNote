@@ -37,6 +37,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.FormatStrikethrough
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.CloudDone
@@ -153,7 +156,12 @@ private fun restoreBodyField(text: String, encodedSpans: String): TextFieldValue
             val style = SpanStyle(
                 fontWeight = if (item.optBoolean("bold")) FontWeight.Bold else FontWeight.Normal,
                 fontStyle = if (item.optBoolean("italic")) FontStyle.Italic else FontStyle.Normal,
-                textDecoration = if (item.optBoolean("underline")) TextDecoration.Underline else TextDecoration.None,
+                textDecoration = when {
+                    item.optBoolean("underline") && item.optBoolean("strikethrough") -> TextDecoration.combine(listOf(TextDecoration.Underline, TextDecoration.LineThrough))
+                    item.optBoolean("underline") -> TextDecoration.Underline
+                    item.optBoolean("strikethrough") -> TextDecoration.LineThrough
+                    else -> TextDecoration.None
+                },
                 color = if (item.optInt("color", 0) != 0) Color(item.optInt("color")) else Color.Unspecified,
                 background = if (item.optInt("highlight", 0) != 0) Color(item.optInt("highlight")) else Color.Transparent,
                 fontSize = if (item.has("fontSize")) item.optDouble("fontSize").toFloat().sp else TextUnit.Unspecified
@@ -171,13 +179,14 @@ private fun encodeBodySpans(value: TextFieldValue): String {
         val bold = style.fontWeight == FontWeight.Bold
         val italic = style.fontStyle == FontStyle.Italic
         val underline = style.textDecoration?.contains(TextDecoration.Underline) == true
+        val strikethrough = style.textDecoration?.contains(TextDecoration.LineThrough) == true
         val highlight = if (style.background != Color.Unspecified && style.background != Color.Transparent) style.background.toArgb() else 0
         val color = if (style.color != Color.Unspecified && style.color != Color.Black) style.color.toArgb() else 0
         val fontSize = if (style.fontSize != TextUnit.Unspecified) style.fontSize.value else 0f
-        if (bold || italic || underline || highlight != 0 || color != 0 || fontSize > 0f) {
+        if (bold || italic || underline || strikethrough || highlight != 0 || color != 0 || fontSize > 0f) {
             output.put(org.json.JSONObject().apply {
                 put("start", range.start); put("end", range.end)
-                put("bold", bold); put("italic", italic); put("underline", underline)
+                put("bold", bold); put("italic", italic); put("underline", underline); put("strikethrough", strikethrough)
                 put("highlight", highlight); put("color", color); if (fontSize > 0f) put("fontSize", fontSize)
             })
         }
@@ -444,6 +453,12 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
     var showNoteColorPicker by remember { mutableStateOf(false) }
     var showTextColorPicker by remember { mutableStateOf(false) }
     var showCategoryPicker by remember { mutableStateOf(false) }
+    var showCategoryManager by remember { mutableStateOf(false) }
+    var newCategoryName by remember { mutableStateOf("") }
+    var savedCategories by remember {
+        mutableStateOf(context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE)
+            .getStringSet("saved_categories", emptySet())?.toSet() ?: emptySet())
+    }
     var categoryDraft by remember { mutableStateOf("") }
     var noteColor by remember { mutableIntStateOf(0xFFFFF1B8.toInt()) }
     var reminderAt by remember { mutableStateOf<Long?>(null) }
@@ -460,7 +475,8 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
     var showArchived by remember { mutableStateOf(false) }
     var selectedCategory by remember { mutableStateOf("All") }
     var sortAlphabetically by remember { mutableStateOf(false) }
-    val categories = listOf("All") + notes.filter { !it.isDeleted }.map { it.category }.filter { it.isNotBlank() }.distinct().sorted()
+    val categories = listOf("All") + (notes.filter { !it.isDeleted }.map { it.category } + savedCategories)
+        .filter { it.isNotBlank() }.distinct().sorted()
     val filteredNotes = notes.filter { !it.isDeleted && it.isArchived == showArchived && (selectedCategory == "All" || it.category == selectedCategory) && (noteSearch.isBlank() || (!it.isLocked && (it.title.contains(noteSearch, ignoreCase = true) || it.body.contains(noteSearch, ignoreCase = true)))) }.let { filtered -> if (sortAlphabetically) filtered.sortedBy { it.title.lowercase() } else filtered.sortedWith(compareByDescending<NoteEntity> { it.isPinned }.thenByDescending { it.updatedAt }) }
 
     fun insertAtBodyCursor(inserted: String) {
@@ -487,6 +503,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                 "bold" -> range.item.fontWeight == FontWeight.Bold
                 "italic" -> range.item.fontStyle == FontStyle.Italic
                 "underline" -> range.item.textDecoration?.contains(TextDecoration.Underline) == true
+                "strikethrough" -> range.item.textDecoration?.contains(TextDecoration.LineThrough) == true
                 else -> range.item.background != Color.Transparent && range.item.background != Color.Unspecified
             }
         }
@@ -494,6 +511,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
             "bold" -> SpanStyle(fontWeight = if (alreadyApplied) FontWeight.Normal else FontWeight.Bold)
             "italic" -> SpanStyle(fontStyle = if (alreadyApplied) FontStyle.Normal else FontStyle.Italic)
             "underline" -> SpanStyle(textDecoration = if (alreadyApplied) TextDecoration.None else TextDecoration.Underline)
+            "strikethrough" -> SpanStyle(textDecoration = if (alreadyApplied) TextDecoration.None else TextDecoration.LineThrough)
             else -> SpanStyle(background = if (alreadyApplied) Color.Transparent else Color(0xFFFFF176))
         }
         val styled = buildAnnotatedString { append(bodyField.annotatedString); addStyle(style, start, end) }
@@ -736,6 +754,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                 drawerState.isOpen -> scope.launch { drawerState.close() }
                 showCreateMenu -> showCreateMenu = false
                 searchExpanded -> { searchExpanded = false; noteSearch = "" }
+                showCategoryManager -> showCategoryManager = false
                 showArchived -> { showArchived = false; noteSearch = "" }
                 selected != 0 -> selected = 0
             }
@@ -810,8 +829,8 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     }
                     DrawerMenuRow(Icons.Default.Folder, "Kategori") {
                         scope.launch { drawerState.close() }
-                        selected = 0
-                        showArchived = false
+                        showCategoryManager = true
+                        newCategoryName = ""
                     }
                     DrawerMenuRow(Icons.Default.Widgets, "Widget") {
                         scope.launch { drawerState.close() }
@@ -822,11 +841,6 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         drawerNotice = "Jalan pintas Flex Note belum tersedia."
                     }
                     HorizontalDivider(color = Color(0xFFE7E7E7), modifier = Modifier.padding(top = 14.dp, bottom = 18.dp))
-                    DrawerMenuRow(Icons.Default.Settings, "Pengaturan") {
-                        scope.launch { drawerState.close() }
-                        selected = 3
-                        showArchived = false
-                    }
                     DrawerMenuRow(Icons.Default.Help, "Pusat Bantuan") {
                         scope.launch { drawerState.close() }
                         selected = 3
@@ -1407,7 +1421,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
     }
 
     if (showCategoryPicker) {
-        val categoryOptions = (listOf("Umum") + notes.filter { !it.isDeleted }.map { it.category })
+        val categoryOptions = (listOf("Umum") + notes.filter { !it.isDeleted }.map { it.category } + savedCategories)
             .filter { it.isNotBlank() }.distinct().sorted()
         AlertDialog(
             onDismissRequest = { showCategoryPicker = false },
@@ -1450,6 +1464,59 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                 TextButton(onClick = { showCategoryPicker = false }) {
                     Text(if (languageChoice == 1) "Batal" else "Cancel")
                 }
+            }
+        )
+    }
+
+    if (showCategoryManager) {
+        AlertDialog(
+            onDismissRequest = { showCategoryManager = false },
+            title = { Text(if (languageChoice == 1) "Kelola kategori" else "Manage categories") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    OutlinedTextField(
+                        value = newCategoryName,
+                        onValueChange = { newCategoryName = it },
+                        singleLine = true,
+                        label = { Text(if (languageChoice == 1) "Nama kategori baru" else "New category name") },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Text(if (languageChoice == 1) "Kategori tersedia" else "Available categories", style = MaterialTheme.typography.labelLarge)
+                    LazyColumn(modifier = Modifier.height(150.dp)) {
+                        items((listOf("Umum") + savedCategories).distinct().sorted()) { name ->
+                            TextButton(
+                                onClick = {
+                                    selectedCategory = name
+                                    selected = 0
+                                    showArchived = false
+                                    showCategoryManager = false
+                                },
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Text(if (selectedCategory == name) "✓ $name" else name, modifier = Modifier.fillMaxWidth())
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val name = newCategoryName.trim()
+                    if (name.isNotEmpty()) {
+                        savedCategories = savedCategories + name
+                        context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE)
+                            .edit().putStringSet("saved_categories", savedCategories).apply()
+                        selectedCategory = name
+                        selected = 0
+                        showArchived = false
+                        showCategoryManager = false
+                    } else {
+                        drawerNotice = "Masukkan nama kategori terlebih dahulu."
+                    }
+                }) { Text(if (languageChoice == 1) "Tambah" else "Add") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showCategoryManager = false }) { Text(if (languageChoice == 1) "Tutup" else "Close") }
             }
         )
     }
@@ -1738,6 +1805,30 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                         inner()
                                     }
                                 )
+                                IconButton(
+                                    enabled = index > 0,
+                                    onClick = {
+                                        val updated = draftRows.toMutableList()
+                                        val current = updated[index]
+                                        updated[index] = updated[index - 1]
+                                        updated[index - 1] = current
+                                        checklistItems = updated.joinToString("\n")
+                                    }
+                                ) {
+                                    Icon(Icons.Default.KeyboardArrowUp, contentDescription = "Pindahkan item ke atas", tint = Color(0xFF9A6A45))
+                                }
+                                IconButton(
+                                    enabled = index < draftRows.lastIndex,
+                                    onClick = {
+                                        val updated = draftRows.toMutableList()
+                                        val current = updated[index]
+                                        updated[index] = updated[index + 1]
+                                        updated[index + 1] = current
+                                        checklistItems = updated.joinToString("\n")
+                                    }
+                                ) {
+                                    Icon(Icons.Default.KeyboardArrowDown, contentDescription = "Pindahkan item ke bawah", tint = Color(0xFF9A6A45))
+                                }
                                 IconButton(onClick = {
                                     val updated = draftRows.toMutableList()
                                     updated.removeAt(index)
@@ -1887,6 +1978,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         IconButton(onClick = { applyInlineStyle("bold") }, modifier = Modifier.size(40.dp)) { Image(painter = painterResource(R.drawable.fly_text_bold), contentDescription = "Bold", modifier = Modifier.size(24.dp)) }
                         IconButton(onClick = { applyInlineStyle("italic") }, modifier = Modifier.size(40.dp)) { Image(painter = painterResource(R.drawable.fly_text_italic), contentDescription = "Italic", modifier = Modifier.size(24.dp)) }
                         IconButton(onClick = { applyInlineStyle("underline") }, modifier = Modifier.size(40.dp)) { Image(painter = painterResource(R.drawable.fly_text_underline), contentDescription = "Underline", modifier = Modifier.size(24.dp)) }
+                        IconButton(onClick = { applyInlineStyle("strikethrough") }, modifier = Modifier.size(40.dp)) { Icon(Icons.Default.FormatStrikethrough, contentDescription = "Strikethrough", tint = Color(0xFF676F91)) }
                         IconButton(onClick = { applyTextSize(-2f) }, modifier = Modifier.size(40.dp)) { Icon(Icons.Default.FormatSize, contentDescription = "Smaller text", tint = Color(0xFF676F91)) }
                         IconButton(onClick = { applyTextSize(2f) }, modifier = Modifier.size(40.dp)) { Icon(Icons.Default.FormatColorText, contentDescription = "Larger text", tint = Color(0xFF676F91)) }
                         IconButton(onClick = { applyInlineStyle("highlight") }, modifier = Modifier.size(40.dp)) { Icon(Icons.Default.BorderColor, contentDescription = "Highlight", tint = Color(0xFF676F91)) }
