@@ -80,6 +80,9 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
     )
     val context = LocalContext.current
     var selected by remember { mutableIntStateOf(0) }
+    var showLanguagePicker by remember { mutableStateOf(false) }
+    val languages = listOf("English", "Indonesian", "Spanish", "French", "German", "Portuguese", "Italian", "Japanese", "Korean", "Chinese", "Arabic", "Hindi", "Turkish", "Russian", "Dutch", "Thai", "Vietnamese", "Bengali", "Urdu", "Polish")
+    var languageChoice by remember { mutableIntStateOf(context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE).getInt("language_choice", 0).coerceIn(0, 19)) }
     var themeChoice by remember { mutableIntStateOf(context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE).getInt("theme_choice", 0).coerceIn(0, 4)) }
     val themeNames = listOf("Ocean", "Lavender", "Forest", "Sunset", "Midnight")
     val themeColors = listOf(Color(0xFFE8F4FA), Color(0xFFF1EAFE), Color(0xFFE8F4E8), Color(0xFFFFF0E5), Color(0xFF20242C))
@@ -350,7 +353,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
         }
     }
 
-    if (pendingDeleteNote != null) {
+    if (showLanguagePicker) {\n        AlertDialog(\n            onDismissRequest = { showLanguagePicker = false },\n            title = { Text("Choose language") },\n            text = {\n                LazyColumn {\n                    items(languages) { language ->\n                        TextButton(\n                            onClick = {\n                                languageChoice = languages.indexOf(language)\n                                context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE).edit().putInt("language_choice", languageChoice).apply()\n                                showLanguagePicker = false\n                            },\n                            modifier = Modifier.fillMaxWidth()\n                        ) { Text(if (languages.indexOf(language) == languageChoice) "✓ $language" else language) }\n                    }\n                }\n            },\n            confirmButton = { TextButton(onClick = { showLanguagePicker = false }) { Text("Close") } }\n        )\n    }\n\n    if (pendingDeleteNote != null) {
         AlertDialog(
             onDismissRequest = { pendingDeleteNote = null },
             title = { Text("Delete note?") },
