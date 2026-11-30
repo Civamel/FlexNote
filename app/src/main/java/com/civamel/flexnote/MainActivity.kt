@@ -906,6 +906,12 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                                     noteMenuId = -1
                                                     if (note.isLocked) openNote(note) else scope.launch { dao.update(note.copy(isLocked = true, updatedAt = System.currentTimeMillis())) }
                                                 })
+                                                if (!note.isLocked) DropdownMenuItem(text = { Text("Buat salinan") }, onClick = {
+                                                    scope.launch {
+                                                        dao.insert(note.copy(id = 0, title = note.title.ifBlank { "Catatan" } + " (Salinan)", updatedAt = System.currentTimeMillis(), isPinned = false, isArchived = false, isDeleted = false, reminderAt = null, isLocked = false))
+                                                    }
+                                                    noteMenuId = -1
+                                                })
                                                 DropdownMenuItem(text = { Text(tr("Share", languageChoice)) }, onClick = {
                                                     val sendIntent = Intent(Intent.ACTION_SEND).apply { type = "text/plain"; putExtra(Intent.EXTRA_TEXT, "${note.title}\n\n${note.body}") }
                                                     context.startActivity(Intent.createChooser(sendIntent, tr("Share", languageChoice)))
