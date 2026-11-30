@@ -1097,9 +1097,59 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         IconButton(onClick = { searchExpanded = !searchExpanded; if (!searchExpanded) noteSearch = "" }) { Icon(Icons.Default.Search, contentDescription = tr("Search notes", languageChoice), tint = Color.White, modifier = Modifier.size(22.dp)) }
                         androidx.compose.foundation.layout.Box {
                             IconButton(onClick = { homeOverflow = true }) { Icon(Icons.Default.MoreVert, contentDescription = "More", tint = Color.White, modifier = Modifier.size(22.dp)) }
-                            DropdownMenu(expanded = homeOverflow, onDismissRequest = { homeOverflow = false }) {
-                                DropdownMenuItem(text = { Text(tr("Archive", languageChoice)) }, onClick = { showArchived = true; homeOverflow = false })
-                                DropdownMenuItem(text = { Text(tr("Settings", languageChoice)) }, onClick = { selected = 3; homeOverflow = false })
+                            DropdownMenu(
+                                expanded = homeOverflow,
+                                onDismissRequest = { homeOverflow = false },
+                                modifier = Modifier.width(220.dp).background(Color.White),
+                                shape = RoundedCornerShape(2.dp),
+                                containerColor = Color.White,
+                                tonalElevation = 2.dp,
+                                shadowElevation = 5.dp
+                            ) {
+                                @Composable
+                                fun OverflowRow(icon: ImageVector, label: String, onClick: () -> Unit) {
+                                    DropdownMenuItem(
+                                        text = { Text(label, color = Color(0xFF242424), fontSize = 14.sp, maxLines = 1) },
+                                        leadingIcon = { Icon(icon, contentDescription = null, tint = Color(0xFF333333), modifier = Modifier.size(20.dp)) },
+                                        onClick = onClick,
+                                        modifier = Modifier.height(48.dp),
+                                        contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 14.dp, end = 10.dp)
+                                    )
+                                }
+                                OverflowRow(Icons.Default.ViewList, if (isListView) "Lihat berdasarkan kartu" else "Lihat berdasarkan daftar") {
+                                    isListView = !isListView
+                                    context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE)
+                                        .edit().putBoolean("note_list_view", isListView).apply()
+                                    homeOverflow = false
+                                }
+                                OverflowRow(Icons.Default.Palette, "Warna & Latar Belakang") {
+                                    selected = 2
+                                    showArchived = false
+                                    homeOverflow = false
+                                }
+                                OverflowRow(Icons.Default.Sort, "Urutkan") {
+                                    sortAlphabetically = !sortAlphabetically
+                                    homeOverflow = false
+                                }
+                                HorizontalDivider(color = Color(0xFFD6D6D6), thickness = 1.dp, modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp))
+                                OverflowRow(Icons.Default.DeleteOutline, "Sampah") {
+                                    showArchived = false
+                                    selected = 4
+                                    homeOverflow = false
+                                }
+                                OverflowRow(Icons.Default.Settings, "Pengaturan") {
+                                    selected = 3
+                                    homeOverflow = false
+                                }
+                                OverflowRow(Icons.Default.HelpOutline, "Pusat Bantuan") {
+                                    selected = 3
+                                    drawerNotice = "Gunakan tombol + untuk membuat catatan, catatan suara, atau checklist."
+                                    homeOverflow = false
+                                }
+                                OverflowRow(Icons.Default.Apps, "Aplikasi Lainnya") {
+                                    drawerNotice = "Aplikasi lainnya akan tersedia nanti."
+                                    homeOverflow = false
+                                }
                             }
                         }
                     }
