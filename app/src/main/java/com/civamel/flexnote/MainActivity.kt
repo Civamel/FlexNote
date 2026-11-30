@@ -855,18 +855,36 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
             }
             when (selected) {
                 0 -> {
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                        categories.forEach { categoryName ->
-                            val active = selectedCategory == categoryName
-                            androidx.compose.material3.Surface(
-                                modifier = Modifier.weight(1f).clickable { selectedCategory = categoryName },
-                                shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp),
-                                color = if (active) Color(0xFF9A6A45) else Color(0xFFE9DED2)
-                            ) {
-                                Text(if (categoryName == "All") "Semua" else categoryName, modifier = Modifier.padding(horizontal = 6.dp, vertical = 10.dp), color = if (active) Color.White else Color(0xFF78685B), textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 1)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        androidx.compose.foundation.lazy.LazyRow(
+                            modifier = Modifier.weight(1f),
+                            horizontalArrangement = Arrangement.spacedBy(7.dp),
+                            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                        ) {
+                            items(categories) { categoryName ->
+                                val active = selectedCategory == categoryName
+                                androidx.compose.material3.Surface(
+                                    modifier = Modifier.clickable { selectedCategory = categoryName },
+                                    shape = androidx.compose.foundation.shape.RoundedCornerShape(22.dp),
+                                    color = if (active) Color(0xFF9A6A45) else Color(0xFFE9DED2)
+                                ) {
+                                    Text(
+                                        if (categoryName == "All") "Semua" else categoryName,
+                                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                                        color = if (active) Color.White else Color(0xFF78685B),
+                                        style = MaterialTheme.typography.labelLarge,
+                                        maxLines = 1
+                                    )
+                                }
                             }
                         }
-                        IconButton(onClick = { selected = 3 }) { Icon(Icons.Default.Edit, contentDescription = "Edit categories", tint = Color(0xFF8C9095)) }
+                        IconButton(onClick = { selected = 3 }, modifier = Modifier.size(40.dp)) {
+                            Icon(Icons.Default.Edit, contentDescription = "Edit categories", tint = Color(0xFF8C9095), modifier = Modifier.size(19.dp))
+                        }
                     }
                     if (searchExpanded) OutlinedTextField(value = noteSearch, onValueChange = { noteSearch = it }, label = { Text(tr("Search notes", languageChoice)) }, modifier = Modifier.fillMaxWidth(), singleLine = true, trailingIcon = { if (noteSearch.isNotEmpty()) IconButton(onClick = { noteSearch = "" }) { Icon(Icons.Default.Close, contentDescription = "Clear search") } })
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
