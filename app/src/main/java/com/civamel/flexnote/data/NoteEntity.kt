@@ -9,5 +9,6 @@ data class NoteEntity(
     val title: String,
     val body: String,
     val updatedAt: Long = System.currentTimeMillis(),
-    val isPinned: Boolean = false
+    val isPinned: Boolean = false,
+    val isArchived: Boolean = false
 )
