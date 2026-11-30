@@ -84,7 +84,7 @@ internal fun VoiceRecorderDialog(onDismiss: () -> Unit) {
             recording = true
             errorMessage = null
         } catch (error: Exception) {
-            recorder?.runCatching { reset(); release() }
+            recorder?.let { runCatching { it.reset(); it.release() } }
             recorder = null
             recording = false
             errorMessage = "Tidak dapat memulai rekaman: ${error.localizedMessage ?: "izin mikrofon atau perangkat tidak tersedia"}"
@@ -115,8 +115,8 @@ internal fun VoiceRecorderDialog(onDismiss: () -> Unit) {
     LaunchedEffect(Unit) { refreshRecordings() }
     DisposableEffect(Unit) {
         onDispose {
-            recorder?.runCatching { stop(); release() }
-            player?.runCatching { release() }
+            recorder?.let { runCatching { it.stop(); it.release() } }
+            player?.let { runCatching { it.release() } }
         }
     }
 
