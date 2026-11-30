@@ -22,5 +22,9 @@ data class NoteEntity(
     @ColumnInfo(defaultValue = "18.0") val bodyFontSize: Float = 18f,
     @ColumnInfo(defaultValue = "0") val bodyHighlightColor: Int = 0,
     @ColumnInfo(defaultValue = "'[]'") val bodySpans: String = "[]",
-    @ColumnInfo(defaultValue = "0") val isLocked: Boolean = false
+    @ColumnInfo(defaultValue = "0") val isLocked: Boolean = false,
+    @ColumnInfo(defaultValue = "2") val themeId: Int = 2,
+    @ColumnInfo(defaultValue = "-283325") val headerColor: Int = 0xFFFBAC47.toInt(),
+    @ColumnInfo(defaultValue = "-10651") val lineColor: Int = 0xFFFFD669.toInt(),
+    @ColumnInfo(defaultValue = "-16777216") val textColor: Int = 0xFF000000.toInt()
 )

@@ -7,7 +7,7 @@ import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
-@Database(entities = [NoteEntity::class, ChecklistEntity::class], version = 11, exportSchema = false)
+@Database(entities = [NoteEntity::class, ChecklistEntity::class], version = 12, exportSchema = false)
 abstract class FlexNoteDatabase : RoomDatabase() {
     abstract fun noteDao(): NoteDao
     abstract fun checklistDao(): ChecklistDao
@@ -77,6 +77,20 @@ abstract class FlexNoteDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_11_12 = object : Migration(11, 12) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE notes ADD COLUMN themeId INTEGER NOT NULL DEFAULT 2")
+                db.execSQL("ALTER TABLE notes ADD COLUMN headerColor INTEGER NOT NULL DEFAULT -283325")
+                db.execSQL("ALTER TABLE notes ADD COLUMN lineColor INTEGER NOT NULL DEFAULT -10651")
+                db.execSQL("ALTER TABLE notes ADD COLUMN textColor INTEGER NOT NULL DEFAULT -16777216")
+                db.execSQL("ALTER TABLE checklists ADD COLUMN backgroundColor INTEGER NOT NULL DEFAULT -4642")
+                db.execSQL("ALTER TABLE checklists ADD COLUMN themeId INTEGER NOT NULL DEFAULT 2")
+                db.execSQL("ALTER TABLE checklists ADD COLUMN headerColor INTEGER NOT NULL DEFAULT -283325")
+                db.execSQL("ALTER TABLE checklists ADD COLUMN lineColor INTEGER NOT NULL DEFAULT -10651")
+                db.execSQL("ALTER TABLE checklists ADD COLUMN textColor INTEGER NOT NULL DEFAULT -16777216")
+            }
+        }
+
         @Volatile private var INSTANCE: FlexNoteDatabase? = null
 
         fun getInstance(context: Context): FlexNoteDatabase =
@@ -85,7 +99,7 @@ abstract class FlexNoteDatabase : RoomDatabase() {
                     context.applicationContext,
                     FlexNoteDatabase::class.java,
                     "flexnote.db"
-                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11).build().also { INSTANCE = it }
+                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12).build().also { INSTANCE = it }
             }
     }
 }
