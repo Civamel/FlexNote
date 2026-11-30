@@ -287,7 +287,13 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Flex Note") },
+                title = { Text("Flex Note", color = Color.White) },
+                colors = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(
+                    containerColor = Color(0xFF2196F3),
+                    titleContentColor = Color.White,
+                    navigationIconContentColor = Color.White,
+                    actionIconContentColor = Color.White
+                ),
                 navigationIcon = {
                     androidx.compose.foundation.layout.Box {
                         IconButton(onClick = { showNavigationMenu = true }) {
@@ -311,10 +317,12 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                 if (showCreateMenu) {
                     ExtendedFloatingActionButton(
                         onClick = { showCreateMenu = false; startNewNote() },
+                        containerColor = Color(0xFF2196F3), contentColor = Color.White,
                         icon = { Icon(Icons.Default.NoteAdd, contentDescription = null) },
                         text = { Text(tr("Note", languageChoice)) }
                     )
                     ExtendedFloatingActionButton(
+                        containerColor = Color(0xFF2196F3), contentColor = Color.White,
                         onClick = {
                             showCreateMenu = false
                             val voiceIntent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
@@ -333,6 +341,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         text = { Text(tr("AI Voice Note", languageChoice)) }
                     )
                     ExtendedFloatingActionButton(
+                        containerColor = Color(0xFF2196F3), contentColor = Color.White,
                         onClick = {
                             showCreateMenu = false
                             editingChecklist = null
@@ -344,7 +353,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         text = { Text(tr("Checklist", languageChoice)) }
                     )
                 }
-                FloatingActionButton(onClick = { showCreateMenu = !showCreateMenu }) {
+                FloatingActionButton(onClick = { showCreateMenu = !showCreateMenu }, containerColor = Color(0xFF2196F3), contentColor = Color.White) {
                     Icon(if (showCreateMenu) Icons.Default.Close else Icons.Default.Add, contentDescription = if (showCreateMenu) tr("Close create menu", languageChoice) else tr("Create", languageChoice))
                 }
             }
