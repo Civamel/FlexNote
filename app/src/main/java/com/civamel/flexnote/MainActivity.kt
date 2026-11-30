@@ -357,7 +357,8 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
     var showNoteColorPicker by remember { mutableStateOf(false) }
     var showCategoryPicker by remember { mutableStateOf(false) }
     var categoryDraft by remember { mutableStateOf("") }
-    var noteColor by remember { mutableIntStateOf(0xFFFFEDDE.toInt()) }\n    var reminderAt by remember { mutableStateOf<Long?>(null) }
+    var noteColor by remember { mutableIntStateOf(0xFFFFEDDE.toInt()) }
+    var reminderAt by remember { mutableStateOf<Long?>(null) }
     var title by remember { mutableStateOf("") }
     var body by remember { mutableStateOf("") }
     var category by remember { mutableStateOf("Umum") }
