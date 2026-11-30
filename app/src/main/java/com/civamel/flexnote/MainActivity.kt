@@ -386,7 +386,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
         NavItem(tr("Themes", languageChoice), Icons.Default.Palette),
         NavItem(tr("Settings", languageChoice), Icons.Default.Settings)
     )
-    var themeChoice by remember { mutableIntStateOf(context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE).getInt("theme_choice", 0).coerceIn(0, 4)) }
+    var themeChoice by remember { mutableIntStateOf(context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE).getInt("theme_choice", 0).coerceIn(0, 9)) }
     val themeNames = listOf("Ocean", "Lavender", "Forest", "Sunset", "Midnight", "Rose", "Mint", "Sand", "Sky", "Plum")
     val themeColors = listOf(
         Color(0xFFE8F4FA), Color(0xFFF1EAFE), Color(0xFFE8F4E8), Color(0xFFFFF0E5), Color(0xFF20242C),
@@ -433,7 +433,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
     var selectedCategory by remember { mutableStateOf("All") }
     var sortAlphabetically by remember { mutableStateOf(false) }
     val categories = listOf("All") + notes.filter { !it.isDeleted }.map { it.category }.filter { it.isNotBlank() }.distinct().sorted()
-    val filteredNotes = notes.filter { !it.isDeleted && it.isArchived == showArchived && (selectedCategory == "All" || it.category == selectedCategory) && (it.title.contains(noteSearch, ignoreCase = true) || it.body.contains(noteSearch, ignoreCase = true)) }.let { filtered -> if (sortAlphabetically) filtered.sortedBy { it.title.lowercase() } else filtered.sortedWith(compareByDescending<NoteEntity> { it.isPinned }.thenByDescending { it.updatedAt }) }
+    val filteredNotes = notes.filter { !it.isDeleted && it.isArchived == showArchived && (selectedCategory == "All" || it.category == selectedCategory) && (noteSearch.isBlank() || (!it.isLocked && (it.title.contains(noteSearch, ignoreCase = true) || it.body.contains(noteSearch, ignoreCase = true)))) }.let { filtered -> if (sortAlphabetically) filtered.sortedBy { it.title.lowercase() } else filtered.sortedWith(compareByDescending<NoteEntity> { it.isPinned }.thenByDescending { it.updatedAt }) }
 
     fun insertAtBodyCursor(inserted: String) {
         val current = bodyField
@@ -858,7 +858,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         }
                         IconButton(onClick = { selected = 3 }) { Icon(Icons.Default.Edit, contentDescription = "Edit categories", tint = Color(0xFF8C9095)) }
                     }
-                    if (searchExpanded) OutlinedTextField(value = noteSearch, onValueChange = { noteSearch = it }, label = { Text(tr("Search notes", languageChoice)) }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                    if (searchExpanded) OutlinedTextField(value = noteSearch, onValueChange = { noteSearch = it }, label = { Text(tr("Search notes", languageChoice)) }, modifier = Modifier.fillMaxWidth(), singleLine = true, trailingIcon = { if (noteSearch.isNotEmpty()) IconButton(onClick = { noteSearch = "" }) { Icon(Icons.Default.Close, contentDescription = "Clear search") } })
                     Card(modifier = Modifier.fillMaxWidth(), shape = androidx.compose.foundation.shape.RoundedCornerShape(22.dp), colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = Color(0xFFF0F7FD))) {
                         Row(modifier = Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                             Icon(Icons.Default.CloudDone, contentDescription = null, tint = Color(0xFFF39A43), modifier = Modifier.size(34.dp))
