@@ -1292,132 +1292,193 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                             )
                         }
                     }
-                    if (filteredNotes.isEmpty()) {
-                        Text(if (showArchived) tr("No archived notes.", languageChoice) else if (noteSearch.isBlank()) tr("No notes yet. Tap + to create your first note.", languageChoice) else tr("No matching notes found.", languageChoice))
+                    val homeItems: List<Any> = buildList {
+                        addAll(filteredNotes)
+                        if (!showArchived) {
+                            addAll(checklists.filter {
+                                !it.isDeleted &&
+                                    (noteSearch.isBlank() || it.title.contains(noteSearch, ignoreCase = true) || it.items.contains(noteSearch, ignoreCase = true))
+                            })
+                        }
+                    }.sortedWith(compareByDescending<Any> {
+                        when (it) {
+                            is NoteEntity -> it.isPinned
+                            else -> false
+                        }
+                    }.thenByDescending {
+                        when (it) {
+                            is NoteEntity -> it.updatedAt
+                            is ChecklistEntity -> it.updatedAt
+                            else -> 0L
+                        }
+                    })
+
+                    if (homeItems.isEmpty()) {
+                        Text(
+                            if (showArchived) tr("No archived notes.", languageChoice)
+                            else if (noteSearch.isBlank()) tr("No notes or checklists yet. Tap + to create one.", languageChoice)
+                            else tr("No matching notes found.", languageChoice)
+                        )
                     } else {
-                    if (isListView) {
-                        LazyColumn(verticalArrangement = Arrangement.spacedBy(0.dp)) {
-                            items(filteredNotes, key = { it.id }) { note ->
+                        androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
+                            columns = androidx.compose.foundation.lazy.grid.GridCells.Fixed(if (isListView) 1 else 2),
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            gridItems(homeItems, key = {
+                                when (it) {
+                                    is NoteEntity -> "note-${it.id}"
+                                    is ChecklistEntity -> "checklist-${it.id}"
+                                    else -> it.hashCode().toString()
+                                }
+                            }) { item ->
+                                val isNote = item is NoteEntity
+                                val cardTitle = when (item) {
+                                    is NoteEntity -> item.title.ifBlank { tr("Untitled note", languageChoice) }
+                                    is ChecklistEntity -> item.title.ifBlank { tr("Untitled checklist", languageChoice) }
+                                    else -> ""
+                                }
+                                val cardColor = when (item) {
+                                    is NoteEntity -> Color(item.backgroundColor)
+                                    is ChecklistEntity -> Color(item.backgroundColor)
+                                    else -> Color.White
+                                }
                                 Card(
-                                    modifier = Modifier.fillMaxWidth().padding(start = 10.dp, top = 3.dp, end = 10.dp, bottom = 6.dp).height(55.dp).clickable { openNote(note) },
-                                    shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
-                                    elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 2.dp),
-                                    colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = Color(note.backgroundColor))
+                                    modifier = Modifier.fillMaxWidth().height(110.dp).clickable {
+                                        when (item) {
+                                            is NoteEntity -> openNote(item)
+                                            is ChecklistEntity -> {
+                                                editingChecklist = item
+                                                checklistTitle = item.title
+                                                checklistItems = item.items.lines().joinToString("\n") {
+                                                    if (it.startsWith("✓ ")) "[x] ${it.removePrefix("✓ ")}" else it
+                                                }
+                                                checklistColor = item.backgroundColor
+                                                checklistThemeId = item.themeId
+                                                checklistHeaderColor = item.headerColor
+                                                checklistLineColor = item.lineColor
+                                                checklistTextColor = item.textColor
+                                                showChecklistEditor = true
+                                            }
+                                        }
+                                    },
+                                    shape = androidx.compose.foundation.shape.RoundedCornerShape(9.dp),
+                                    elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 3.dp),
+                                    colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = cardColor)
                                 ) {
-                                    Row(
-                                        modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 10.dp),
-                                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
-                                    ) {
-                                        Image(painter = painterResource(R.drawable.fly_note_item), contentDescription = null, modifier = Modifier.size(30.dp))
-                                        Column(
-                                            modifier = Modifier.weight(1f).padding(start = 10.dp),
-                                            verticalArrangement = Arrangement.spacedBy(2.dp)
+                                    Column(modifier = Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 7.dp)) {
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth().height(30.dp),
+                                            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
                                         ) {
-                                            Text(note.title.ifBlank { tr("Untitled note", languageChoice) }, style = MaterialTheme.typography.titleSmall, maxLines = 1, color = Color(0xFF242424))
-                                            if (note.body.isNotBlank()) {
-                                                Text(
-                                                    restoreBodyField(note.body, note.bodySpans).annotatedString,
-                                                    maxLines = 1,
-                                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                                                    style = TextStyle(fontSize = 10.sp, lineHeight = 12.sp),
-                                                    color = Color(0xFF565656)
-                                                )
+                                            Icon(
+                                                if (isNote) Icons.Default.NoteAdd else Icons.Default.CheckBox,
+                                                contentDescription = if (isNote) tr("Note", languageChoice) else tr("Checklist", languageChoice),
+                                                modifier = Modifier.size(23.dp),
+                                                tint = if (isNote) Color(0xFF8B654B) else Color(0xFF39765D)
+                                            )
+                                            Text(
+                                                if (isNote) tr("Note", languageChoice) else tr("Checklist", languageChoice),
+                                                modifier = Modifier.padding(start = 6.dp).weight(1f),
+                                                style = TextStyle(fontSize = 10.sp, fontWeight = FontWeight.Medium),
+                                                color = Color(0xFF77716B),
+                                                maxLines = 1
+                                            )
+                                            Box {
+                                                var showHomeItemMenu by remember(item) { mutableStateOf(false) }
+                                                IconButton(onClick = { showHomeItemMenu = true }, modifier = Modifier.size(32.dp)) {
+                                                    Icon(Icons.Default.MoreVert, contentDescription = "More", tint = Color(0xFF77716B), modifier = Modifier.size(18.dp))
+                                                }
+                                                DropdownMenu(expanded = showHomeItemMenu, onDismissRequest = { showHomeItemMenu = false }) {
+                                                    if (item is NoteEntity) {
+                                                        DropdownMenuItem(
+                                                            text = { Text(if (item.isPinned) tr("Unpin", languageChoice) else tr("Pin", languageChoice)) },
+                                                            leadingIcon = { Icon(Icons.Default.PushPin, contentDescription = null) },
+                                                            onClick = {
+                                                                scope.launch { dao.update(item.copy(isPinned = !item.isPinned, updatedAt = System.currentTimeMillis())) }
+                                                                showHomeItemMenu = false
+                                                            }
+                                                        )
+                                                        DropdownMenuItem(
+                                                            text = { Text(tr("Archive", languageChoice)) },
+                                                            leadingIcon = { Icon(Icons.Default.Archive, contentDescription = null) },
+                                                            onClick = {
+                                                                scope.launch { dao.update(item.copy(isArchived = true, updatedAt = System.currentTimeMillis())) }
+                                                                showHomeItemMenu = false
+                                                            }
+                                                        )
+                                                        DropdownMenuItem(
+                                                            text = { Text("Pindahkan ke Sampah") },
+                                                            leadingIcon = { Icon(Icons.Default.DeleteOutline, contentDescription = null) },
+                                                            onClick = { pendingDeleteNote = item; showHomeItemMenu = false }
+                                                        )
+                                                    } else if (item is ChecklistEntity) {
+                                                        DropdownMenuItem(
+                                                            text = { Text(tr("Edit", languageChoice)) },
+                                                            leadingIcon = { Icon(Icons.Default.Edit, contentDescription = null) },
+                                                            onClick = {
+                                                                editingChecklist = item
+                                                                checklistTitle = item.title
+                                                                checklistItems = item.items.lines().joinToString("\n") {
+                                                                    if (it.startsWith("✓ ")) "[x] ${it.removePrefix("✓ ")}" else it
+                                                                }
+                                                                checklistColor = item.backgroundColor
+                                                                checklistThemeId = item.themeId
+                                                                checklistHeaderColor = item.headerColor
+                                                                checklistLineColor = item.lineColor
+                                                                checklistTextColor = item.textColor
+                                                                showChecklistEditor = true
+                                                                showHomeItemMenu = false
+                                                            }
+                                                        )
+                                                        DropdownMenuItem(
+                                                            text = { Text("Pindahkan ke Sampah") },
+                                                            leadingIcon = { Icon(Icons.Default.DeleteOutline, contentDescription = null) },
+                                                            onClick = { pendingDeleteChecklist = item; showHomeItemMenu = false }
+                                                        )
+                                                    }
+                                                }
                                             }
                                         }
-                                        Icon(Icons.Default.ChevronRight, contentDescription = null, tint = Color(0xFF8C8A86), modifier = Modifier.size(20.dp))
-                                    }
-                                }
-                            }
-                        }
-                    } else {
-                    androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
-                        columns = androidx.compose.foundation.lazy.grid.GridCells.Fixed(2),
-                        verticalArrangement = Arrangement.spacedBy(0.dp),
-                        horizontalArrangement = Arrangement.spacedBy(0.dp)
-                    ) {
-                        gridItems(filteredNotes, key = { it.id }) { note ->
-                            Card(
-                                modifier = Modifier.fillMaxWidth().padding(start = 5.dp, end = 5.dp, bottom = 8.dp).height(110.dp).clickable { openNote(note) },
-                                shape = androidx.compose.foundation.shape.RoundedCornerShape(9.dp),
-                                elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 3.dp),
-                                colors = androidx.compose.material3.CardDefaults.cardColors(
-                                    containerColor = Color(note.backgroundColor)
-                                )
-                            ) {
-                                Column(modifier = Modifier.fillMaxSize()) {
-                                    Row(modifier = Modifier.fillMaxWidth().height(32.dp).padding(start = 10.dp, end = 3.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                                        Image(painter = painterResource(R.drawable.fly_note_item), contentDescription = null, modifier = Modifier.size(30.dp))
+                                        Text(
+                                            cardTitle,
+                                            modifier = Modifier.padding(top = 1.dp),
+                                            style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.SemiBold),
+                                            color = Color(0xFF242424),
+                                            maxLines = 1
+                                        )
+                                        val preview = when (item) {
+                                            is NoteEntity -> item.body
+                                            is ChecklistEntity -> item.items.lines().filter { it.isNotBlank() }.take(2).joinToString(" • ") { it.removePrefix("✓ ") }
+                                            else -> ""
+                                        }
+                                        if (preview.isNotBlank()) {
+                                            Text(
+                                                preview,
+                                                modifier = Modifier.padding(top = 2.dp),
+                                                maxLines = 2,
+                                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                                                style = TextStyle(fontSize = 10.sp, lineHeight = 12.sp),
+                                                color = Color(0xFF565656)
+                                            )
+                                        }
                                         Spacer(modifier = Modifier.weight(1f))
-                                        androidx.compose.foundation.layout.Box {
-                                            IconButton(onClick = { noteMenuId = note.id }, modifier = Modifier.size(40.dp)) { Icon(Icons.Default.MoreVert, contentDescription = "More", tint = Color(0xFF8C8A86), modifier = Modifier.size(20.dp)) }
-                                            DropdownMenu(expanded = noteMenuId == note.id, onDismissRequest = { noteMenuId = -1 }) {
-                                                DropdownMenuItem(
-                                                    text = { Text(if (note.isPinned) tr("Unpin", languageChoice) else tr("Pin", languageChoice)) },
-                                                    leadingIcon = { Icon(Icons.Default.PushPin, contentDescription = null, tint = Color(0xFF80634F)) },
-                                                    onClick = { scope.launch { dao.update(note.copy(isPinned = !note.isPinned, updatedAt = System.currentTimeMillis())) }; noteMenuId = -1 }
-                                                )
-                                                DropdownMenuItem(
-                                                    text = { Text(if (note.isArchived) tr("Restore", languageChoice) else tr("Archive", languageChoice)) },
-                                                    leadingIcon = { Icon(if (note.isArchived) Icons.Default.Unarchive else Icons.Default.Archive, contentDescription = null, tint = Color(0xFF80634F)) },
-                                                    onClick = { scope.launch { dao.update(note.copy(isArchived = !note.isArchived, updatedAt = System.currentTimeMillis())) }; noteMenuId = -1 }
-                                                )
-                                                DropdownMenuItem(
-                                                    text = { Text(if (note.isLocked) "Buka kunci catatan" else "Kunci catatan") },
-                                                    leadingIcon = { Icon(if (note.isLocked) Icons.Default.LockOpen else Icons.Default.Lock, contentDescription = null, tint = Color(0xFF80634F)) },
-                                                    onClick = {
-                                                    noteMenuId = -1
-                                                    if (note.isLocked) openNote(note) else scope.launch { dao.update(note.copy(isLocked = true, updatedAt = System.currentTimeMillis())) }
-                                                })
-                                                if (!note.isLocked) DropdownMenuItem(
-                                                    text = { Text("Buat salinan") },
-                                                    leadingIcon = { Icon(Icons.Default.ContentCopy, contentDescription = null, tint = Color(0xFF80634F)) },
-                                                    onClick = {
-                                                    scope.launch {
-                                                        dao.insert(note.copy(id = 0, title = note.title.ifBlank { "Catatan" } + " (Salinan)", updatedAt = System.currentTimeMillis(), isPinned = false, isArchived = false, isDeleted = false, reminderAt = null, isLocked = false))
-                                                    }
-                                                    noteMenuId = -1
-                                                })
-                                                DropdownMenuItem(
-                                                    text = { Text(tr("Share", languageChoice)) },
-                                                    leadingIcon = { Icon(Icons.Default.Share, contentDescription = null, tint = Color(0xFF80634F)) },
-                                                    onClick = {
-                                                    val sendIntent = Intent(Intent.ACTION_SEND).apply { type = "text/plain"; putExtra(Intent.EXTRA_TEXT, "${note.title}\n\n${note.body}") }
-                                                    context.startActivity(Intent.createChooser(sendIntent, tr("Share", languageChoice)))
-                                                    noteMenuId = -1
-                                                })
-                                                DropdownMenuItem(
-                                                    text = { Text("Export PDF") },
-                                                    onClick = {
-                                                        pendingPdfExport = note.title to note.body
-                                                        val fileName = (note.title.ifBlank { "FlexNote" }.replace(Regex("[^A-Za-z0-9 _-]"), "").take(48).ifBlank { "FlexNote" }) + ".pdf"
-                                                        pdfExportLauncher.launch(fileName)
-                                                        noteMenuId = -1
-                                                    }
-                                                )
-                                                DropdownMenuItem(
-                                                    text = { Text("Pindahkan ke Sampah") },
-                                                    leadingIcon = { Icon(Icons.Default.DeleteOutline, contentDescription = null, tint = Color(0xFFB45D4A)) },
-                                                    onClick = { noteMenuId = -1; pendingDeleteNote = note }
-                                                )
-                                            }
+                                        val updatedAt = when (item) {
+                                            is NoteEntity -> item.updatedAt
+                                            is ChecklistEntity -> item.updatedAt
+                                            else -> 0L
                                         }
+                                        Text(
+                                            java.text.SimpleDateFormat("dd/MM/yyyy", java.util.Locale.getDefault()).format(java.util.Date(updatedAt)),
+                                            modifier = Modifier.align(androidx.compose.ui.Alignment.End),
+                                            color = Color(0xFF686868),
+                                            style = TextStyle(fontSize = 9.sp)
+                                        )
                                     }
-                                    if (note.isLocked) {
-                                        Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                                            Icon(Icons.Default.Lock, contentDescription = null, tint = Color(0xFF80634F), modifier = Modifier.size(22.dp))
-                                            Text("Catatan terkunci", modifier = Modifier.padding(start = 8.dp), style = MaterialTheme.typography.titleMedium, color = Color(0xFF565656))
-                                        }
-                                    } else {
-                                        Text(note.title.ifBlank { tr("Untitled note", languageChoice) }, modifier = Modifier.padding(horizontal = 11.dp, vertical = 2.dp), style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Medium), maxLines = 1, color = Color(0xFF242424))
-                                        if (note.body.isNotBlank()) Text(restoreBodyField(note.body, note.bodySpans).annotatedString, modifier = Modifier.padding(horizontal = 11.dp), maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, style = TextStyle(fontSize = 10.sp, lineHeight = 12.sp), color = Color(0xFF565656))
-                                    }
-                                    Spacer(modifier = Modifier.weight(1f))
-                                    Text(java.text.SimpleDateFormat("dd/MM/yyyy", java.util.Locale.getDefault()).format(java.util.Date(note.updatedAt)), modifier = Modifier.align(androidx.compose.ui.Alignment.End).padding(horizontal = 10.dp, vertical = 3.dp), color = Color(0xFF686868), style = TextStyle(fontSize = 9.sp))
                                 }
                             }
                         }
-                    }
-                    }
                     }
                 }
                 1 -> {
