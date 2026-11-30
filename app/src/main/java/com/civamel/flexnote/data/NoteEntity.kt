@@ -15,5 +15,10 @@ data class NoteEntity(
     @ColumnInfo(defaultValue = "'Umum'") val category: String = "Umum",
     @ColumnInfo(defaultValue = "0") val isDeleted: Boolean = false,
     @ColumnInfo(defaultValue = "-4642") val backgroundColor: Int = 0xFFFFEDDE.toInt(),
-    val reminderAt: Long? = null
+    val reminderAt: Long? = null,
+    @ColumnInfo(defaultValue = "0") val bodyBold: Boolean = false,
+    @ColumnInfo(defaultValue = "0") val bodyItalic: Boolean = false,
+    @ColumnInfo(defaultValue = "0") val bodyUnderline: Boolean = false,
+    @ColumnInfo(defaultValue = "18.0") val bodyFontSize: Float = 18f,
+    @ColumnInfo(defaultValue = "0") val bodyHighlightColor: Int = 0
 )
