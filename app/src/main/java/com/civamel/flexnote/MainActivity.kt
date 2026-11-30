@@ -7,6 +7,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import android.speech.RecognizerIntent
+import android.speech.SpeechRecognizer
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -510,6 +511,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
         category = "Umum"
         noteColor = 0xFFFFEDDE.toInt()
         bodyBold = false; bodyItalic = false; bodyUnderline = false; bodyFontSize = 18f; bodyHighlightColor = 0
+        reminderAt = null
         showEditor = true
     }
     fun startEdit(note: NoteEntity) {
@@ -564,6 +566,27 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
         }
     }
 
+
+    fun launchVoiceInput() {
+        if (!SpeechRecognizer.isRecognitionAvailable(context)) {
+            drawerNotice = "Layanan pengenalan suara tidak tersedia di perangkat ini. Aktifkan layanan pengenalan suara Android terlebih dahulu."
+            return
+        }
+        val selectedLanguage = when (languageChoice) {
+            1 -> "id-ID"; 2 -> "es-ES"; 3 -> "fr-FR"; 4 -> "de-DE"; 5 -> "pt-PT"; 6 -> "it-IT"
+            7 -> "ja-JP"; 8 -> "ko-KR"; 9 -> "zh-CN"; 10 -> "ar-SA"; 11 -> "hi-IN"
+            12 -> "tr-TR"; 13 -> "ru-RU"; 14 -> "nl-NL"; 15 -> "th-TH"; 16 -> "vi-VN"
+            17 -> "bn-BD"; 18 -> "ur-PK"; 19 -> "pl-PL"; else -> "en-US"
+        }
+        val voiceIntent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE, selectedLanguage)
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, selectedLanguage)
+            putExtra(RecognizerIntent.EXTRA_PROMPT, tr("Speak now", languageChoice))
+        }
+        runCatching { voiceInputLauncher.launch(voiceIntent) }
+            .onFailure { drawerNotice = "Tidak dapat membuka pengenalan suara: ${it.localizedMessage ?: "layanan tidak tersedia"}" }
+    }
 
     val backupLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         if (uri != null) {
@@ -808,6 +831,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                     showCreateMenu = false
                                     startNewNote()
                                     title = tr("AI Voice Note", languageChoice)
+                                    launchVoiceInput()
                                 },
                                 modifier = Modifier.fillMaxWidth().height(44.dp),
                                 contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp, vertical = 0.dp)
@@ -1184,16 +1208,18 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                             }
                                         }
                                     }
-                                    list.items.lines().filter { it.isNotBlank() }.forEachIndexed { index, line ->
-                                        val checked = line.startsWith("✓ ")
-                                        val label = if (checked) line.removePrefix("✓ ") else line
-                                        Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                                            Checkbox(checked = checked, onCheckedChange = {
-                                                val changed = list.items.lines().toMutableList()
-                                                changed[index] = if (it) "✓ $label" else label
-                                                scope.launch { checklistDao.update(list.copy(items = changed.joinToString("\n"), updatedAt = System.currentTimeMillis())) }
-                                            })
-                                            Text(label, modifier = Modifier.weight(1f))
+                                    list.items.lines().forEachIndexed { index, line ->
+                                        if (line.isNotBlank()) {
+                                            val checked = line.startsWith("✓ ")
+                                            val label = if (checked) line.removePrefix("✓ ") else line
+                                            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                                Checkbox(checked = checked, onCheckedChange = {
+                                                    val changed = list.items.lines().toMutableList()
+                                                    changed[index] = if (it) "✓ $label" else label
+                                                    scope.launch { checklistDao.update(list.copy(items = changed.joinToString("\n"), updatedAt = System.currentTimeMillis())) }
+                                                })
+                                                Text(label, modifier = Modifier.weight(1f), color = if (checked) Color(0xFF8A8179) else Color(0xFF342A23))
+                                            }
                                         }
                                     }
                                 }
@@ -1747,19 +1773,9 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         IconButton(onClick = { insertAtBodyCursor("\n") }, modifier = Modifier.size(40.dp)) { Icon(Icons.Default.KeyboardReturn, contentDescription = "New line", tint = Color(0xFF676F91)) }
                         IconButton(onClick = { insertAtBodyCursor("\n• ") }, modifier = Modifier.size(40.dp)) { Image(painter = painterResource(R.drawable.fly_text_bullet), contentDescription = "Bulleted list", modifier = Modifier.size(24.dp)) }
                         IconButton(onClick = { insertAtBodyCursor("\n1. ") }, modifier = Modifier.size(40.dp)) { Image(painter = painterResource(R.drawable.fly_text_numbered), contentDescription = "Numbered list", modifier = Modifier.size(24.dp)) }
-                        IconButton(onClick = {
-                            val voiceIntent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
-                                putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                                putExtra(RecognizerIntent.EXTRA_LANGUAGE, when (languageChoice) {
-                                    1 -> "id-ID"; 2 -> "es-ES"; 3 -> "fr-FR"; 4 -> "de-DE"; 5 -> "pt-PT"; 6 -> "it-IT"
-                                    7 -> "ja-JP"; 8 -> "ko-KR"; 9 -> "zh-CN"; 10 -> "ar-SA"; 11 -> "hi-IN"
-                                    12 -> "tr-TR"; 13 -> "ru-RU"; 14 -> "nl-NL"; 15 -> "th-TH"; 16 -> "vi-VN"
-                                    17 -> "bn-BD"; 18 -> "ur-PK"; 19 -> "pl-PL"; else -> "en-US"
-                                })
-                                putExtra(RecognizerIntent.EXTRA_PROMPT, tr("AI Voice Note", languageChoice))
-                            }
-                            runCatching { voiceInputLauncher.launch(voiceIntent) }
-                        }, modifier = Modifier.size(40.dp)) { Icon(Icons.Default.Mic, contentDescription = tr("AI Voice Note", languageChoice), tint = Color(0xFF676F91)) }
+                        IconButton(onClick = { launchVoiceInput() }, modifier = Modifier.size(40.dp)) {
+                            Icon(Icons.Default.Mic, contentDescription = tr("AI Voice Note", languageChoice), tint = Color(0xFF676F91))
+                        }
                     }
                 }
             }
