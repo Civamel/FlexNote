@@ -23,6 +23,7 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -47,6 +48,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import com.civamel.flexnote.data.ChecklistEntity
+import com.civamel.flexnote.data.ChecklistDao
 import com.civamel.flexnote.data.FlexNoteDatabase
 import com.civamel.flexnote.data.NoteDao
 import com.civamel.flexnote.data.NoteEntity
@@ -55,8 +58,8 @@ import kotlinx.coroutines.launch
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val dao = FlexNoteDatabase.getInstance(applicationContext).noteDao()
-        setContent { MaterialTheme { FlexNoteApp(dao) } }
+        val database = FlexNoteDatabase.getInstance(applicationContext)
+        setContent { MaterialTheme { FlexNoteApp(database.noteDao(), database.checklistDao()) } }
     }
 }
 
@@ -64,7 +67,7 @@ private data class NavItem(val label: String, val icon: ImageVector)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun FlexNoteApp(dao: NoteDao) {
+private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
     val items = listOf(
         NavItem("Notes", Icons.Default.Description),
         NavItem("Checklist", Icons.Default.CheckBox),
@@ -77,6 +80,10 @@ private fun FlexNoteApp(dao: NoteDao) {
     val themeColors = listOf(Color(0xFFE8F4FA), Color(0xFFF1EAFE), Color(0xFFE8F4E8), Color(0xFFFFF0E5), Color(0xFF20242C))
     val themeTextColors = listOf(Color(0xFF183746), Color(0xFF392B58), Color(0xFF23452B), Color(0xFF633A20), Color(0xFFF4F4F5))
     val notes by dao.observeAll().collectAsState(initial = emptyList())
+    val checklists by checklistDao.observeAll().collectAsState(initial = emptyList())
+    var showChecklistEditor by remember { mutableStateOf(false) }
+    var checklistTitle by remember { mutableStateOf("") }
+    var checklistItems by remember { mutableStateOf("") }
     val scope = rememberCoroutineScope()
     var editing by remember { mutableStateOf<NoteEntity?>(null) }
     var showEditor by remember { mutableStateOf(false) }
@@ -111,8 +118,14 @@ private fun FlexNoteApp(dao: NoteDao) {
             }
         },
         floatingActionButton = {
-            if (selected == 0) {
-                FloatingActionButton(onClick = { startNewNote() }) {
+            if (selected == 0 || selected == 1) {
+                FloatingActionButton(onClick = {
+                    if (selected == 0) startNewNote() else {
+                        checklistTitle = ""
+                        checklistItems = ""
+                        showChecklistEditor = true
+                    }
+                }) {
                     Icon(Icons.Default.Add, contentDescription = "Create note")
                 }
             }
@@ -156,7 +169,36 @@ private fun FlexNoteApp(dao: NoteDao) {
                         }
                     }
                 }
-                1 -> Text("Checklist creation is the next feature to add.")
+                1 -> if (checklists.isEmpty()) {
+                    Text("No checklists yet. Tap + to create one.")
+                } else {
+                    LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        items(checklists, key = { it.id }) { list ->
+                            Card(modifier = Modifier.fillMaxWidth()) {
+                                Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+                                        Text(list.title.ifBlank { "Untitled checklist" }, style = MaterialTheme.typography.titleMedium)
+                                        IconButton(onClick = { scope.launch { checklistDao.delete(list) } }) {
+                                            Icon(Icons.Default.Delete, contentDescription = "Delete checklist")
+                                        }
+                                    }
+                                    list.items.lines().filter { it.isNotBlank() }.forEachIndexed { index, line ->
+                                        val checked = line.startsWith("✓ ")
+                                        val label = if (checked) line.removePrefix("✓ ") else line
+                                        Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                            Checkbox(checked = checked, onCheckedChange = {
+                                                val changed = list.items.lines().toMutableList()
+                                                changed[index] = if (it) "✓ $label" else label
+                                                scope.launch { checklistDao.update(list.copy(items = changed.joinToString("\n"), updatedAt = System.currentTimeMillis())) }
+                                            })
+                                            Text(label, modifier = Modifier.weight(1f))
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
                 2 -> {
                     Text("Choose a theme", style = MaterialTheme.typography.titleMedium)
                     LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -179,6 +221,27 @@ private fun FlexNoteApp(dao: NoteDao) {
                 else -> Text("Settings will be added here.")
             }
         }
+    }
+
+    if (showChecklistEditor) {
+        AlertDialog(
+            onDismissRequest = { showChecklistEditor = false },
+            title = { Text("New checklist") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    OutlinedTextField(value = checklistTitle, onValueChange = { checklistTitle = it }, label = { Text("Title") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                    OutlinedTextField(value = checklistItems, onValueChange = { checklistItems = it }, label = { Text("Items (one per line)") }, modifier = Modifier.fillMaxWidth(), minLines = 4)
+                }
+            },
+            confirmButton = {
+                Button(onClick = {
+                    val lines = checklistItems.lines().map { it.trim() }.filter { it.isNotEmpty() }.joinToString("\n")
+                    scope.launch { checklistDao.insert(ChecklistEntity(title = checklistTitle.trim(), items = lines)) }
+                    showChecklistEditor = false
+                }) { Text("Save") }
+            },
+            dismissButton = { TextButton(onClick = { showChecklistEditor = false }) { Text("Cancel") } }
+        )
     }
 
     if (showEditor) {
