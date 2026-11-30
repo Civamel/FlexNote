@@ -748,7 +748,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
 
     BackHandler(
         enabled = !showEditor && !showChecklistEditor && !showAudioRecorder &&
-            (drawerState.isOpen || showCreateMenu || searchExpanded || showArchived || selected != 0),
+            (drawerState.isOpen || showCreateMenu || searchExpanded || showCategoryManager || showArchived || selected != 0),
         onBack = {
             when {
                 drawerState.isOpen -> scope.launch { drawerState.close() }
@@ -1458,7 +1458,11 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
             },
             confirmButton = {
                 TextButton(onClick = {
-                    category = categoryDraft.trim().ifBlank { "Umum" }
+                    val chosenCategory = categoryDraft.trim().ifBlank { "Umum" }
+                    category = chosenCategory
+                    savedCategories = savedCategories + chosenCategory
+                    context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE)
+                        .edit().putStringSet("saved_categories", savedCategories).apply()
                     showCategoryPicker = false
                 }) { Text(if (languageChoice == 1) "Gunakan" else "Use") }
             },
@@ -1485,7 +1489,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     )
                     Text(if (languageChoice == 1) "Kategori tersedia" else "Available categories", style = MaterialTheme.typography.labelLarge)
                     LazyColumn(modifier = Modifier.height(150.dp)) {
-                        items((listOf("Umum") + savedCategories).distinct().sorted()) { name ->
+                        items((categories.filter { it != "All" } + "Umum").distinct().sorted()) { name ->
                             TextButton(
                                 onClick = {
                                     selectedCategory = name
