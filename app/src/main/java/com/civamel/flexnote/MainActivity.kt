@@ -34,6 +34,21 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.grid.items as gridItems
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.ModalDrawerSheet
+import androidx.compose.material3.ModalNavigationDrawer
+import androidx.compose.material3.rememberDrawerState
+import androidx.compose.material3.DrawerValue
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material.icons.filled.Sync
+import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.Widgets
+import androidx.compose.material.icons.filled.OpenInNew
+import androidx.compose.material.icons.filled.Help
+import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.CloudUpload
+import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Archive
@@ -238,11 +253,31 @@ private fun tr(key: String, languageIndex: Int): String {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
+private fun DrawerMenuRow(
+    icon: ImageVector,
+    label: String,
+    showDot: Boolean = false,
+    onClick: () -> Unit
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 20.dp, vertical = 18.dp),
+        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+    ) {
+        Icon(icon, contentDescription = null, tint = Color(0xFFA8ADB4), modifier = Modifier.size(28.dp))
+        Text(label, modifier = Modifier.weight(1f).padding(start = 24.dp), color = Color(0xFF24272B), style = MaterialTheme.typography.titleMedium)
+        if (showDot) Box(modifier = Modifier.padding(end = 8.dp).size(7.dp).background(Color(0xFFE85D62), androidx.compose.foundation.shape.CircleShape))
+        Icon(Icons.Default.ChevronRight, contentDescription = null, tint = Color(0xFF45494E), modifier = Modifier.size(25.dp))
+    }
+}
+
+@Composable
 private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
     val context = LocalContext.current
     var selected by remember { mutableIntStateOf(0) }
     var showLanguagePicker by remember { mutableStateOf(false) }
     var showNavigationMenu by remember { mutableStateOf(false) }
+    var drawerNotice by remember { mutableStateOf<String?>(null) }
+    val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     var showCreateMenu by remember { mutableStateOf(false) }
     var searchExpanded by remember { mutableStateOf(false) }
     var homeOverflow by remember { mutableStateOf(false) }
@@ -304,6 +339,88 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
         }
     }
 
+
+    ModalNavigationDrawer(
+        drawerState = drawerState,
+        gesturesEnabled = !showEditor && !showChecklistEditor,
+        drawerContent = {
+            ModalDrawerSheet(
+                modifier = Modifier.fillMaxHeight().widthIn(max = 420.dp),
+                drawerContainerColor = Color.White
+            ) {
+                Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                    Column(modifier = Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = androidx.compose.foundation.shape.RoundedCornerShape(22.dp),
+                            colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = Color(0xFFF3F6F9))
+                        ) {
+                            Column(modifier = Modifier.fillMaxWidth().padding(18.dp), horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
+                                Text("Flex Note", color = Color(0xFF2196F3), style = MaterialTheme.typography.headlineMedium)
+                                Text("Catatan, ide, dan daftar dalam satu tempat", color = Color(0xFF6F7780), style = MaterialTheme.typography.bodySmall)
+                            }
+                        }
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = androidx.compose.foundation.shape.RoundedCornerShape(22.dp),
+                            colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = Color(0xFFFFA044))
+                        ) {
+                            Row(modifier = Modifier.padding(16.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                    Text("FLEX NOTE", color = Color.White, style = MaterialTheme.typography.labelLarge)
+                                    Text("Ruang ide tanpa batas", color = Color.White, style = MaterialTheme.typography.titleLarge)
+                                    Text("Simpan dan kelola catatan dengan mudah", color = Color.White, style = MaterialTheme.typography.bodySmall)
+                                }
+                                Icon(Icons.Default.Description, contentDescription = null, tint = Color.White, modifier = Modifier.size(42.dp))
+                            }
+                        }
+                    }
+                    DrawerMenuRow(Icons.Default.Delete, "Sampah") {
+                        scope.launch { drawerState.close() }
+                        showArchived = true
+                        selected = 0
+                    }
+                    DrawerMenuRow(Icons.Default.Sync, "Sinkronkan akun") {
+                        scope.launch { drawerState.close() }
+                        selected = 3
+                        drawerNotice = "Sinkronisasi akun belum tersedia. Catatan saat ini tersimpan di perangkat."
+                    }
+                    DrawerMenuRow(Icons.Default.CloudUpload, "Cadangkan Data", showDot = true) {
+                        scope.launch { drawerState.close() }
+                        drawerNotice = "Fitur pencadangan data sedang disiapkan."
+                    }
+                    DrawerMenuRow(Icons.Default.CloudDownload, "Pulihkan Data", showDot = true) {
+                        scope.launch { drawerState.close() }
+                        drawerNotice = "Fitur pemulihan data sedang disiapkan."
+                    }
+                    DrawerMenuRow(Icons.Default.Folder, "Kategori") {
+                        scope.launch { drawerState.close() }
+                        selected = 0
+                        showArchived = false
+                    }
+                    DrawerMenuRow(Icons.Default.Widgets, "Widget") {
+                        scope.launch { drawerState.close() }
+                        drawerNotice = "Widget Flex Note belum tersedia."
+                    }
+                    DrawerMenuRow(Icons.Default.OpenInNew, "Jalan pintas") {
+                        scope.launch { drawerState.close() }
+                        drawerNotice = "Jalan pintas Flex Note belum tersedia."
+                    }
+                    HorizontalDivider(color = Color(0xFFE7E7E7), modifier = Modifier.padding(top = 14.dp, bottom = 18.dp))
+                    DrawerMenuRow(Icons.Default.Settings, "Pengaturan") {
+                        scope.launch { drawerState.close() }
+                        selected = 3
+                        showArchived = false
+                    }
+                    DrawerMenuRow(Icons.Default.Help, "Pusat Bantuan") {
+                        scope.launch { drawerState.close() }
+                        selected = 3
+                        drawerNotice = "Gunakan tombol + untuk membuat catatan, catatan suara, atau checklist."
+                    }
+                }
+            }
+        }
+    ) {
     Scaffold(
         topBar = {
             TopAppBar(
@@ -311,12 +428,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                 colors = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(containerColor = Color(0xFF2196F3), titleContentColor = Color.White, navigationIconContentColor = Color.White, actionIconContentColor = Color.White),
                 navigationIcon = {
                     androidx.compose.foundation.layout.Box {
-                        IconButton(onClick = { showNavigationMenu = true }) { Icon(Icons.Default.Menu, contentDescription = tr("Open navigation menu", languageChoice)) }
-                        DropdownMenu(expanded = showNavigationMenu, onDismissRequest = { showNavigationMenu = false }) {
-                            items.forEachIndexed { index, item ->
-                                DropdownMenuItem(text = { Text(item.label) }, leadingIcon = { Icon(item.icon, contentDescription = null) }, onClick = { selected = index; showNavigationMenu = false; showArchived = false; showCreateMenu = false })
-                            }
-                        }
+                        IconButton(onClick = { scope.launch { drawerState.open() } }) { Icon(Icons.Default.Menu, contentDescription = tr("Open navigation menu", languageChoice)) }
                     }
                 },
                 actions = {
@@ -662,6 +774,16 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                 }) { Text(tr("Delete", languageChoice)) }
             },
             dismissButton = { TextButton(onClick = { pendingDeleteChecklist = null }) { Text(tr("Cancel", languageChoice)) } }
+        )
+    }
+
+    }
+    if (drawerNotice != null) {
+        AlertDialog(
+            onDismissRequest = { drawerNotice = null },
+            confirmButton = { TextButton(onClick = { drawerNotice = null }) { Text("OK") } },
+            title = { Text("Flex Note") },
+            text = { Text(drawerNotice.orEmpty()) }
         )
     }
 
