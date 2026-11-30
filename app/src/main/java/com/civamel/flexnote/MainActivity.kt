@@ -1,6 +1,13 @@
 package com.civamel.flexnote
 
 import android.os.Bundle
+import android.content.Context
+import android.net.Uri
+import android.graphics.Paint
+import android.graphics.Typeface
+import android.graphics.pdf.PdfDocument
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import android.content.Intent
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -145,6 +152,74 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val database = FlexNoteDatabase.getInstance(applicationContext)
         setContent { MaterialTheme { FlexNoteApp(database.noteDao(), database.checklistDao()) } }
+    }
+}
+
+private fun writeNotePdf(context: Context, uri: Uri, title: String, body: String) {
+    val document = PdfDocument()
+    val pageWidth = 595
+    val pageHeight = 842
+    val margin = 42f
+    val titlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = android.graphics.Color.rgb(65, 55, 48)
+        textSize = 22f
+        typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+    }
+    val bodyPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = android.graphics.Color.rgb(55, 55, 55)
+        textSize = 12f
+    }
+    val metaPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = android.graphics.Color.GRAY
+        textSize = 9f
+    }
+    var pageNumber = 1
+    var page = document.startPage(PdfDocument.PageInfo.Builder(pageWidth, pageHeight, pageNumber).create())
+    var canvas = page.canvas
+    var y = margin + 24f
+    canvas.drawText(title.ifBlank { "Untitled note" }, margin, y, titlePaint)
+    y += 22f
+    canvas.drawText(java.text.SimpleDateFormat("dd MMM yyyy, HH:mm", java.util.Locale.getDefault()).format(java.util.Date()), margin, y, metaPaint)
+    y += 28f
+    val maxWidth = pageWidth - margin * 2
+    val lineHeight = 18f
+
+    fun nextPage() {
+        document.finishPage(page)
+        pageNumber += 1
+        page = document.startPage(PdfDocument.PageInfo.Builder(pageWidth, pageHeight, pageNumber).create())
+        canvas = page.canvas
+        y = margin
+    }
+
+    body.split('\n').forEach { paragraph ->
+        if (paragraph.isBlank()) {
+            y += lineHeight
+            if (y > pageHeight - margin) nextPage()
+        } else {
+            var currentLine = ""
+            paragraph.split(Regex("\\s+")).forEach { word ->
+                val candidate = if (currentLine.isEmpty()) word else "$currentLine $word"
+                if (currentLine.isNotEmpty() && bodyPaint.measureText(candidate) > maxWidth) {
+                    if (y > pageHeight - margin) nextPage()
+                    canvas.drawText(currentLine, margin, y, bodyPaint)
+                    y += lineHeight
+                    currentLine = word
+                } else currentLine = candidate
+            }
+            if (currentLine.isNotEmpty()) {
+                if (y > pageHeight - margin) nextPage()
+                canvas.drawText(currentLine, margin, y, bodyPaint)
+                y += lineHeight
+            }
+        }
+    }
+    document.finishPage(page)
+    try {
+        val output = context.contentResolver.openOutputStream(uri) ?: error("File PDF tidak dapat dibuka.")
+        output.use { document.writeTo(it) }
+    } finally {
+        document.close()
     }
 }
 
@@ -447,6 +522,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
     var showChecklistEditor by remember { mutableStateOf(false) }
     var isSavingChecklist by remember { mutableStateOf(false) }
     var isSavingNote by remember { mutableStateOf(false) }
+    var pendingPdfExport by remember { mutableStateOf<Pair<String, String>?>(null) }
     var checklistEditorMenuExpanded by remember { mutableStateOf(false) }
     var editingChecklist by remember { mutableStateOf<ChecklistEntity?>(null) }
     var pendingDeleteChecklist by remember { mutableStateOf<ChecklistEntity?>(null) }
@@ -648,6 +724,18 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
             .onFailure { drawerNotice = "Tidak dapat membuka pengenalan suara: ${it.localizedMessage ?: "layanan tidak tersedia"}" }
     }
 
+    val pdfExportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { uri ->
+        val exportData = pendingPdfExport
+        pendingPdfExport = null
+        if (uri != null && exportData != null) {
+            scope.launch(Dispatchers.IO) {
+                val result = runCatching { writeNotePdf(context, uri, exportData.first, exportData.second) }
+                withContext(Dispatchers.Main) {
+                    drawerNotice = if (result.isSuccess) "PDF berhasil disimpan." else "Gagal membuat PDF: ${result.exceptionOrNull()?.localizedMessage ?: "kesalahan file"}"
+                }
+            }
+        }
+    }
     val backupLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         if (uri != null) {
             scope.launch {
@@ -1998,6 +2086,15 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                             putExtra(Intent.EXTRA_TEXT, "${title.ifBlank { "Untitled note" }}\n\n$body")
                                         }
                                         context.startActivity(Intent.createChooser(sendIntent, tr("Share", languageChoice)))
+                                        noteEditorMenuExpanded = false
+                                    }
+                                )
+                                DropdownMenuItem(
+                                    text = { Text("Export PDF") },
+                                    onClick = {
+                                        pendingPdfExport = title to bodyField.text
+                                        val fileName = (title.ifBlank { "FlexNote" }.replace(Regex("[^A-Za-z0-9 _-]"), "").take(48).ifBlank { "FlexNote" }) + ".pdf"
+                                        pdfExportLauncher.launch(fileName)
                                         noteEditorMenuExpanded = false
                                     }
                                 )
