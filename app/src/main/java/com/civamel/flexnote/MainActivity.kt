@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.content.Intent
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import android.speech.RecognizerIntent
@@ -35,6 +36,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.CloudDone
@@ -377,13 +379,13 @@ private fun DrawerMenuRow(
     onClick: () -> Unit
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 20.dp, vertical = 18.dp),
+        modifier = Modifier.fillMaxWidth().height(56.dp).clickable(onClick = onClick).padding(horizontal = 18.dp),
         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
     ) {
-        Icon(icon, contentDescription = null, tint = Color(0xFFA8ADB4), modifier = Modifier.size(28.dp))
-        Text(label, modifier = Modifier.weight(1f).padding(start = 24.dp), color = Color(0xFF24272B), style = MaterialTheme.typography.titleMedium)
+        Icon(icon, contentDescription = null, tint = Color(0xFFA8ADB4), modifier = Modifier.size(24.dp))
+        Text(label, modifier = Modifier.weight(1f).padding(start = 18.dp), color = Color(0xFF24272B), style = MaterialTheme.typography.titleMedium)
         if (showDot) Box(modifier = Modifier.padding(end = 8.dp).size(7.dp).background(Color(0xFFE85D62), androidx.compose.foundation.shape.CircleShape))
-        Icon(Icons.Default.ChevronRight, contentDescription = null, tint = Color(0xFF45494E), modifier = Modifier.size(25.dp))
+        Icon(Icons.Default.ChevronRight, contentDescription = null, tint = Color(0xFF45494E), modifier = Modifier.size(22.dp))
     }
 }
 
@@ -723,12 +725,25 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
         }
     }
 
+    BackHandler(
+        enabled = drawerState.isOpen || showCreateMenu || searchExpanded || showArchived || selected != 0,
+        onBack = {
+            when {
+                drawerState.isOpen -> scope.launch { drawerState.close() }
+                showCreateMenu -> showCreateMenu = false
+                searchExpanded -> { searchExpanded = false; noteSearch = "" }
+                showArchived -> { showArchived = false; noteSearch = "" }
+                selected != 0 -> selected = 0
+            }
+        }
+    )
+
     ModalNavigationDrawer(
         drawerState = drawerState,
         gesturesEnabled = !showEditor && !showChecklistEditor,
         drawerContent = {
             ModalDrawerSheet(
-                modifier = Modifier.fillMaxHeight().widthIn(max = 420.dp),
+                modifier = Modifier.fillMaxHeight().widthIn(max = 320.dp),
                 drawerContainerColor = Color.White
             ) {
                 Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
@@ -808,20 +823,44 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Flex Note", color = Color.White, style = MaterialTheme.typography.headlineSmall) },
+                title = {
+                    val barTitle = when {
+                        selected == 4 -> trashText("trashTitle", languageChoice)
+                        selected == 1 -> tr("Checklist", languageChoice)
+                        selected == 2 -> tr("Themes", languageChoice)
+                        selected == 3 -> tr("Settings", languageChoice)
+                        showArchived -> tr("Archive", languageChoice)
+                        else -> "Flex Note"
+                    }
+                    Text(barTitle, color = Color.White, style = MaterialTheme.typography.headlineSmall)
+                },
                 colors = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(containerColor = Color(0xFF795548), titleContentColor = Color.White, navigationIconContentColor = Color.White, actionIconContentColor = Color.White),
                 navigationIcon = {
-                    androidx.compose.foundation.layout.Box {
-                        IconButton(onClick = { scope.launch { drawerState.open() } }) { Icon(Icons.Default.Menu, contentDescription = tr("Open navigation menu", languageChoice)) }
+                    IconButton(
+                        onClick = {
+                            if (selected != 0 || showArchived) {
+                                if (showArchived) showArchived = false else selected = 0
+                            } else {
+                                scope.launch { drawerState.open() }
+                            }
+                        }
+                    ) {
+                        Icon(
+                            if (selected != 0 || showArchived) Icons.Default.ArrowBack else Icons.Default.Menu,
+                            contentDescription = if (selected != 0 || showArchived) tr("Back", languageChoice) else tr("Open navigation menu", languageChoice),
+                            tint = Color.White
+                        )
                     }
                 },
                 actions = {
-                    IconButton(onClick = { searchExpanded = !searchExpanded; if (!searchExpanded) noteSearch = "" }) { Icon(Icons.Default.Search, contentDescription = tr("Search notes", languageChoice), tint = Color.White) }
-                    androidx.compose.foundation.layout.Box {
-                        IconButton(onClick = { homeOverflow = true }) { Icon(Icons.Default.MoreVert, contentDescription = "More", tint = Color.White) }
-                        DropdownMenu(expanded = homeOverflow, onDismissRequest = { homeOverflow = false }) {
-                            DropdownMenuItem(text = { Text(tr("Archive", languageChoice)) }, onClick = { showArchived = true; homeOverflow = false })
-                            DropdownMenuItem(text = { Text(tr("Settings", languageChoice)) }, onClick = { selected = 3; homeOverflow = false })
+                    if (selected == 0) {
+                        IconButton(onClick = { searchExpanded = !searchExpanded; if (!searchExpanded) noteSearch = "" }) { Icon(Icons.Default.Search, contentDescription = tr("Search notes", languageChoice), tint = Color.White) }
+                        androidx.compose.foundation.layout.Box {
+                            IconButton(onClick = { homeOverflow = true }) { Icon(Icons.Default.MoreVert, contentDescription = "More", tint = Color.White) }
+                            DropdownMenu(expanded = homeOverflow, onDismissRequest = { homeOverflow = false }) {
+                                DropdownMenuItem(text = { Text(tr("Archive", languageChoice)) }, onClick = { showArchived = true; homeOverflow = false })
+                                DropdownMenuItem(text = { Text(tr("Settings", languageChoice)) }, onClick = { selected = 3; homeOverflow = false })
+                            }
                         }
                     }
                 }
