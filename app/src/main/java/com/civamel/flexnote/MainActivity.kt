@@ -4,6 +4,9 @@ import android.os.Bundle
 import android.content.Intent
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import android.speech.RecognizerIntent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -24,6 +27,7 @@ import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.NoteAdd
 import androidx.compose.material3.AlertDialog
@@ -259,6 +263,14 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
         category = note.category
         showEditor = true
     }
+    val voiceInputLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        val spokenText = result.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()
+        if (!spokenText.isNullOrBlank()) {
+            startNewNote()
+            title = tr("AI Voice Note", languageChoice)
+            body = spokenText
+        }
+    }
 
     Scaffold(
         topBar = {
@@ -274,7 +286,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                 DropdownMenuItem(
                                     text = { Text(item.label) },
                                     leadingIcon = { Icon(item.icon, contentDescription = null) },
-                                    onClick = { selected = index; showNavigationMenu = false; showArchived = false }
+                                    onClick = { selected = index; showNavigationMenu = false; showArchived = false; showCreateMenu = false }
                                 )
                             }
                         }
@@ -293,8 +305,17 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     ExtendedFloatingActionButton(
                         onClick = {
                             showCreateMenu = false
-                            startNewNote()
-                            title = tr("AI Voice Note", languageChoice)
+                            val voiceIntent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                                putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                                putExtra(RecognizerIntent.EXTRA_LANGUAGE, when (languageChoice) {
+                                    1 -> "id-ID"; 2 -> "es-ES"; 3 -> "fr-FR"; 4 -> "de-DE"; 5 -> "pt-PT"; 6 -> "it-IT"
+                                    7 -> "ja-JP"; 8 -> "ko-KR"; 9 -> "zh-CN"; 10 -> "ar-SA"; 11 -> "hi-IN"
+                                    12 -> "tr-TR"; 13 -> "ru-RU"; 14 -> "nl-NL"; 15 -> "th-TH"; 16 -> "vi-VN"
+                                    17 -> "bn-BD"; 18 -> "ur-PK"; 19 -> "pl-PL"; else -> "en-US"
+                                })
+                                putExtra(RecognizerIntent.EXTRA_PROMPT, tr("AI Voice Note", languageChoice))
+                            }
+                            runCatching { voiceInputLauncher.launch(voiceIntent) }
                         },
                         icon = { Icon(Icons.Default.Mic, contentDescription = null) },
                         text = { Text(tr("AI Voice Note", languageChoice)) }
@@ -312,7 +333,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     )
                 }
                 FloatingActionButton(onClick = { showCreateMenu = !showCreateMenu }) {
-                    Icon(if (showCreateMenu) Icons.Default.Delete else Icons.Default.Add, contentDescription = if (showCreateMenu) tr("Close create menu", languageChoice) else tr("Create", languageChoice))
+                    Icon(if (showCreateMenu) Icons.Default.Close else Icons.Default.Add, contentDescription = if (showCreateMenu) tr("Close create menu", languageChoice) else tr("Create", languageChoice))
                 }
             }
         }
