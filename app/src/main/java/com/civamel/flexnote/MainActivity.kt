@@ -352,6 +352,8 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
     var editing by remember { mutableStateOf<NoteEntity?>(null) }
     var showEditor by remember { mutableStateOf(false) }
     var showNoteColorPicker by remember { mutableStateOf(false) }
+    var showCategoryPicker by remember { mutableStateOf(false) }
+    var categoryDraft by remember { mutableStateOf("") }
     var noteColor by remember { mutableIntStateOf(0xFFFFEDDE.toInt()) }
     var title by remember { mutableStateOf("") }
     var body by remember { mutableStateOf("") }
@@ -914,6 +916,54 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
         }
     }
 
+    if (showCategoryPicker) {
+        val categoryOptions = (listOf("Umum") + notes.filter { !it.isDeleted }.map { it.category })
+            .filter { it.isNotBlank() }.distinct().sorted()
+        AlertDialog(
+            onDismissRequest = { showCategoryPicker = false },
+            title = { Text(if (languageChoice == 1) "Pilih kategori" else "Choose category") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    LazyColumn(modifier = Modifier.height(160.dp)) {
+                        items(categoryOptions) { option ->
+                            TextButton(
+                                onClick = {
+                                    category = option
+                                    categoryDraft = option
+                                    showCategoryPicker = false
+                                },
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Text(
+                                    if (category == option) "✓ $option" else option,
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                            }
+                        }
+                    }
+                    OutlinedTextField(
+                        value = categoryDraft,
+                        onValueChange = { categoryDraft = it },
+                        label = { Text(if (languageChoice == 1) "Kategori baru" else "New category") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    category = categoryDraft.trim().ifBlank { "Umum" }
+                    showCategoryPicker = false
+                }) { Text(if (languageChoice == 1) "Gunakan" else "Use") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showCategoryPicker = false }) {
+                    Text(if (languageChoice == 1) "Batal" else "Cancel")
+                }
+            }
+        )
+    }
+
     if (showNoteColorPicker) {
         val noteColorOptions = listOf(
             0xFFFFEDDE.toInt(), 0xFFE4F5FB.toInt(), 0xFFE2DCFA.toInt(),
@@ -1159,7 +1209,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
                     ) {
-                        TextButton(onClick = { }) { Text(category.ifBlank { "Semua" } + "  ⌄", color = Color(0xFF65594F), fontSize = 16.sp) }
+                        TextButton(onClick = { categoryDraft = category; showCategoryPicker = true }) { Text(category.ifBlank { "Umum" } + "  ⌄", color = Color(0xFF65594F), fontSize = 16.sp) }
                         Text(java.text.SimpleDateFormat("dd.MM.yyyy", java.util.Locale.getDefault()).format(java.util.Date()), color = Color(0xFF5D5148))
                     }
                     androidx.compose.foundation.text.BasicTextField(
