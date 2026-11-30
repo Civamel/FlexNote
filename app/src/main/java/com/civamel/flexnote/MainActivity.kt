@@ -975,11 +975,8 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                 )
                             ) {
                                 Column(modifier = Modifier.fillMaxSize()) {
-                                    Box(modifier = Modifier.fillMaxWidth().height(6.dp).background(listOf(Color(0xFFB9824A), Color(0xFF64B5F6), Color(0xFF9B82E8), Color(0xFF78A88A), Color(0xFFB9824A))[(note.id % 5).toInt()]))
                                     Row(modifier = Modifier.fillMaxWidth().padding(start = 10.dp, end = 3.dp, top = 4.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                                        androidx.compose.material3.Surface(shape = androidx.compose.foundation.shape.RoundedCornerShape(7.dp), color = Color(0xFF9A6A45), modifier = Modifier.size(28.dp)) {
-                                            Box(contentAlignment = androidx.compose.ui.Alignment.Center) { Icon(Icons.Default.Description, contentDescription = null, tint = Color(0xFFFFF2B0), modifier = Modifier.size(17.dp)) }
-                                        }
+                                        Image(painter = painterResource(R.drawable.fly_note_item), contentDescription = null, modifier = Modifier.size(30.dp))
                                         Spacer(modifier = Modifier.weight(1f))
                                         androidx.compose.foundation.layout.Box {
                                             IconButton(onClick = { noteMenuId = note.id }, modifier = Modifier.size(34.dp)) { Icon(Icons.Default.MoreVert, contentDescription = "More", tint = Color(0xFF8C8A86), modifier = Modifier.size(20.dp)) }
@@ -1047,9 +1044,19 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     OutlinedTextField(
                         value = checklistSearch,
                         onValueChange = { checklistSearch = it },
-                        label = { Text(tr("Search checklists", languageChoice)) },
                         modifier = Modifier.fillMaxWidth(),
-                        singleLine = true
+                        singleLine = true,
+                        shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp),
+                        textStyle = MaterialTheme.typography.bodyMedium,
+                        placeholder = { Text(tr("Search checklists", languageChoice), style = MaterialTheme.typography.bodyMedium) },
+                        leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = Color(0xFF9A6A45)) },
+                        trailingIcon = {
+                            if (checklistSearch.isNotEmpty()) {
+                                IconButton(onClick = { checklistSearch = "" }) {
+                                    Icon(Icons.Default.Close, contentDescription = "Clear search")
+                                }
+                            }
+                        }
                     )
                     val visibleChecklists = checklists.filter { !it.isDeleted && (it.title.contains(checklistSearch, ignoreCase = true) || it.items.contains(checklistSearch, ignoreCase = true)) }
                     if (visibleChecklists.isEmpty()) {
@@ -1066,10 +1073,11 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                 Column(modifier = Modifier.padding(horizontal = 11.dp, vertical = 9.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                     var showChecklistOptions by remember(list.id) { mutableStateOf(false) }
                                     Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                                        Box(
-                                            modifier = Modifier.size(30.dp).background(Color(0xFFE9DED2), androidx.compose.foundation.shape.RoundedCornerShape(7.dp)),
-                                            contentAlignment = androidx.compose.ui.Alignment.Center
-                                        ) { Icon(Icons.Default.CheckBox, contentDescription = null, tint = Color(0xFF9A6A45), modifier = Modifier.size(18.dp)) }
+                                        Image(
+                                            painter = painterResource(R.drawable.fly_checklist_item),
+                                            contentDescription = null,
+                                            modifier = Modifier.size(30.dp)
+                                        )
                                         Text(
                                             list.title.ifBlank { tr("Untitled checklist", languageChoice) },
                                             style = MaterialTheme.typography.titleSmall,
