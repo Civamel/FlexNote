@@ -997,7 +997,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         showArchived -> tr("Archive", languageChoice)
                         else -> "Flex Note"
                     }
-                    Text(barTitle, color = Color.White, style = MaterialTheme.typography.headlineSmall)
+                    Text(barTitle, color = Color.White, style = MaterialTheme.typography.titleLarge)
                 },
                 colors = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(containerColor = Color(0xFF795548), titleContentColor = Color.White, navigationIconContentColor = Color.White, actionIconContentColor = Color.White),
                 navigationIcon = {
@@ -1019,9 +1019,9 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                 },
                 actions = {
                     if (selected == 0) {
-                        IconButton(onClick = { searchExpanded = !searchExpanded; if (!searchExpanded) noteSearch = "" }) { Icon(Icons.Default.Search, contentDescription = tr("Search notes", languageChoice), tint = Color.White) }
+                        IconButton(onClick = { searchExpanded = !searchExpanded; if (!searchExpanded) noteSearch = "" }) { Icon(Icons.Default.Search, contentDescription = tr("Search notes", languageChoice), tint = Color.White, modifier = Modifier.size(22.dp)) }
                         androidx.compose.foundation.layout.Box {
-                            IconButton(onClick = { homeOverflow = true }) { Icon(Icons.Default.MoreVert, contentDescription = "More", tint = Color.White) }
+                            IconButton(onClick = { homeOverflow = true }) { Icon(Icons.Default.MoreVert, contentDescription = "More", tint = Color.White, modifier = Modifier.size(22.dp)) }
                             DropdownMenu(expanded = homeOverflow, onDismissRequest = { homeOverflow = false }) {
                                 DropdownMenuItem(text = { Text(tr("Archive", languageChoice)) }, onClick = { showArchived = true; homeOverflow = false })
                                 DropdownMenuItem(text = { Text(tr("Settings", languageChoice)) }, onClick = { selected = 3; homeOverflow = false })
@@ -1097,8 +1097,8 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         }
                     }
                 }
-                FloatingActionButton(onClick = { showCreateMenu = !showCreateMenu }, containerColor = Color(0xFF9A6A45), contentColor = Color.White) {
-                    Icon(if (showCreateMenu) Icons.Default.Close else Icons.Default.Add, contentDescription = if (showCreateMenu) tr("Close create menu", languageChoice) else tr("Create", languageChoice))
+                FloatingActionButton(onClick = { showCreateMenu = !showCreateMenu }, modifier = Modifier.size(56.dp), containerColor = Color(0xFF9A6A45), contentColor = Color.White) {
+                    Icon(if (showCreateMenu) Icons.Default.Close else Icons.Default.Add, contentDescription = if (showCreateMenu) tr("Close create menu", languageChoice) else tr("Create", languageChoice), modifier = Modifier.size(24.dp))
                 }
             }
             }
@@ -1217,24 +1217,24 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     } else {
                     androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
                         columns = androidx.compose.foundation.lazy.grid.GridCells.Fixed(2),
-                        verticalArrangement = Arrangement.spacedBy(9.dp),
-                        horizontalArrangement = Arrangement.spacedBy(9.dp)
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         gridItems(filteredNotes, key = { it.id }) { note ->
                             Card(
                                 modifier = Modifier.fillMaxWidth().height(184.dp).clickable { openNote(note) },
                                 shape = androidx.compose.foundation.shape.RoundedCornerShape(10.dp),
-                                elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 2.dp),
+                                elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 1.dp),
                                 colors = androidx.compose.material3.CardDefaults.cardColors(
                                     containerColor = Color(note.backgroundColor)
                                 )
                             ) {
                                 Column(modifier = Modifier.fillMaxSize()) {
-                                    Row(modifier = Modifier.fillMaxWidth().padding(start = 10.dp, end = 3.dp, top = 4.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                                        Image(painter = painterResource(R.drawable.fly_note_item), contentDescription = null, modifier = Modifier.size(30.dp))
+                                    Row(modifier = Modifier.fillMaxWidth().height(40.dp).padding(start = 10.dp, end = 3.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                        Image(painter = painterResource(R.drawable.fly_note_item), contentDescription = null, modifier = Modifier.size(28.dp))
                                         Spacer(modifier = Modifier.weight(1f))
                                         androidx.compose.foundation.layout.Box {
-                                            IconButton(onClick = { noteMenuId = note.id }, modifier = Modifier.size(34.dp)) { Icon(Icons.Default.MoreVert, contentDescription = "More", tint = Color(0xFF8C8A86), modifier = Modifier.size(20.dp)) }
+                                            IconButton(onClick = { noteMenuId = note.id }, modifier = Modifier.size(40.dp)) { Icon(Icons.Default.MoreVert, contentDescription = "More", tint = Color(0xFF8C8A86), modifier = Modifier.size(20.dp)) }
                                             DropdownMenu(expanded = noteMenuId == note.id, onDismissRequest = { noteMenuId = -1 }) {
                                                 DropdownMenuItem(
                                                     text = { Text(if (note.isPinned) tr("Unpin", languageChoice) else tr("Pin", languageChoice)) },
@@ -1334,13 +1334,13 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                 elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 1.dp),
                                 colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = Color(0xFFFFFBF6))
                             ) {
-                                Column(modifier = Modifier.padding(horizontal = 11.dp, vertical = 9.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                     var showChecklistOptions by remember(list.id) { mutableStateOf(false) }
-                                    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                                    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().height(40.dp)) {
                                         Image(
                                             painter = painterResource(R.drawable.fly_checklist_item),
                                             contentDescription = null,
-                                            modifier = Modifier.size(30.dp)
+                                            modifier = Modifier.size(28.dp)
                                         )
                                         Text(
                                             list.title.ifBlank { tr("Untitled checklist", languageChoice) },
@@ -1350,7 +1350,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                             modifier = Modifier.weight(1f).padding(start = 9.dp)
                                         )
                                         Box {
-                                            IconButton(onClick = { showChecklistOptions = true }, modifier = Modifier.size(36.dp)) {
+                                            IconButton(onClick = { showChecklistOptions = true }, modifier = Modifier.size(40.dp)) {
                                                 Icon(Icons.Default.MoreVert, contentDescription = "Opsi daftar cek", tint = Color(0xFF8A725F), modifier = Modifier.size(20.dp))
                                             }
                                             DropdownMenu(expanded = showChecklistOptions, onDismissRequest = { showChecklistOptions = false }) {
