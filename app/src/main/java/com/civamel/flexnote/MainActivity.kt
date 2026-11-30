@@ -954,11 +954,11 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         items(visibleChecklists, key = { it.id }) { list ->
                             Card(
                                 modifier = Modifier.fillMaxWidth(),
-                                shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
-                                elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 2.dp),
+                                shape = androidx.compose.foundation.shape.RoundedCornerShape(10.dp),
+                                elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 1.dp),
                                 colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = Color(0xFFFFFBF6))
                             ) {
-                                Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                                Column(modifier = Modifier.padding(horizontal = 11.dp, vertical = 9.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                     var showChecklistOptions by remember(list.id) { mutableStateOf(false) }
                                     Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                                         Box(
@@ -1028,25 +1028,48 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                         color = Color(0xFF9A6A45),
                                         trackColor = Color(0xFFE9DED2)
                                     )
-                                    if (checklistLines.isNotEmpty()) {
-                                        TextButton(onClick = {
-                                            val markAll = completedCount < checklistLines.size
-                                            val updatedItems = list.items.lines().map { line ->
-                                                when {
-                                                    line.isBlank() -> line
-                                                    markAll && !line.startsWith("✓ ") -> "✓ $line"
-                                                    !markAll && line.startsWith("✓ ") -> line.removePrefix("✓ ")
-                                                    else -> line
-                                                }.trimEnd()
-                                            }.joinToString("\n")
-                                            scope.launch { checklistDao.update(list.copy(items = updatedItems, updatedAt = System.currentTimeMillis())) }
-                                        }) { Text(if (completedCount == checklistLines.size) tr("Uncheck all", languageChoice) else tr("Complete all", languageChoice)) }
-                                    }
-                                    if (completedCount > 0) {
-                                        TextButton(onClick = {
-                                            val remaining = list.items.lines().filter { it.isNotBlank() && !it.startsWith("✓ ") }.joinToString("\n")
-                                            scope.launch { checklistDao.update(list.copy(items = remaining, updatedAt = System.currentTimeMillis())) }
-                                        }) { Text(tr("Clear completed", languageChoice)) }
+                                    if (checklistLines.isNotEmpty() || completedCount > 0) {
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.SpaceBetween,
+                                            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                                        ) {
+                                            if (checklistLines.isNotEmpty()) {
+                                                TextButton(
+                                                    onClick = {
+                                                        val markAll = completedCount < checklistLines.size
+                                                        val updatedItems = list.items.lines().map { line ->
+                                                            when {
+                                                                line.isBlank() -> line
+                                                                markAll && !line.startsWith("✓ ") -> "✓ $line"
+                                                                !markAll && line.startsWith("✓ ") -> line.removePrefix("✓ ")
+                                                                else -> line
+                                                            }.trimEnd()
+                                                        }.joinToString("\n")
+                                                        scope.launch { checklistDao.update(list.copy(items = updatedItems, updatedAt = System.currentTimeMillis())) }
+                                                    },
+                                                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 2.dp)
+                                                ) {
+                                                    Text(
+                                                        if (completedCount == checklistLines.size) tr("Uncheck all", languageChoice) else tr("Complete all", languageChoice),
+                                                        style = MaterialTheme.typography.labelMedium
+                                                    )
+                                                }
+                                            } else {
+                                                Spacer(modifier = Modifier.weight(1f))
+                                            }
+                                            if (completedCount > 0) {
+                                                TextButton(
+                                                    onClick = {
+                                                        val remaining = list.items.lines().filter { it.isNotBlank() && !it.startsWith("✓ ") }.joinToString("\n")
+                                                        scope.launch { checklistDao.update(list.copy(items = remaining, updatedAt = System.currentTimeMillis())) }
+                                                    },
+                                                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 2.dp)
+                                                ) {
+                                                    Text(tr("Clear completed", languageChoice), style = MaterialTheme.typography.labelMedium)
+                                                }
+                                            }
+                                        }
                                     }
                                     list.items.lines().filter { it.isNotBlank() }.forEachIndexed { index, line ->
                                         val checked = line.startsWith("✓ ")
