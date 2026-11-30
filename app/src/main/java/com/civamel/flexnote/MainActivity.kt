@@ -69,14 +69,40 @@ class MainActivity : ComponentActivity() {
 
 private data class NavItem(val label: String, val icon: ImageVector)
 
+private val coreTranslations = listOf(
+    mapOf("Notes" to "Notes", "Checklist" to "Checklist", "Themes" to "Themes", "Settings" to "Settings", "Your notes" to "Your notes", "Your checklists" to "Your checklists", "Choose your style" to "Choose your style", "Language" to "Language", "Current language" to "Current language", "Choose language" to "Choose language", "Appearance" to "Appearance", "Change theme" to "Change theme", "Your data" to "Your data", "About Flex Note" to "About Flex Note", "Close" to "Close"),
+    mapOf("Notes" to "Catatan", "Checklist" to "Daftar cek", "Themes" to "Tema", "Settings" to "Pengaturan", "Your notes" to "Catatan Anda", "Your checklists" to "Daftar cek Anda", "Choose your style" to "Pilih gaya Anda", "Language" to "Bahasa", "Current language" to "Bahasa saat ini", "Choose language" to "Pilih bahasa", "Appearance" to "Tampilan", "Change theme" to "Ubah tema", "Your data" to "Data Anda", "About Flex Note" to "Tentang Flex Note", "Close" to "Tutup"),
+    mapOf("Notes" to "Notas", "Checklist" to "Lista", "Themes" to "Temas", "Settings" to "Ajustes", "Your notes" to "Tus notas", "Your checklists" to "Tus listas", "Choose your style" to "Elige tu estilo", "Language" to "Idioma", "Current language" to "Idioma actual", "Choose language" to "Elegir idioma", "Appearance" to "Apariencia", "Change theme" to "Cambiar tema", "Your data" to "Tus datos", "About Flex Note" to "Acerca de Flex Note", "Close" to "Cerrar"),
+    mapOf("Notes" to "Notes", "Checklist" to "Liste", "Themes" to "Thèmes", "Settings" to "Paramètres", "Your notes" to "Vos notes", "Your checklists" to "Vos listes", "Choose your style" to "Choisissez votre style", "Language" to "Langue", "Current language" to "Langue actuelle", "Choose language" to "Choisir la langue", "Appearance" to "Apparence", "Change theme" to "Changer le thème", "Your data" to "Vos données", "About Flex Note" to "À propos de Flex Note", "Close" to "Fermer"),
+    mapOf("Notes" to "Notizen", "Checklist" to "Checkliste", "Themes" to "Designs", "Settings" to "Einstellungen", "Your notes" to "Deine Notizen", "Your checklists" to "Deine Checklisten", "Choose your style" to "Wähle deinen Stil", "Language" to "Sprache", "Current language" to "Aktuelle Sprache", "Choose language" to "Sprache wählen", "Appearance" to "Darstellung", "Change theme" to "Design ändern", "Your data" to "Deine Daten", "About Flex Note" to "Über Flex Note", "Close" to "Schließen"),
+    mapOf("Notes" to "Notas", "Checklist" to "Lista", "Themes" to "Temas", "Settings" to "Configurações", "Your notes" to "Suas notas", "Your checklists" to "Suas listas", "Choose your style" to "Escolha seu estilo", "Language" to "Idioma", "Current language" to "Idioma atual", "Choose language" to "Escolher idioma", "Appearance" to "Aparência", "Change theme" to "Mudar tema", "Your data" to "Seus dados", "About Flex Note" to "Sobre o Flex Note", "Close" to "Fechar"),
+    mapOf("Notes" to "Note", "Checklist" to "Elenco", "Themes" to "Temi", "Settings" to "Impostazioni", "Your notes" to "Le tue note", "Your checklists" to "I tuoi elenchi", "Choose your style" to "Scegli il tuo stile", "Language" to "Lingua", "Current language" to "Lingua attuale", "Choose language" to "Scegli lingua", "Appearance" to "Aspetto", "Change theme" to "Cambia tema", "Your data" to "I tuoi dati", "About Flex Note" to "Informazioni su Flex Note", "Close" to "Chiudi"),
+    mapOf("Notes" to "ノート", "Checklist" to "チェックリスト", "Themes" to "テーマ", "Settings" to "設定", "Your notes" to "あなたのノート", "Your checklists" to "あなたのチェックリスト", "Choose your style" to "スタイルを選択", "Language" to "言語", "Current language" to "現在の言語", "Choose language" to "言語を選択", "Appearance" to "外観", "Change theme" to "テーマを変更", "Your data" to "あなたのデータ", "About Flex Note" to "Flex Noteについて", "Close" to "閉じる"),
+    mapOf("Notes" to "메모", "Checklist" to "체크리스트", "Themes" to "테마", "Settings" to "설정", "Your notes" to "내 메모", "Your checklists" to "내 체크리스트", "Choose your style" to "스타일 선택", "Language" to "언어", "Current language" to "현재 언어", "Choose language" to "언어 선택", "Appearance" to "모양", "Change theme" to "테마 변경", "Your data" to "내 데이터", "About Flex Note" to "Flex Note 정보", "Close" to "닫기"),
+    mapOf("Notes" to "笔记", "Checklist" to "清单", "Themes" to "主题", "Settings" to "设置", "Your notes" to "你的笔记", "Your checklists" to "你的清单", "Choose your style" to "选择风格", "Language" to "语言", "Current language" to "当前语言", "Choose language" to "选择语言", "Appearance" to "外观", "Change theme" to "更改主题", "Your data" to "你的数据", "About Flex Note" to "关于 Flex Note", "Close" to "关闭"),
+    mapOf("Notes" to "ملاحظات", "Checklist" to "قائمة", "Themes" to "السمات", "Settings" to "الإعدادات", "Your notes" to "ملاحظاتك", "Your checklists" to "قوائمك", "Choose your style" to "اختر نمطك", "Language" to "اللغة", "Current language" to "اللغة الحالية", "Choose language" to "اختر اللغة", "Appearance" to "المظهر", "Change theme" to "تغيير السمة", "Your data" to "بياناتك", "About Flex Note" to "حول Flex Note", "Close" to "إغلاق"),
+    mapOf("Notes" to "नोट्स", "Checklist" to "जाँच सूची", "Themes" to "थीम", "Settings" to "सेटिंग्स", "Your notes" to "आपके नोट्स", "Your checklists" to "आपकी जाँच सूचियाँ", "Choose your style" to "अपनी शैली चुनें", "Language" to "भाषा", "Current language" to "वर्तमान भाषा", "Choose language" to "भाषा चुनें", "Appearance" to "दिखावट", "Change theme" to "थीम बदलें", "Your data" to "आपका डेटा", "About Flex Note" to "Flex Note के बारे में", "Close" to "बंद करें"),
+    mapOf("Notes" to "Notlar", "Checklist" to "Kontrol listesi", "Themes" to "Temalar", "Settings" to "Ayarlar", "Your notes" to "Notların", "Your checklists" to "Listelerin", "Choose your style" to "Stilini seç", "Language" to "Dil", "Current language" to "Geçerli dil", "Choose language" to "Dil seç", "Appearance" to "Görünüm", "Change theme" to "Temayı değiştir", "Your data" to "Verilerin", "About Flex Note" to "Flex Note hakkında", "Close" to "Kapat"),
+    mapOf("Notes" to "Заметки", "Checklist" to "Список", "Themes" to "Темы", "Settings" to "Настройки", "Your notes" to "Ваши заметки", "Your checklists" to "Ваши списки", "Choose your style" to "Выберите стиль", "Language" to "Язык", "Current language" to "Текущий язык", "Choose language" to "Выбрать язык", "Appearance" to "Внешний вид", "Change theme" to "Изменить тему", "Your data" to "Ваши данные", "About Flex Note" to "О Flex Note", "Close" to "Закрыть"),
+    mapOf("Notes" to "Notities", "Checklist" to "Checklist", "Themes" to "Thema's", "Settings" to "Instellingen", "Your notes" to "Jouw notities", "Your checklists" to "Jouw checklists", "Choose your style" to "Kies je stijl", "Language" to "Taal", "Current language" to "Huidige taal", "Choose language" to "Kies taal", "Appearance" to "Uiterlijk", "Change theme" to "Thema wijzigen", "Your data" to "Jouw gegevens", "About Flex Note" to "Over Flex Note", "Close" to "Sluiten"),
+    mapOf("Notes" to "บันทึก", "Checklist" to "รายการตรวจสอบ", "Themes" to "ธีม", "Settings" to "การตั้งค่า", "Your notes" to "บันทึกของคุณ", "Your checklists" to "รายการของคุณ", "Choose your style" to "เลือกสไตล์", "Language" to "ภาษา", "Current language" to "ภาษาปัจจุบัน", "Choose language" to "เลือกภาษา", "Appearance" to "รูปลักษณ์", "Change theme" to "เปลี่ยนธีม", "Your data" to "ข้อมูลของคุณ", "About Flex Note" to "เกี่ยวกับ Flex Note", "Close" to "ปิด"),
+    mapOf("Notes" to "Ghi chú", "Checklist" to "Danh sách", "Themes" to "Chủ đề", "Settings" to "Cài đặt", "Your notes" to "Ghi chú của bạn", "Your checklists" to "Danh sách của bạn", "Choose your style" to "Chọn phong cách", "Language" to "Ngôn ngữ", "Current language" to "Ngôn ngữ hiện tại", "Choose language" to "Chọn ngôn ngữ", "Appearance" to "Giao diện", "Change theme" to "Đổi chủ đề", "Your data" to "Dữ liệu của bạn", "About Flex Note" to "Giới thiệu Flex Note", "Close" to "Đóng"),
+    mapOf("Notes" to "নোট", "Checklist" to "তালিকা", "Themes" to "থিম", "Settings" to "সেটিংস", "Your notes" to "আপনার নোট", "Your checklists" to "আপনার তালিকা", "Choose your style" to "স্টাইল বেছে নিন", "Language" to "ভাষা", "Current language" to "বর্তমান ভাষা", "Choose language" to "ভাষা বেছে নিন", "Appearance" to "চেহারা", "Change theme" to "থিম পরিবর্তন", "Your data" to "আপনার ডেটা", "About Flex Note" to "Flex Note সম্পর্কে", "Close" to "বন্ধ"),
+    mapOf("Notes" to "نوٹس", "Checklist" to "فہرست", "Themes" to "تھیمز", "Settings" to "ترتیبات", "Your notes" to "آپ کے نوٹس", "Your checklists" to "آپ کی فہرستیں", "Choose your style" to "اپنا انداز منتخب کریں", "Language" to "زبان", "Current language" to "موجودہ زبان", "Choose language" to "زبان منتخب کریں", "Appearance" to "ظاہری شکل", "Change theme" to "تھیم تبدیل کریں", "Your data" to "آپ کا ڈیٹا", "About Flex Note" to "Flex Note کے بارے میں", "Close" to "بند کریں"),
+    mapOf("Notes" to "Notatki", "Checklist" to "Lista", "Themes" to "Motywy", "Settings" to "Ustawienia", "Your notes" to "Twoje notatki", "Your checklists" to "Twoje listy", "Choose your style" to "Wybierz styl", "Language" to "Język", "Current language" to "Obecny język", "Choose language" to "Wybierz język", "Appearance" to "Wygląd", "Change theme" to "Zmień motyw", "Your data" to "Twoje dane", "About Flex Note" to "O Flex Note", "Close" to "Zamknij")
+)
+
+private fun tr(key: String, languageIndex: Int): String =
+    coreTranslations.getOrNull(languageIndex)?.get(key) ?: key
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
     val items = listOf(
-        NavItem("Notes", Icons.Default.Description),
-        NavItem("Checklist", Icons.Default.CheckBox),
-        NavItem("Themes", Icons.Default.Palette),
-        NavItem("Settings", Icons.Default.Settings)
+        NavItem(tr("Notes", languageChoice), Icons.Default.Description),
+        NavItem(tr("Checklist", languageChoice), Icons.Default.CheckBox),
+        NavItem(tr("Themes", languageChoice), Icons.Default.Palette),
+        NavItem(tr("Settings", languageChoice), Icons.Default.Settings)
     )
     val context = LocalContext.current
     var selected by remember { mutableIntStateOf(0) }
@@ -159,9 +185,9 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
         ) {
             Text(
                 text = when (selected) {
-                    0 -> "Your notes"
-                    1 -> "Your checklists"
-                    2 -> "Choose your style"
+                    0 -> tr("Your notes", languageChoice)
+                    1 -> tr("Your checklists", languageChoice)
+                    2 -> tr("Choose your style", languageChoice)
                     else -> "Settings"
                 },
                 style = MaterialTheme.typography.headlineSmall
@@ -330,27 +356,27 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     Text("A simple space for notes, ideas, and checklists.")
                     Card(modifier = Modifier.fillMaxWidth()) {
                         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text("Your data", style = MaterialTheme.typography.titleMedium)
+                            Text(tr("Your data", languageChoice), style = MaterialTheme.typography.titleMedium)
                             Text("Notes and checklists are stored locally on this device. They remain available when you reopen the app.")
                         }
                     }
                     Card(modifier = Modifier.fillMaxWidth()) {
                         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text("Language", style = MaterialTheme.typography.titleMedium)
-                            Text("Current language: ${languages[languageChoice]}")
-                            TextButton(onClick = { showLanguagePicker = true }) { Text("Choose language") }
+                            Text(tr("Language", languageChoice), style = MaterialTheme.typography.titleMedium)
+                            Text("${tr("Current language", languageChoice)}: ${languages[languageChoice]}")
+                            TextButton(onClick = { showLanguagePicker = true }) { Text(tr("Choose language", languageChoice)) }
                         }
                     }
                     Card(modifier = Modifier.fillMaxWidth()) {
                         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text("Appearance", style = MaterialTheme.typography.titleMedium)
+                            Text(tr("Appearance", languageChoice), style = MaterialTheme.typography.titleMedium)
                             Text("Current theme: ${themeNames[themeChoice]}")
-                            TextButton(onClick = { selected = 2 }) { Text("Change theme") }
+                            TextButton(onClick = { selected = 2 }) { Text(tr("Change theme", languageChoice)) }
                         }
                     }
                     Card(modifier = Modifier.fillMaxWidth()) {
                         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text("About Flex Note", style = MaterialTheme.typography.titleMedium)
+                            Text(tr("About Flex Note", languageChoice), style = MaterialTheme.typography.titleMedium)
                             Text("Organize everyday thoughts with notes, categories, archives, and checklists.")
                             Text("Version 1.0")
                         }
@@ -378,7 +404,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = { showLanguagePicker = false }) { Text("Close") } }
+            confirmButton = { TextButton(onClick = { showLanguagePicker = false }) { Text(tr("Close", languageChoice)) } }
         )
     }
 
