@@ -86,6 +86,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
     val notes by dao.observeAll().collectAsState(initial = emptyList())
     val checklists by checklistDao.observeAll().collectAsState(initial = emptyList())
     var showChecklistEditor by remember { mutableStateOf(false) }
+    var editingChecklist by remember { mutableStateOf<ChecklistEntity?>(null) }
     var checklistTitle by remember { mutableStateOf("") }
     var checklistItems by remember { mutableStateOf("") }
     val scope = rememberCoroutineScope()
@@ -133,6 +134,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
             if (selected == 0 || selected == 1) {
                 FloatingActionButton(onClick = {
                     if (selected == 0) startNewNote() else {
+                        editingChecklist = null
                         checklistTitle = ""
                         checklistItems = ""
                         showChecklistEditor = true
@@ -208,7 +210,8 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                             Card(modifier = Modifier.fillMaxWidth()) {
                                 Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                     Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
-                                        Text(list.title.ifBlank { "Untitled checklist" }, style = MaterialTheme.typography.titleMedium)
+                                        Text(list.title.ifBlank { "Untitled checklist" }, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                                        TextButton(onClick = { editingChecklist = list; checklistTitle = list.title; checklistItems = list.items.lines().joinToString("\n") { it.removePrefix("✓ ") }; showChecklistEditor = true }) { Text("Edit") }
                                         IconButton(onClick = { scope.launch { checklistDao.delete(list) } }) {
                                             Icon(Icons.Default.Delete, contentDescription = "Delete checklist")
                                         }
@@ -257,7 +260,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
     if (showChecklistEditor) {
         AlertDialog(
             onDismissRequest = { showChecklistEditor = false },
-            title = { Text("New checklist") },
+            title = { Text(if (editingChecklist == null) "New checklist" else "Edit checklist") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     OutlinedTextField(value = checklistTitle, onValueChange = { checklistTitle = it }, label = { Text("Title") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
@@ -267,11 +270,16 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
             confirmButton = {
                 Button(onClick = {
                     val lines = checklistItems.lines().map { it.trim() }.filter { it.isNotEmpty() }.joinToString("\n")
-                    scope.launch { checklistDao.insert(ChecklistEntity(title = checklistTitle.trim(), items = lines)) }
+                    scope.launch {
+                        val existing = editingChecklist
+                        if (existing == null) checklistDao.insert(ChecklistEntity(title = checklistTitle.trim(), items = lines))
+                        else checklistDao.update(existing.copy(title = checklistTitle.trim(), items = lines, updatedAt = System.currentTimeMillis()))
+                    }
+                    editingChecklist = null
                     showChecklistEditor = false
                 }) { Text("Save") }
             },
-            dismissButton = { TextButton(onClick = { showChecklistEditor = false }) { Text("Cancel") } }
+            dismissButton = { TextButton(onClick = { editingChecklist = null; showChecklistEditor = false }) { Text("Cancel") } }
         )
     }
 
