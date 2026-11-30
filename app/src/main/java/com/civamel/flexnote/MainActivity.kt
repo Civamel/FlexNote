@@ -544,6 +544,8 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
     var showCategoryPicker by remember { mutableStateOf(false) }
     var showCategoryManager by remember { mutableStateOf(false) }
     var newCategoryName by remember { mutableStateOf("") }
+    var categoryToRename by remember { mutableStateOf<String?>(null) }
+    var pendingCategoryDelete by remember { mutableStateOf<String?>(null) }
     var savedCategories by remember {
         mutableStateOf(context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE)
             .getStringSet("saved_categories", emptySet())?.toSet() ?: emptySet())
@@ -1646,16 +1648,33 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     Text(if (languageChoice == 1) "Kategori tersedia" else "Available categories", style = MaterialTheme.typography.labelLarge)
                     LazyColumn(modifier = Modifier.height(150.dp)) {
                         items((categories.filter { it != "All" } + "Umum").distinct().sorted()) { name ->
-                            TextButton(
-                                onClick = {
-                                    selectedCategory = name
-                                    selected = 0
-                                    showArchived = false
-                                    showCategoryManager = false
-                                },
-                                modifier = Modifier.fillMaxWidth()
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
                             ) {
-                                Text(if (selectedCategory == name) "✓ $name" else name, modifier = Modifier.fillMaxWidth())
+                                TextButton(
+                                    onClick = {
+                                        selectedCategory = name
+                                        selected = 0
+                                        showArchived = false
+                                        showCategoryManager = false
+                                    },
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Text(if (selectedCategory == name) "✓ $name" else name, modifier = Modifier.fillMaxWidth())
+                                }
+                                IconButton(
+                                    enabled = name != "Umum",
+                                    onClick = { categoryToRename = name; newCategoryName = name }
+                                ) {
+                                    Icon(Icons.Default.Edit, contentDescription = "Ubah nama kategori", tint = Color(0xFF9A6A45))
+                                }
+                                IconButton(
+                                    enabled = name != "Umum",
+                                    onClick = { pendingCategoryDelete = name }
+                                ) {
+                                    Icon(Icons.Default.DeleteOutline, contentDescription = "Hapus kategori", tint = Color(0xFFB45D4A))
+                                }
                             }
                         }
                     }
@@ -1679,6 +1698,73 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
             },
             dismissButton = {
                 TextButton(onClick = { showCategoryManager = false }) { Text(if (languageChoice == 1) "Tutup" else "Close") }
+            }
+        )
+    }
+
+    if (categoryToRename != null) {
+        AlertDialog(
+            onDismissRequest = { categoryToRename = null },
+            title = { Text("Ubah nama kategori") },
+            text = {
+                OutlinedTextField(
+                    value = newCategoryName,
+                    onValueChange = { newCategoryName = it },
+                    singleLine = true,
+                    label = { Text("Nama kategori") },
+                    modifier = Modifier.fillMaxWidth()
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val oldName = categoryToRename
+                    val renamed = newCategoryName.trim()
+                    if (oldName != null && renamed.isNotBlank() && renamed != "All") {
+                        scope.launch {
+                            notes.filter { it.category == oldName }.forEach { note ->
+                                dao.update(note.copy(category = renamed, updatedAt = System.currentTimeMillis()))
+                            }
+                        }
+                        savedCategories = (savedCategories - oldName) + renamed
+                        context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE)
+                            .edit().putStringSet("saved_categories", savedCategories).apply()
+                        if (selectedCategory == oldName) selectedCategory = renamed
+                        if (category == oldName) category = renamed
+                    }
+                    categoryToRename = null
+                }) { Text("Simpan") }
+            },
+            dismissButton = {
+                TextButton(onClick = { categoryToRename = null }) { Text("Batal") }
+            }
+        )
+    }
+
+    if (pendingCategoryDelete != null) {
+        AlertDialog(
+            onDismissRequest = { pendingCategoryDelete = null },
+            title = { Text("Hapus kategori?") },
+            text = { Text("Catatan dalam kategori ini akan dipindahkan ke kategori Umum. Isi catatan tidak akan dihapus.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    val removedName = pendingCategoryDelete
+                    if (removedName != null && removedName != "Umum") {
+                        scope.launch {
+                            notes.filter { it.category == removedName }.forEach { note ->
+                                dao.update(note.copy(category = "Umum", updatedAt = System.currentTimeMillis()))
+                            }
+                        }
+                        savedCategories = savedCategories - removedName
+                        context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE)
+                            .edit().putStringSet("saved_categories", savedCategories).apply()
+                        if (selectedCategory == removedName) selectedCategory = "All"
+                        if (category == removedName) category = "Umum"
+                    }
+                    pendingCategoryDelete = null
+                }) { Text("Hapus") }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingCategoryDelete = null }) { Text("Batal") }
             }
         )
     }
