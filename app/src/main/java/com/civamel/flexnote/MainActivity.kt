@@ -1220,7 +1220,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         LazyColumn(verticalArrangement = Arrangement.spacedBy(0.dp)) {
                             items(filteredNotes, key = { it.id }) { note ->
                                 Card(
-                                    modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, top = 3.dp, bottom = 6.dp).height(55.dp).clickable { openNote(note) },
+                                    modifier = Modifier.fillMaxWidth().padding(start = 10.dp, top = 3.dp, end = 10.dp, bottom = 6.dp).height(55.dp).clickable { openNote(note) },
                                     shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
                                     elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 2.dp),
                                     colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = Color(note.backgroundColor))
@@ -1258,7 +1258,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     ) {
                         gridItems(filteredNotes, key = { it.id }) { note ->
                             Card(
-                                modifier = Modifier.fillMaxWidth().padding(horizontal = 5.dp, bottom = 8.dp).height(110.dp).clickable { openNote(note) },
+                                modifier = Modifier.fillMaxWidth().padding(start = 5.dp, end = 5.dp, bottom = 8.dp).height(110.dp).clickable { openNote(note) },
                                 shape = androidx.compose.foundation.shape.RoundedCornerShape(9.dp),
                                 elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 3.dp),
                                 colors = androidx.compose.material3.CardDefaults.cardColors(
