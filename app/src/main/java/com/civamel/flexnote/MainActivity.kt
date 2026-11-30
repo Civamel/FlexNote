@@ -684,7 +684,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                             colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = Color(0xFFF3F6F9))
                         ) {
                             Column(modifier = Modifier.fillMaxWidth().padding(18.dp), horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
-                                Text("Flex Note", color = Color(0xFF2196F3), style = MaterialTheme.typography.headlineMedium)
+                                Text("Flex Note", color = Color(0xFF9A6A45), style = MaterialTheme.typography.headlineMedium)
                                 Text("Catatan, ide, dan daftar dalam satu tempat", color = Color(0xFF6F7780), style = MaterialTheme.typography.bodySmall)
                             }
                         }
@@ -762,8 +762,6 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                 },
                 actions = {
                     IconButton(onClick = { searchExpanded = !searchExpanded; if (!searchExpanded) noteSearch = "" }) { Icon(Icons.Default.Search, contentDescription = tr("Search notes", languageChoice), tint = Color.White) }
-                    IconButton(onClick = { selected = 3 }) { Icon(Icons.Default.CloudDone, contentDescription = "Local storage", tint = Color.White) }
-                    IconButton(onClick = { selected = 2 }) { Icon(Icons.Default.Palette, contentDescription = tr("Themes", languageChoice), tint = Color.White) }
                     androidx.compose.foundation.layout.Box {
                         IconButton(onClick = { homeOverflow = true }) { Icon(Icons.Default.MoreVert, contentDescription = "More", tint = Color.White) }
                         DropdownMenu(expanded = homeOverflow, onDismissRequest = { homeOverflow = false }) {
@@ -791,7 +789,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                 onClick = { showCreateMenu = false; startNewNote() },
                                 modifier = Modifier.fillMaxWidth()
                             ) {
-                                Icon(Icons.Default.NoteAdd, contentDescription = null, tint = Color(0xFF2196F3))
+                                Icon(Icons.Default.NoteAdd, contentDescription = null, tint = Color(0xFF9A6A45))
                                 androidx.compose.foundation.layout.Spacer(Modifier.padding(horizontal = 4.dp))
                                 Text(tr("Note", languageChoice), color = Color(0xFF183746))
                             }
@@ -832,7 +830,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         }
                     }
                 }
-                FloatingActionButton(onClick = { showCreateMenu = !showCreateMenu }, containerColor = Color(0xFF2196F3), contentColor = Color.White) {
+                FloatingActionButton(onClick = { showCreateMenu = !showCreateMenu }, containerColor = Color(0xFF9A6A45), contentColor = Color.White) {
                     Icon(if (showCreateMenu) Icons.Default.Close else Icons.Default.Add, contentDescription = if (showCreateMenu) tr("Close create menu", languageChoice) else tr("Create", languageChoice))
                 }
             }
@@ -861,24 +859,14 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                             androidx.compose.material3.Surface(
                                 modifier = Modifier.weight(1f).clickable { selectedCategory = categoryName },
                                 shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp),
-                                color = if (active) Color(0xFF2196F3) else Color(0xFFF0F1F3)
+                                color = if (active) Color(0xFF2196F3) else Color(0xFFE9DED2)
                             ) {
-                                Text(if (categoryName == "All") "Semua" else categoryName, modifier = Modifier.padding(horizontal = 6.dp, vertical = 10.dp), color = if (active) Color.White else Color(0xFF8C9095), textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 1)
+                                Text(if (categoryName == "All") "Semua" else categoryName, modifier = Modifier.padding(horizontal = 6.dp, vertical = 10.dp), color = if (active) Color.White else Color(0xFF78685B), textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 1)
                             }
                         }
                         IconButton(onClick = { selected = 3 }) { Icon(Icons.Default.Edit, contentDescription = "Edit categories", tint = Color(0xFF8C9095)) }
                     }
                     if (searchExpanded) OutlinedTextField(value = noteSearch, onValueChange = { noteSearch = it }, label = { Text(tr("Search notes", languageChoice)) }, modifier = Modifier.fillMaxWidth(), singleLine = true, trailingIcon = { if (noteSearch.isNotEmpty()) IconButton(onClick = { noteSearch = "" }) { Icon(Icons.Default.Close, contentDescription = "Clear search") } })
-                    Card(modifier = Modifier.fillMaxWidth(), shape = androidx.compose.foundation.shape.RoundedCornerShape(22.dp), colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = Color(0xFFF0F7FD))) {
-                        Row(modifier = Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                            Icon(Icons.Default.CloudDone, contentDescription = null, tint = Color(0xFFF39A43), modifier = Modifier.size(34.dp))
-                            Column(modifier = Modifier.weight(1f).padding(start = 12.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                Text("Catatan tersimpan", style = MaterialTheme.typography.titleMedium, color = Color(0xFF20242A))
-                                Text("Catatan Anda tersimpan di perangkat ini.", style = MaterialTheme.typography.bodySmall, color = Color(0xFF858B92))
-                            }
-                            TextButton(onClick = { selected = 3 }) { Text("Info", color = Color(0xFFFFA43A)) }
-                        }
-                    }
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                         TextButton(onClick = { showArchived = !showArchived }) { Text(if (showArchived) tr("Notes", languageChoice) else tr("Archive", languageChoice)) }
                         TextButton(onClick = { sortAlphabetically = !sortAlphabetically }) { Text(if (sortAlphabetically) "A–Z" else "Terbaru") }
