@@ -1236,10 +1236,10 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         Text(if (showArchived) tr("No archived notes.", languageChoice) else if (noteSearch.isBlank()) tr("No notes yet. Tap + to create your first note.", languageChoice) else tr("No matching notes found.", languageChoice))
                     } else {
                     if (isListView) {
-                        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        LazyColumn(verticalArrangement = Arrangement.spacedBy(0.dp)) {
                             items(filteredNotes, key = { it.id }) { note ->
                                 Card(
-                                    modifier = Modifier.fillMaxWidth().height(108.dp).clickable { openNote(note) },
+                                    modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, top = 3.dp, bottom = 6.dp).height(55.dp).clickable { openNote(note) },
                                     shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
                                     elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 2.dp),
                                     colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = Color(note.backgroundColor))
@@ -1248,26 +1248,21 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                         modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 10.dp),
                                         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
                                     ) {
-                                        Image(painter = painterResource(R.drawable.fly_note_item), contentDescription = null, modifier = Modifier.size(36.dp))
+                                        Image(painter = painterResource(R.drawable.fly_note_item), contentDescription = null, modifier = Modifier.size(30.dp))
                                         Column(
-                                            modifier = Modifier.weight(1f).padding(start = 12.dp),
-                                            verticalArrangement = Arrangement.spacedBy(5.dp)
+                                            modifier = Modifier.weight(1f).padding(start = 10.dp),
+                                            verticalArrangement = Arrangement.spacedBy(2.dp)
                                         ) {
                                             Text(note.title.ifBlank { tr("Untitled note", languageChoice) }, style = MaterialTheme.typography.titleSmall, maxLines = 1, color = Color(0xFF242424))
                                             if (note.body.isNotBlank()) {
                                                 Text(
                                                     restoreBodyField(note.body, note.bodySpans).annotatedString,
-                                                    maxLines = 2,
+                                                    maxLines = 1,
                                                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                                                    style = TextStyle(fontSize = note.bodyFontSize.sp, lineHeight = (note.bodyFontSize * 1.3f).sp),
+                                                    style = TextStyle(fontSize = 10.sp, lineHeight = 12.sp),
                                                     color = Color(0xFF565656)
                                                 )
                                             }
-                                            Text(
-                                                java.text.SimpleDateFormat("dd/MM/yyyy", java.util.Locale.getDefault()).format(java.util.Date(note.updatedAt)),
-                                                style = MaterialTheme.typography.bodySmall,
-                                                color = Color(0xFF686868)
-                                            )
                                         }
                                         Icon(Icons.Default.ChevronRight, contentDescription = null, tint = Color(0xFF8C8A86), modifier = Modifier.size(20.dp))
                                     }
@@ -1277,21 +1272,21 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     } else {
                     androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
                         columns = androidx.compose.foundation.lazy.grid.GridCells.Fixed(2),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        verticalArrangement = Arrangement.spacedBy(0.dp),
+                        horizontalArrangement = Arrangement.spacedBy(0.dp)
                     ) {
                         gridItems(filteredNotes, key = { it.id }) { note ->
                             Card(
-                                modifier = Modifier.fillMaxWidth().aspectRatio(0.78f).clickable { openNote(note) },
-                                shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
-                                elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 2.dp),
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 5.dp, bottom = 8.dp).height(110.dp).clickable { openNote(note) },
+                                shape = androidx.compose.foundation.shape.RoundedCornerShape(9.dp),
+                                elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 3.dp),
                                 colors = androidx.compose.material3.CardDefaults.cardColors(
                                     containerColor = Color(note.backgroundColor)
                                 )
                             ) {
                                 Column(modifier = Modifier.fillMaxSize()) {
-                                    Row(modifier = Modifier.fillMaxWidth().height(40.dp).padding(start = 10.dp, end = 3.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                                        Image(painter = painterResource(R.drawable.fly_note_item), contentDescription = null, modifier = Modifier.size(28.dp))
+                                    Row(modifier = Modifier.fillMaxWidth().height(32.dp).padding(start = 10.dp, end = 3.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                        Image(painter = painterResource(R.drawable.fly_note_item), contentDescription = null, modifier = Modifier.size(30.dp))
                                         Spacer(modifier = Modifier.weight(1f))
                                         androidx.compose.foundation.layout.Box {
                                             IconButton(onClick = { noteMenuId = note.id }, modifier = Modifier.size(40.dp)) { Icon(Icons.Default.MoreVert, contentDescription = "More", tint = Color(0xFF8C8A86), modifier = Modifier.size(20.dp)) }
@@ -1353,11 +1348,11 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                             Text("Catatan terkunci", modifier = Modifier.padding(start = 8.dp), style = MaterialTheme.typography.titleMedium, color = Color(0xFF565656))
                                         }
                                     } else {
-                                        Text(note.title.ifBlank { tr("Untitled note", languageChoice) }, modifier = Modifier.padding(horizontal = 11.dp, vertical = 4.dp), style = MaterialTheme.typography.titleSmall, maxLines = 2, color = Color(0xFF242424))
-                                        if (note.body.isNotBlank()) Text(restoreBodyField(note.body, note.bodySpans).annotatedString, modifier = Modifier.padding(horizontal = 11.dp), maxLines = 3, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, style = TextStyle(fontSize = note.bodyFontSize.sp, lineHeight = (note.bodyFontSize * 1.3f).sp), color = Color(0xFF565656))
+                                        Text(note.title.ifBlank { tr("Untitled note", languageChoice) }, modifier = Modifier.padding(horizontal = 11.dp, vertical = 2.dp), style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Medium), maxLines = 1, color = Color(0xFF242424))
+                                        if (note.body.isNotBlank()) Text(restoreBodyField(note.body, note.bodySpans).annotatedString, modifier = Modifier.padding(horizontal = 11.dp), maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, style = TextStyle(fontSize = 10.sp, lineHeight = 12.sp), color = Color(0xFF565656))
                                     }
                                     Spacer(modifier = Modifier.weight(1f))
-                                    Text(java.text.SimpleDateFormat("dd/MM/yyyy", java.util.Locale.getDefault()).format(java.util.Date(note.updatedAt)), modifier = Modifier.align(androidx.compose.ui.Alignment.End).padding(horizontal = 10.dp, vertical = 8.dp), color = Color(0xFF686868), style = MaterialTheme.typography.bodySmall)
+                                    Text(java.text.SimpleDateFormat("dd/MM/yyyy", java.util.Locale.getDefault()).format(java.util.Date(note.updatedAt)), modifier = Modifier.align(androidx.compose.ui.Alignment.End).padding(horizontal = 10.dp, vertical = 3.dp), color = Color(0xFF686868), style = TextStyle(fontSize = 9.sp))
                                 }
                             }
                         }
@@ -1387,12 +1382,12 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     if (visibleChecklists.isEmpty()) {
                         Text(if (checklists.none { !it.isDeleted }) tr("No checklists yet. Tap + to create one.", languageChoice) else tr("No matching checklists found.", languageChoice))
                     } else {
-                    LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         items(visibleChecklists, key = { it.id }) { list ->
                             Card(
                                 modifier = Modifier.fillMaxWidth(),
-                                shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
-                                elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 2.dp),
+                                shape = androidx.compose.foundation.shape.RoundedCornerShape(9.dp),
+                                elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 3.dp),
                                 colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = Color(0xFFFFFBF6))
                             ) {
                                 Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
