@@ -395,6 +395,11 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         modifier = Modifier.fillMaxWidth(),
                         minLines = 4
                     )
+                    Text(
+                        "${body.length} characters · ${body.trim().let { if (it.isBlank()) 0 else it.split(Regex("\\s+")).size }} words",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
             },
             confirmButton = {
