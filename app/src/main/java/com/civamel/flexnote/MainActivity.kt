@@ -357,7 +357,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
     var showNoteColorPicker by remember { mutableStateOf(false) }
     var showCategoryPicker by remember { mutableStateOf(false) }
     var categoryDraft by remember { mutableStateOf("") }
-    var noteColor by remember { mutableIntStateOf(0xFFFFEDDE.toInt()) }
+    var noteColor by remember { mutableIntStateOf(0xFFFFEDDE.toInt()) }\n    var reminderAt by remember { mutableStateOf<Long?>(null) }
     var title by remember { mutableStateOf("") }
     var body by remember { mutableStateOf("") }
     var category by remember { mutableStateOf("Umum") }
@@ -1235,8 +1235,13 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         TextButton(onClick = {
                             val old = editing
                             scope.launch {
-                                if (old == null) dao.insert(NoteEntity(title = title.trim(), body = body.trim(), category = category.trim().ifBlank { "Umum" }, backgroundColor = noteColor))
-                                else dao.update(old.copy(title = title.trim(), body = body.trim(), category = category.trim().ifBlank { "Umum" }, backgroundColor = noteColor, updatedAt = System.currentTimeMillis()))
+                                if (old == null) {
+                                    val id = dao.insert(NoteEntity(title = title.trim(), body = body.trim(), category = category.trim().ifBlank { "Umum" }, backgroundColor = noteColor, reminderAt = reminderAt))
+                                    ReminderScheduler.schedule(context, id, title.trim(), body.trim(), reminderAt)
+                                } else {
+                                    dao.update(old.copy(title = title.trim(), body = body.trim(), category = category.trim().ifBlank { "Umum" }, backgroundColor = noteColor, reminderAt = reminderAt, updatedAt = System.currentTimeMillis()))
+                                    ReminderScheduler.schedule(context, old.id, title.trim(), body.trim(), reminderAt)
+                                }
                             }
                             showEditor = false
                         }) { Text(tr("Save", languageChoice), color = Color.White, style = MaterialTheme.typography.titleMedium) }
@@ -1267,6 +1272,19 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                             }
                         }
                     }
+                    TextButton(onClick = {
+                        val now = java.util.Calendar.getInstance()
+                        android.app.DatePickerDialog(context, { _, year, month, day ->
+                            val chosen = java.util.Calendar.getInstance().apply { set(year, month, day) }
+                            android.app.TimePickerDialog(context, { _, hour, minute ->
+                                chosen.set(java.util.Calendar.HOUR_OF_DAY, hour); chosen.set(java.util.Calendar.MINUTE, minute); chosen.set(java.util.Calendar.SECOND, 0)
+                                reminderAt = chosen.timeInMillis
+                            }, now.get(java.util.Calendar.HOUR_OF_DAY), now.get(java.util.Calendar.MINUTE), true).show()
+                        }, now.get(java.util.Calendar.YEAR), now.get(java.util.Calendar.MONTH), now.get(java.util.Calendar.DAY_OF_MONTH)).show()
+                    }, modifier = Modifier.padding(horizontal = 16.dp)) {
+                        Text(reminderAt?.let { "⏰ " + java.text.SimpleDateFormat("dd MMM yyyy, HH:mm", java.util.Locale.getDefault()).format(java.util.Date(it)) } ?: "⏰ Atur pengingat")
+                    }
+                    if (reminderAt != null) TextButton(onClick = { reminderAt = null }) { Text("Hapus pengingat") }
                     Row(
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 28.dp, vertical = 12.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
