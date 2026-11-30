@@ -387,13 +387,13 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
         NavItem(tr("Settings", languageChoice), Icons.Default.Settings)
     )
     var themeChoice by remember { mutableIntStateOf(context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE).getInt("theme_choice", 0).coerceIn(0, 9)) }
-    val themeNames = listOf("Ocean", "Lavender", "Forest", "Sunset", "Midnight", "Rose", "Mint", "Sand", "Sky", "Plum")
+    val themeNames = listOf("Paper", "Lavender", "Forest", "Sunset", "Midnight", "Rose", "Mint", "Sand", "Sky", "Plum")
     val themeColors = listOf(
-        Color(0xFFE8F4FA), Color(0xFFF1EAFE), Color(0xFFE8F4E8), Color(0xFFFFF0E5), Color(0xFF20242C),
+        Color(0xFFFFF7D6), Color(0xFFF1EAFE), Color(0xFFE8F4E8), Color(0xFFFFF0E5), Color(0xFF20242C),
         Color(0xFFFFEAF0), Color(0xFFE4F5EF), Color(0xFFF5EBDD), Color(0xFFE7F0FF), Color(0xFFF0E8F7)
     )
     val themeTextColors = listOf(
-        Color(0xFF183746), Color(0xFF392B58), Color(0xFF23452B), Color(0xFF633A20), Color(0xFFF4F4F5),
+        Color(0xFF6B4B35), Color(0xFF392B58), Color(0xFF23452B), Color(0xFF633A20), Color(0xFFF4F4F5),
         Color(0xFF71384B), Color(0xFF245744), Color(0xFF60472F), Color(0xFF29476D), Color(0xFF50365F)
     )
     val notes by dao.observeAll().collectAsState(initial = emptyList())
@@ -417,7 +417,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
     var showTextColorPicker by remember { mutableStateOf(false) }
     var showCategoryPicker by remember { mutableStateOf(false) }
     var categoryDraft by remember { mutableStateOf("") }
-    var noteColor by remember { mutableIntStateOf(0xFFFFEDDE.toInt()) }
+    var noteColor by remember { mutableIntStateOf(0xFFFFF1B8.toInt()) }
     var reminderAt by remember { mutableStateOf<Long?>(null) }
     var bodyBold by remember { mutableStateOf(false) }
     var bodyItalic by remember { mutableStateOf(false) }
@@ -744,7 +744,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
         topBar = {
             TopAppBar(
                 title = { Text("Flex Note", color = Color.White, style = MaterialTheme.typography.headlineSmall) },
-                colors = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(containerColor = Color(0xFF2196F3), titleContentColor = Color.White, navigationIconContentColor = Color.White, actionIconContentColor = Color.White),
+                colors = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(containerColor = Color(0xFF795548), titleContentColor = Color.White, navigationIconContentColor = Color.White, actionIconContentColor = Color.White),
                 navigationIcon = {
                     androidx.compose.foundation.layout.Box {
                         IconButton(onClick = { scope.launch { drawerState.open() } }) { Icon(Icons.Default.Menu, contentDescription = tr("Open navigation menu", languageChoice)) }
@@ -878,23 +878,23 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     } else {
                     androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
                         columns = androidx.compose.foundation.lazy.grid.GridCells.Fixed(2),
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        verticalArrangement = Arrangement.spacedBy(9.dp),
+                        horizontalArrangement = Arrangement.spacedBy(9.dp)
                     ) {
                         gridItems(filteredNotes, key = { it.id }) { note ->
                             Card(
-                                modifier = Modifier.fillMaxWidth().height(218.dp).clickable { openNote(note) },
-                                shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp),
-                                elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 3.dp),
+                                modifier = Modifier.fillMaxWidth().height(188.dp).clickable { openNote(note) },
+                                shape = androidx.compose.foundation.shape.RoundedCornerShape(10.dp),
+                                elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 2.dp),
                                 colors = androidx.compose.material3.CardDefaults.cardColors(
                                     containerColor = Color(note.backgroundColor)
                                 )
                             ) {
                                 Column(modifier = Modifier.fillMaxSize()) {
-                                    Box(modifier = Modifier.fillMaxWidth().height(12.dp).background(listOf(Color(0xFFFFAD42), Color(0xFF64B5F6), Color(0xFF9B82E8), Color(0xFF35C78A), Color(0xFFFFAD42))[(note.id % 5).toInt()]))
+                                    Box(modifier = Modifier.fillMaxWidth().height(8.dp).background(listOf(Color(0xFFB9824A), Color(0xFF64B5F6), Color(0xFF9B82E8), Color(0xFF78A88A), Color(0xFFB9824A))[(note.id % 5).toInt()]))
                                     Row(modifier = Modifier.fillMaxWidth().padding(start = 10.dp, end = 2.dp, top = 3.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                                        androidx.compose.material3.Surface(shape = androidx.compose.foundation.shape.RoundedCornerShape(10.dp), color = Color(0xFFFFA000), modifier = Modifier.size(34.dp)) {
-                                            Box(contentAlignment = androidx.compose.ui.Alignment.Center) { Icon(Icons.Default.Description, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp)) }
+                                        androidx.compose.material3.Surface(shape = androidx.compose.foundation.shape.RoundedCornerShape(7.dp), color = Color(0xFF9A6A45), modifier = Modifier.size(30.dp)) {
+                                            Box(contentAlignment = androidx.compose.ui.Alignment.Center) { Icon(Icons.Default.Description, contentDescription = null, tint = Color(0xFFFFF2B0), modifier = Modifier.size(18.dp)) }
                                         }
                                         Spacer(modifier = Modifier.weight(1f))
                                         androidx.compose.foundation.layout.Box {
