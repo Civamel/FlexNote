@@ -404,6 +404,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
     var checklistItems by remember { mutableStateOf("") }
     val scope = rememberCoroutineScope()
     var editing by remember { mutableStateOf<NoteEntity?>(null) }
+    var pendingUnlockNote by remember { mutableStateOf<NoteEntity?>(null) }
     var showEditor by remember { mutableStateOf(false) }
     var noteEditorMenuExpanded by remember { mutableStateOf(false) }
     var showNoteColorPicker by remember { mutableStateOf(false) }
@@ -498,6 +499,37 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
         reminderAt = note.reminderAt
         showEditor = true
     }
+    val unlockLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        val note = pendingUnlockNote
+        pendingUnlockNote = null
+        if (result.resultCode == android.app.Activity.RESULT_OK && note != null) {
+            scope.launch {
+                val unlocked = note.copy(isLocked = false, updatedAt = System.currentTimeMillis())
+                dao.update(unlocked)
+                startEdit(unlocked)
+            }
+        } else if (note != null) {
+            drawerNotice = "Autentikasi dibatalkan. Catatan tetap terkunci."
+        }
+    }
+    fun openNote(note: NoteEntity) {
+        if (!note.isLocked) {
+            startEdit(note)
+            return
+        }
+        val keyguard = context.getSystemService(android.content.Context.KEYGUARD_SERVICE) as android.app.KeyguardManager
+        if (!keyguard.isDeviceSecure) {
+            drawerNotice = "Atur kunci layar perangkat (PIN, pola, atau sandi) terlebih dahulu untuk membuka catatan terkunci."
+            return
+        }
+        val authIntent = keyguard.createConfirmDeviceCredentialIntent("Buka catatan terkunci", "Verifikasi identitas untuk melanjutkan")
+        if (authIntent == null) {
+            drawerNotice = "Autentikasi perangkat tidak tersedia."
+        } else {
+            pendingUnlockNote = note
+            unlockLauncher.launch(authIntent)
+        }
+    }
     val voiceInputLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         val spokenText = result.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()
         if (!spokenText.isNullOrBlank()) {
@@ -534,6 +566,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                     put("bodyFontSize", note.bodyFontSize)
                                     put("bodyHighlightColor", note.bodyHighlightColor)
                                     put("bodySpans", note.bodySpans)
+                                    put("isLocked", note.isLocked)
                                 })
                             }
                         })
@@ -591,7 +624,8 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                 bodyUnderline = item.optBoolean("bodyUnderline", false),
                                 bodyFontSize = item.optDouble("bodyFontSize", 18.0).toFloat().coerceIn(12f, 32f),
                                 bodyHighlightColor = item.optInt("bodyHighlightColor", 0),
-                                bodySpans = item.optString("bodySpans", "[]")
+                                bodySpans = item.optString("bodySpans", "[]"),
+                                isLocked = item.optBoolean("isLocked", false)
                             ))
                         }
                     }
@@ -843,7 +877,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     ) {
                         gridItems(filteredNotes, key = { it.id }) { note ->
                             Card(
-                                modifier = Modifier.fillMaxWidth().height(218.dp).clickable { startEdit(note) },
+                                modifier = Modifier.fillMaxWidth().height(218.dp).clickable { openNote(note) },
                                 shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp),
                                 elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 3.dp),
                                 colors = androidx.compose.material3.CardDefaults.cardColors(
@@ -862,6 +896,10 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                             DropdownMenu(expanded = noteMenuId == note.id, onDismissRequest = { noteMenuId = -1 }) {
                                                 DropdownMenuItem(text = { Text(if (note.isPinned) tr("Unpin", languageChoice) else tr("Pin", languageChoice)) }, onClick = { scope.launch { dao.update(note.copy(isPinned = !note.isPinned, updatedAt = System.currentTimeMillis())) }; noteMenuId = -1 })
                                                 DropdownMenuItem(text = { Text(if (note.isArchived) tr("Restore", languageChoice) else tr("Archive", languageChoice)) }, onClick = { scope.launch { dao.update(note.copy(isArchived = !note.isArchived, updatedAt = System.currentTimeMillis())) }; noteMenuId = -1 })
+                                                DropdownMenuItem(text = { Text(if (note.isLocked) "Buka kunci catatan" else "Kunci catatan") }, onClick = {
+                                                    noteMenuId = -1
+                                                    if (note.isLocked) openNote(note) else scope.launch { dao.update(note.copy(isLocked = true, updatedAt = System.currentTimeMillis())) }
+                                                })
                                                 DropdownMenuItem(text = { Text(tr("Share", languageChoice)) }, onClick = {
                                                     val sendIntent = Intent(Intent.ACTION_SEND).apply { type = "text/plain"; putExtra(Intent.EXTRA_TEXT, "${note.title}\n\n${note.body}") }
                                                     context.startActivity(Intent.createChooser(sendIntent, tr("Share", languageChoice)))
@@ -871,8 +909,15 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                             }
                                         }
                                     }
-                                    Text(note.title.ifBlank { tr("Untitled note", languageChoice) }, modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp), style = MaterialTheme.typography.titleMedium, maxLines = 2, color = Color(0xFF242424))
-                                    if (note.body.isNotBlank()) Text(restoreBodyField(note.body, note.bodySpans).annotatedString, modifier = Modifier.padding(horizontal = 12.dp), maxLines = 3, style = TextStyle(fontSize = note.bodyFontSize.sp), color = Color(0xFF565656))
+                                    if (note.isLocked) {
+                                        Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                            Text("🔒", fontSize = 22.sp)
+                                            Text("Catatan terkunci", modifier = Modifier.padding(start = 8.dp), style = MaterialTheme.typography.titleMedium, color = Color(0xFF565656))
+                                        }
+                                    } else {
+                                        Text(note.title.ifBlank { tr("Untitled note", languageChoice) }, modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp), style = MaterialTheme.typography.titleMedium, maxLines = 2, color = Color(0xFF242424))
+                                        if (note.body.isNotBlank()) Text(restoreBodyField(note.body, note.bodySpans).annotatedString, modifier = Modifier.padding(horizontal = 12.dp), maxLines = 3, style = TextStyle(fontSize = note.bodyFontSize.sp), color = Color(0xFF565656))
+                                    }
                                     Spacer(modifier = Modifier.weight(1f))
                                     Text(java.text.SimpleDateFormat("dd/MM/yyyy", java.util.Locale.getDefault()).format(java.util.Date(note.updatedAt)), modifier = Modifier.align(androidx.compose.ui.Alignment.End).padding(10.dp), color = Color(0xFF686868), style = MaterialTheme.typography.bodySmall)
                                 }
