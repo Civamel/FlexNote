@@ -387,9 +387,15 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
         NavItem(tr("Settings", languageChoice), Icons.Default.Settings)
     )
     var themeChoice by remember { mutableIntStateOf(context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE).getInt("theme_choice", 0).coerceIn(0, 4)) }
-    val themeNames = listOf("Ocean", "Lavender", "Forest", "Sunset", "Midnight")
-    val themeColors = listOf(Color(0xFFE8F4FA), Color(0xFFF1EAFE), Color(0xFFE8F4E8), Color(0xFFFFF0E5), Color(0xFF20242C))
-    val themeTextColors = listOf(Color(0xFF183746), Color(0xFF392B58), Color(0xFF23452B), Color(0xFF633A20), Color(0xFFF4F4F5))
+    val themeNames = listOf("Ocean", "Lavender", "Forest", "Sunset", "Midnight", "Rose", "Mint", "Sand", "Sky", "Plum")
+    val themeColors = listOf(
+        Color(0xFFE8F4FA), Color(0xFFF1EAFE), Color(0xFFE8F4E8), Color(0xFFFFF0E5), Color(0xFF20242C),
+        Color(0xFFFFEAF0), Color(0xFFE4F5EF), Color(0xFFF5EBDD), Color(0xFFE7F0FF), Color(0xFFF0E8F7)
+    )
+    val themeTextColors = listOf(
+        Color(0xFF183746), Color(0xFF392B58), Color(0xFF23452B), Color(0xFF633A20), Color(0xFFF4F4F5),
+        Color(0xFF71384B), Color(0xFF245744), Color(0xFF60472F), Color(0xFF29476D), Color(0xFF50365F)
+    )
     val notes by dao.observeAll().collectAsState(initial = emptyList())
     val checklists by checklistDao.observeAll().collectAsState(initial = emptyList())
     var showChecklistEditor by remember { mutableStateOf(false) }
@@ -1152,7 +1158,10 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
         val noteColorOptions = listOf(
             0xFFFFEDDE.toInt(), 0xFFE4F5FB.toInt(), 0xFFE2DCFA.toInt(),
             0xFFE3F7ED.toInt(), 0xFFFFF1D9.toInt(), 0xFFFFFFFF.toInt(),
-            0xFFFCE4EC.toInt(), 0xFFE0F2F1.toInt(), 0xFFECEFF1.toInt()
+            0xFFFCE4EC.toInt(), 0xFFE0F2F1.toInt(), 0xFFECEFF1.toInt(),
+            0xFFFFE0E6.toInt(), 0xFFE8EAF6.toInt(), 0xFFE0F7FA.toInt(),
+            0xFFF3E5F5.toInt(), 0xFFE8F5E9.toInt(), 0xFFFFF8E1.toInt(),
+            0xFFE1F5FE.toInt(), 0xFFFBE9E7.toInt(), 0xFFEDE7F6.toInt()
         )
         AlertDialog(
             onDismissRequest = { showNoteColorPicker = false },
