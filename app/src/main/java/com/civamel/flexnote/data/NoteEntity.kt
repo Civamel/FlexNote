@@ -10,5 +10,6 @@ data class NoteEntity(
     val body: String,
     val updatedAt: Long = System.currentTimeMillis(),
     val isPinned: Boolean = false,
-    val isArchived: Boolean = false
+    val isArchived: Boolean = false,
+    val category: String = "Umum"
 )
