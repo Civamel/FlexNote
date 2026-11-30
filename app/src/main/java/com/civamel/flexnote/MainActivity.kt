@@ -3,39 +3,58 @@ package com.civamel.flexnote
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CheckBox
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import com.civamel.flexnote.data.FlexNoteDatabase
+import com.civamel.flexnote.data.NoteDao
+import com.civamel.flexnote.data.NoteEntity
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { MaterialTheme { FlexNoteApp() } }
+        val dao = FlexNoteDatabase.getInstance(applicationContext).noteDao()
+        setContent { MaterialTheme { FlexNoteApp(dao) } }
     }
 }
 
@@ -43,7 +62,7 @@ private data class NavItem(val label: String, val icon: ImageVector)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun FlexNoteApp() {
+private fun FlexNoteApp(dao: NoteDao) {
     val items = listOf(
         NavItem("Notes", Icons.Default.Description),
         NavItem("Checklist", Icons.Default.CheckBox),
@@ -51,6 +70,25 @@ private fun FlexNoteApp() {
         NavItem("Settings", Icons.Default.Settings)
     )
     var selected by remember { mutableIntStateOf(0) }
+    val notes by dao.observeAll().collectAsState(initial = emptyList())
+    val scope = rememberCoroutineScope()
+    var editing by remember { mutableStateOf<NoteEntity?>(null) }
+    var showEditor by remember { mutableStateOf(false) }
+    var title by remember { mutableStateOf("") }
+    var body by remember { mutableStateOf("") }
+
+    fun startNewNote() {
+        editing = null
+        title = ""
+        body = ""
+        showEditor = true
+    }
+    fun startEdit(note: NoteEntity) {
+        editing = note
+        title = note.title
+        body = note.body
+        showEditor = true
+    }
 
     Scaffold(
         topBar = { TopAppBar(title = { Text("Flex Note") }) },
@@ -60,16 +98,23 @@ private fun FlexNoteApp() {
                     NavigationBarItem(
                         selected = selected == index,
                         onClick = { selected = index },
-                        icon = { androidx.compose.material3.Icon(item.icon, contentDescription = item.label) },
+                        icon = { Icon(item.icon, contentDescription = item.label) },
                         label = { Text(item.label) }
                     )
+                }
+            }
+        },
+        floatingActionButton = {
+            if (selected == 0) {
+                FloatingActionButton(onClick = { startNewNote() }) {
+                    Icon(Icons.Default.Add, contentDescription = "Create note")
                 }
             }
         }
     ) { padding ->
         Column(
-            modifier = Modifier.fillMaxSize().padding(padding).padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            modifier = Modifier.fillMaxSize().padding(padding).padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(
                 text = when (selected) {
@@ -80,23 +125,76 @@ private fun FlexNoteApp() {
                 },
                 style = MaterialTheme.typography.headlineSmall
             )
-            Card(modifier = Modifier.fillMaxWidth()) {
-                Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        text = when (selected) {
-                            0 -> "Nothing here yet"
-                            1 -> "No checklist yet"
-                            2 -> "Themes and backgrounds will appear here"
-                            else -> "FlexNote preferences"
-                        },
-                        style = MaterialTheme.typography.titleMedium
-                    )
-                    Text("This is the starting screen. Note creation, local storage, and customization are next.")
-                    if (selected == 0 || selected == 1) {
-                        Button(onClick = { }) { Text(if (selected == 0) "New note (coming soon)" else "New checklist (coming soon)") }
+            when (selected) {
+                0 -> if (notes.isEmpty()) {
+                    Text("No notes yet. Tap + to create your first note.")
+                } else {
+                    LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        items(notes, key = { it.id }) { note ->
+                            Card(modifier = Modifier.fillMaxWidth().clickable { startEdit(note) }) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth().padding(14.dp),
+                                    horizontalArrangement = Arrangement.SpaceBetween
+                                ) {
+                                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                        Text(note.title.ifBlank { "Untitled note" }, style = MaterialTheme.typography.titleMedium)
+                                        if (note.body.isNotBlank()) {
+                                            Text(note.body, maxLines = 3, style = MaterialTheme.typography.bodyMedium)
+                                        }
+                                    }
+                                    IconButton(onClick = { scope.launch { dao.delete(note) } }) {
+                                        Icon(Icons.Default.Delete, contentDescription = "Delete note")
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
+                1 -> Text("Checklist creation is the next feature to add.")
+                2 -> Text("Theme and background choices will be added here.")
+                else -> Text("Settings will be added here.")
             }
         }
+    }
+
+    if (showEditor) {
+        AlertDialog(
+            onDismissRequest = { showEditor = false },
+            title = { Text(if (editing == null) "New note" else "Edit note") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    OutlinedTextField(
+                        value = title,
+                        onValueChange = { title = it },
+                        label = { Text("Title") },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true
+                    )
+                    OutlinedTextField(
+                        value = body,
+                        onValueChange = { body = it },
+                        label = { Text("Write a note…") },
+                        modifier = Modifier.fillMaxWidth(),
+                        minLines = 4
+                    )
+                }
+            },
+            confirmButton = {
+                Button(onClick = {
+                    val old = editing
+                    scope.launch {
+                        if (old == null) {
+                            dao.insert(NoteEntity(title = title.trim(), body = body.trim()))
+                        } else {
+                            dao.update(old.copy(title = title.trim(), body = body.trim(), updatedAt = System.currentTimeMillis()))
+                        }
+                    }
+                    showEditor = false
+                }) { Text("Save") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showEditor = false }) { Text("Cancel") }
+            }
+        )
     }
 }
