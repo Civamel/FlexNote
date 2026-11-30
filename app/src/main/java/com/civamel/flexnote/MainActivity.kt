@@ -235,6 +235,18 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                 Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                     Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
                                         Text(list.title.ifBlank { "Untitled checklist" }, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                                        TextButton(onClick = {
+                                            val sharedText = buildString {
+                                                append(list.title.ifBlank { "Untitled checklist" })
+                                                append("\n\n")
+                                                append(list.items.lines().joinToString("\n") { if (it.startsWith("✓ ")) "[x] ${it.removePrefix("✓ ")}" else "[ ] $it" })
+                                            }
+                                            val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                                                type = "text/plain"
+                                                putExtra(Intent.EXTRA_TEXT, sharedText)
+                                            }
+                                            context.startActivity(Intent.createChooser(sendIntent, "Share checklist"))
+                                        }) { Text("Share") }
                                         TextButton(onClick = { editingChecklist = list; checklistTitle = list.title; checklistItems = list.items.lines().joinToString("\n") { if (it.startsWith("✓ ")) "[x] ${it.removePrefix("✓ ")}" else "[ ] $it" }; showChecklistEditor = true }) { Text("Edit") }
                                         IconButton(onClick = { pendingDeleteChecklist = list }) {
                                             Icon(Icons.Default.Delete, contentDescription = "Delete checklist")
