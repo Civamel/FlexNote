@@ -57,6 +57,9 @@ import androidx.compose.foundation.lazy.grid.items as gridItems
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.ime
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.rememberDrawerState
@@ -125,6 +128,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -409,6 +413,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
     val context = LocalContext.current
     val keyboardController = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
+    val imeVisible = WindowInsets.ime.getBottom(LocalDensity.current) > 0
     var selected by remember { mutableIntStateOf(0) }
     var showLanguagePicker by remember { mutableStateOf(false) }
     var showNavigationMenu by remember { mutableStateOf(false) }
@@ -768,12 +773,16 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
     BackHandler(
         enabled = showEditor || showChecklistEditor,
         onBack = {
-            keyboardController?.hide()
-            focusManager.clearFocus()
-            if (showEditor) showEditor = false
-            else {
-                editingChecklist = null
-                showChecklistEditor = false
+            // Back first dismisses the keyboard; a second Back exits the editor.
+            if (imeVisible) {
+                keyboardController?.hide()
+            } else {
+                focusManager.clearFocus()
+                if (showEditor) showEditor = false
+                else {
+                    editingChecklist = null
+                    showChecklistEditor = false
+                }
             }
         }
     )
@@ -1717,7 +1726,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
             properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = true)
         ) {
             Surface(modifier = Modifier.fillMaxSize(), color = Color(0xFFFFF3D6)) {
-                Column(modifier = Modifier.fillMaxSize()) {
+                Column(modifier = Modifier.fillMaxSize().imePadding()) {
                     Row(
                         modifier = Modifier.fillMaxWidth().background(Color(0xFFFBAC47)).padding(horizontal = 8.dp, vertical = 6.dp),
                         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
@@ -1910,7 +1919,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
             properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = true)
         ) {
             Surface(modifier = Modifier.fillMaxSize(), color = Color(0xFFFFF3D6)) {
-                Column(modifier = Modifier.fillMaxSize()) {
+                Column(modifier = Modifier.fillMaxSize().imePadding()) {
                     Row(
                         modifier = Modifier.fillMaxWidth().background(Color(0xFFFBAC47)).padding(horizontal = 8.dp, vertical = 6.dp),
                         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
@@ -1921,16 +1930,36 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         Spacer(modifier = Modifier.weight(1f))
                         TextButton(onClick = {
                             val old = editing
+                            val savedTitle = title.trim()
+                            val savedBody = bodyField.text
+                            val savedCategory = category.trim().ifBlank { "Umum" }
+                            val savedReminder = reminderAt
+                            val savedSpans = encodeBodySpans(bodyField)
                             scope.launch {
-                                if (old == null) {
-                                    val id = dao.insert(NoteEntity(title = title.trim(), body = bodyField.text, category = category.trim().ifBlank { "Umum" }, backgroundColor = noteColor, reminderAt = reminderAt, bodyBold = false, bodyItalic = false, bodyUnderline = false, bodyFontSize = bodyFontSize, bodyHighlightColor = 0, bodySpans = encodeBodySpans(bodyField)))
-                                    ReminderScheduler.schedule(context, id, title.trim(), body.trim(), reminderAt)
-                                } else {
-                                    dao.update(old.copy(title = title.trim(), body = bodyField.text, category = category.trim().ifBlank { "Umum" }, backgroundColor = noteColor, reminderAt = reminderAt, bodyBold = false, bodyItalic = false, bodyUnderline = false, bodyFontSize = bodyFontSize, bodyHighlightColor = 0, bodySpans = encodeBodySpans(bodyField), updatedAt = System.currentTimeMillis()))
-                                    ReminderScheduler.schedule(context, old.id, title.trim(), body.trim(), reminderAt)
+                                try {
+                                    if (old == null) {
+                                        val id = dao.insert(NoteEntity(
+                                            title = savedTitle, body = savedBody, category = savedCategory,
+                                            backgroundColor = noteColor, reminderAt = savedReminder,
+                                            bodyFontSize = bodyFontSize, bodySpans = savedSpans
+                                        ))
+                                        ReminderScheduler.schedule(context, id, savedTitle, savedBody, savedReminder)
+                                    } else {
+                                        dao.update(old.copy(
+                                            title = savedTitle, body = savedBody, category = savedCategory,
+                                            backgroundColor = noteColor, reminderAt = savedReminder,
+                                            bodyFontSize = bodyFontSize, bodySpans = savedSpans,
+                                            updatedAt = System.currentTimeMillis()
+                                        ))
+                                        ReminderScheduler.schedule(context, old.id, savedTitle, savedBody, savedReminder)
+                                    }
+                                    keyboardController?.hide()
+                                    focusManager.clearFocus()
+                                    showEditor = false
+                                } catch (error: Exception) {
+                                    drawerNotice = "Gagal menyimpan catatan: " + (error.localizedMessage ?: "kesalahan database")
                                 }
                             }
-                            showEditor = false
                         }) { Text(tr("Save", languageChoice), color = Color(0xFFFFF3D6), style = MaterialTheme.typography.titleMedium) }
                         Box {
                             IconButton(onClick = { noteEditorMenuExpanded = true }, modifier = Modifier.size(40.dp)) { Icon(Icons.Default.MoreVert, contentDescription = "More options", tint = Color(0xFFFFF3D6)) }
