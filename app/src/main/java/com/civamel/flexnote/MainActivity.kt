@@ -25,6 +25,7 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.foundation.Image
 import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.background
@@ -152,7 +153,8 @@ private fun restoreBodyField(text: String, encodedSpans: String): TextFieldValue
                 fontStyle = if (item.optBoolean("italic")) FontStyle.Italic else FontStyle.Normal,
                 textDecoration = if (item.optBoolean("underline")) TextDecoration.Underline else TextDecoration.None,
                 color = if (item.optInt("color", 0) != 0) Color(item.optInt("color")) else Color.Unspecified,
-                background = if (item.optInt("highlight", 0) != 0) Color(item.optInt("highlight")) else Color.Transparent
+                background = if (item.optInt("highlight", 0) != 0) Color(item.optInt("highlight")) else Color.Transparent,
+                fontSize = if (item.has("fontSize")) item.optDouble("fontSize").toFloat().sp else TextUnit.Unspecified
             )
             builder.addStyle(style, start, end)
         }
@@ -169,11 +171,12 @@ private fun encodeBodySpans(value: TextFieldValue): String {
         val underline = style.textDecoration?.contains(TextDecoration.Underline) == true
         val highlight = if (style.background != Color.Unspecified && style.background != Color.Transparent) style.background.toArgb() else 0
         val color = if (style.color != Color.Unspecified && style.color != Color.Black) style.color.toArgb() else 0
-        if (bold || italic || underline || highlight != 0 || color != 0) {
+        val fontSize = if (style.fontSize != TextUnit.Unspecified) style.fontSize.value else 0f
+        if (bold || italic || underline || highlight != 0 || color != 0 || fontSize > 0f) {
             output.put(org.json.JSONObject().apply {
                 put("start", range.start); put("end", range.end)
                 put("bold", bold); put("italic", italic); put("underline", underline)
-                put("highlight", highlight); put("color", color)
+                put("highlight", highlight); put("color", color); if (fontSize > 0f) put("fontSize", fontSize)
             })
         }
     }
@@ -499,6 +502,26 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
         val end = maxOf(selection.start, selection.end).coerceIn(0, bodyField.text.length)
         if (start == end) { drawerNotice = "Pilih teks terlebih dahulu untuk mengubah warna."; return }
         val styled = buildAnnotatedString { append(bodyField.annotatedString); addStyle(SpanStyle(color = Color(colorValue)), start, end) }
+        bodyField = bodyField.copy(annotatedString = styled)
+        body = bodyField.text
+    }
+
+    fun applyTextSize(delta: Float) {
+        val selection = bodyField.selection
+        val start = minOf(selection.start, selection.end).coerceIn(0, bodyField.text.length)
+        val end = maxOf(selection.start, selection.end).coerceIn(0, bodyField.text.length)
+        if (start == end) {
+            bodyFontSize = (bodyFontSize + delta).coerceIn(12f, 32f)
+            return
+        }
+        val currentSize = bodyField.annotatedString.spanStyles
+            .lastOrNull { it.start < end && it.end > start && it.item.fontSize != TextUnit.Unspecified }
+            ?.item?.fontSize?.value ?: bodyFontSize
+        val nextSize = (currentSize + delta).coerceIn(10f, 40f)
+        val styled = buildAnnotatedString {
+            append(bodyField.annotatedString)
+            addStyle(SpanStyle(fontSize = nextSize.sp), start, end)
+        }
         bodyField = bodyField.copy(annotatedString = styled)
         body = bodyField.text
     }
@@ -1807,8 +1830,8 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         IconButton(onClick = { applyInlineStyle("bold") }, modifier = Modifier.size(40.dp)) { Image(painter = painterResource(R.drawable.fly_text_bold), contentDescription = "Bold", modifier = Modifier.size(24.dp)) }
                         IconButton(onClick = { applyInlineStyle("italic") }, modifier = Modifier.size(40.dp)) { Image(painter = painterResource(R.drawable.fly_text_italic), contentDescription = "Italic", modifier = Modifier.size(24.dp)) }
                         IconButton(onClick = { applyInlineStyle("underline") }, modifier = Modifier.size(40.dp)) { Image(painter = painterResource(R.drawable.fly_text_underline), contentDescription = "Underline", modifier = Modifier.size(24.dp)) }
-                        IconButton(onClick = { bodyFontSize = (bodyFontSize - 2f).coerceAtLeast(12f) }, modifier = Modifier.size(40.dp)) { Icon(Icons.Default.FormatSize, contentDescription = "Smaller text", tint = Color(0xFF676F91)) }
-                        IconButton(onClick = { bodyFontSize = (bodyFontSize + 2f).coerceAtMost(32f) }, modifier = Modifier.size(40.dp)) { Icon(Icons.Default.FormatColorText, contentDescription = "Text size", tint = Color(0xFF676F91)) }
+                        IconButton(onClick = { applyTextSize(-2f) }, modifier = Modifier.size(40.dp)) { Icon(Icons.Default.FormatSize, contentDescription = "Smaller text", tint = Color(0xFF676F91)) }
+                        IconButton(onClick = { applyTextSize(2f) }, modifier = Modifier.size(40.dp)) { Icon(Icons.Default.FormatColorText, contentDescription = "Larger text", tint = Color(0xFF676F91)) }
                         IconButton(onClick = { applyInlineStyle("highlight") }, modifier = Modifier.size(40.dp)) { Icon(Icons.Default.BorderColor, contentDescription = "Highlight", tint = Color(0xFF676F91)) }
                         IconButton(onClick = { showTextColorPicker = true }, modifier = Modifier.size(40.dp)) { Icon(Icons.Default.Palette, contentDescription = "Text color", tint = Color(0xFF676F91)) }
                     }
