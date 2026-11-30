@@ -91,6 +91,8 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
     var showEditor by remember { mutableStateOf(false) }
     var title by remember { mutableStateOf("") }
     var body by remember { mutableStateOf("") }
+    var noteSearch by remember { mutableStateOf("") }
+    val filteredNotes = notes.filter { it.title.contains(noteSearch, ignoreCase = true) || it.body.contains(noteSearch, ignoreCase = true) }
 
     fun startNewNote() {
         editing = null
@@ -147,11 +149,13 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                 style = MaterialTheme.typography.headlineSmall
             )
             when (selected) {
-                0 -> if (notes.isEmpty()) {
-                    Text("No notes yet. Tap + to create your first note.")
-                } else {
+                0 -> {
+                    OutlinedTextField(value = noteSearch, onValueChange = { noteSearch = it }, label = { Text("Search notes") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                    if (filteredNotes.isEmpty()) {
+                        Text(if (noteSearch.isBlank()) "No notes yet. Tap + to create your first note." else "No matching notes found.")
+                    } else {
                     LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        items(notes, key = { it.id }) { note ->
+                        items(filteredNotes, key = { it.id }) { note ->
                             Card(modifier = Modifier.fillMaxWidth().clickable { startEdit(note) }) {
                                 Row(
                                     modifier = Modifier.fillMaxWidth().padding(14.dp),
@@ -169,6 +173,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                 }
                             }
                         }
+                    }
                     }
                 }
                 1 -> if (checklists.isEmpty()) {
