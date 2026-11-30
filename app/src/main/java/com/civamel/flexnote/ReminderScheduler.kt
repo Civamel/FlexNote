@@ -17,8 +17,24 @@ object ReminderScheduler {
             putExtra("noteId", noteId); putExtra("title", title); putExtra("body", body)
         }
         val pending = PendingIntent.getBroadcast(context, noteId.toInt(), intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-        if (at == null || at <= System.currentTimeMillis()) manager.cancel(pending)
-        else manager.set(AlarmManager.RTC_WAKEUP, at, pending)
+        if (at == null || at <= System.currentTimeMillis()) {
+            manager.cancel(pending)
+            return
+        }
+
+        // Exact alarms require a special user-granted capability on Android 12+.
+        // Keep reminders functional with an inexact alarm when that capability is unavailable.
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !manager.canScheduleExactAlarms()) {
+                manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending)
+            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending)
+            } else {
+                manager.setExact(AlarmManager.RTC_WAKEUP, at, pending)
+            }
+        } catch (_: SecurityException) {
+            manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending)
+        }
     }
 }
 
