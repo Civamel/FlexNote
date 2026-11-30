@@ -1217,14 +1217,14 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     } else {
                     androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
                         columns = androidx.compose.foundation.lazy.grid.GridCells.Fixed(2),
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         gridItems(filteredNotes, key = { it.id }) { note ->
                             Card(
                                 modifier = Modifier.fillMaxWidth().height(184.dp).clickable { openNote(note) },
-                                shape = androidx.compose.foundation.shape.RoundedCornerShape(10.dp),
-                                elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 1.dp),
+                                shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
+                                elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 2.dp),
                                 colors = androidx.compose.material3.CardDefaults.cardColors(
                                     containerColor = Color(note.backgroundColor)
                                 )
@@ -1330,8 +1330,8 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         items(visibleChecklists, key = { it.id }) { list ->
                             Card(
                                 modifier = Modifier.fillMaxWidth(),
-                                shape = androidx.compose.foundation.shape.RoundedCornerShape(10.dp),
-                                elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 1.dp),
+                                shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
+                                elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 2.dp),
                                 colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = Color(0xFFFFFBF6))
                             ) {
                                 Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
