@@ -886,10 +886,65 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                             Icon(Icons.Default.Edit, contentDescription = "Edit categories", tint = Color(0xFF8C9095), modifier = Modifier.size(19.dp))
                         }
                     }
-                    if (searchExpanded) OutlinedTextField(value = noteSearch, onValueChange = { noteSearch = it }, label = { Text(tr("Search notes", languageChoice)) }, modifier = Modifier.fillMaxWidth(), singleLine = true, trailingIcon = { if (noteSearch.isNotEmpty()) IconButton(onClick = { noteSearch = "" }) { Icon(Icons.Default.Close, contentDescription = "Clear search") } })
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                        TextButton(onClick = { showArchived = !showArchived }) { Text(if (showArchived) tr("Notes", languageChoice) else tr("Archive", languageChoice)) }
-                        TextButton(onClick = { sortAlphabetically = !sortAlphabetically }) { Text(if (sortAlphabetically) "A–Z" else "Terbaru") }
+                    if (searchExpanded) {
+                        OutlinedTextField(
+                            value = noteSearch,
+                            onValueChange = { noteSearch = it },
+                            modifier = Modifier.fillMaxWidth(),
+                            singleLine = true,
+                            shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp),
+                            textStyle = MaterialTheme.typography.bodyMedium,
+                            placeholder = { Text(tr("Search notes", languageChoice), style = MaterialTheme.typography.bodyMedium) },
+                            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = Color(0xFF9A6A45)) },
+                            trailingIcon = {
+                                if (noteSearch.isNotEmpty()) {
+                                    IconButton(onClick = { noteSearch = "" }) {
+                                        Icon(Icons.Default.Close, contentDescription = "Clear search")
+                                    }
+                                }
+                            }
+                        )
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp, androidx.compose.ui.Alignment.End),
+                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                    ) {
+                        androidx.compose.material3.Surface(
+                            modifier = Modifier.clickable { showArchived = !showArchived },
+                            shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp),
+                            color = if (showArchived) Color(0xFF9A6A45) else Color(0xFFE9DED2)
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(5.dp)
+                            ) {
+                                Icon(
+                                    if (showArchived) Icons.Default.Unarchive else Icons.Default.Archive,
+                                    contentDescription = null,
+                                    tint = if (showArchived) Color.White else Color(0xFF78685B),
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Text(
+                                    if (showArchived) tr("Notes", languageChoice) else tr("Archive", languageChoice),
+                                    color = if (showArchived) Color.White else Color(0xFF78685B),
+                                    style = MaterialTheme.typography.labelMedium
+                                )
+                            }
+                        }
+                        androidx.compose.material3.Surface(
+                            modifier = Modifier.clickable { sortAlphabetically = !sortAlphabetically },
+                            shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp),
+                            color = Color(0xFFE9DED2)
+                        ) {
+                            Text(
+                                if (sortAlphabetically) "A–Z" else "Terbaru",
+                                modifier = Modifier.padding(horizontal = 13.dp, vertical = 7.dp),
+                                color = Color(0xFF78685B),
+                                style = MaterialTheme.typography.labelMedium
+                            )
+                        }
                     }
                     if (filteredNotes.isEmpty()) {
                         Text(if (showArchived) tr("No archived notes.", languageChoice) else if (noteSearch.isBlank()) tr("No notes yet. Tap + to create your first note.", languageChoice) else tr("No matching notes found.", languageChoice))
