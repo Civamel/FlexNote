@@ -92,8 +92,42 @@ private val coreTranslations = listOf(
     mapOf("Notes" to "Notatki", "Checklist" to "Lista", "Themes" to "Motywy", "Settings" to "Ustawienia", "Your notes" to "Twoje notatki", "Your checklists" to "Twoje listy", "Choose your style" to "Wybierz styl", "Language" to "Język", "Current language" to "Obecny język", "Choose language" to "Wybierz język", "Appearance" to "Wygląd", "Change theme" to "Zmień motyw", "Your data" to "Twoje dane", "About Flex Note" to "O Flex Note", "Close" to "Zamknij")
 )
 
-private fun tr(key: String, languageIndex: Int): String =
-    coreTranslations.getOrNull(languageIndex)?.get(key) ?: key
+private val screenKeys = listOf(
+    "Archive", "Search notes", "Search checklists", "Share", "Unpin", "Pin",
+    "Restore", "No archived notes.", "No notes yet. Tap + to create your first note.",
+    "No matching notes found.", "No checklists yet. Tap + to create one.",
+    "No matching checklists found.", "Choose a theme", "Selected ✓", "Choose",
+    "Complete all", "Uncheck all", "Clear completed", "Edit", "Save", "Cancel"
+)
+
+private val screenTranslations = listOf(
+    listOf("Archive", "Search notes", "Search checklists", "Share", "Unpin", "Pin", "Restore", "No archived notes.", "No notes yet. Tap + to create your first note.", "No matching notes found.", "No checklists yet. Tap + to create one.", "No matching checklists found.", "Choose a theme", "Selected ✓", "Choose", "Complete all", "Uncheck all", "Clear completed", "Edit", "Save", "Cancel"),
+    listOf("Arsip", "Cari catatan", "Cari daftar cek", "Bagikan", "Lepas pin", "Sematkan", "Pulihkan", "Tidak ada catatan arsip.", "Belum ada catatan. Ketuk + untuk membuat catatan pertama.", "Catatan tidak ditemukan.", "Belum ada daftar cek. Ketuk + untuk membuatnya.", "Daftar cek tidak ditemukan.", "Pilih tema", "Dipilih ✓", "Pilih", "Selesaikan semua", "Batalkan semua centang", "Hapus yang selesai", "Edit", "Simpan", "Batal"),
+    listOf("Archivo", "Buscar notas", "Buscar listas", "Compartir", "Desfijar", "Fijar", "Restaurar", "No hay notas archivadas.", "Aún no hay notas. Pulsa + para crear la primera.", "No se encontraron notas.", "Aún no hay listas. Pulsa + para crear una.", "No se encontraron listas.", "Elige un tema", "Seleccionado ✓", "Elegir", "Completar todo", "Desmarcar todo", "Borrar completados", "Editar", "Guardar", "Cancelar"),
+    listOf("Archive", "Rechercher des notes", "Rechercher des listes", "Partager", "Désépingler", "Épingler", "Restaurer", "Aucune note archivée.", "Aucune note. Appuyez sur + pour en créer une.", "Aucune note trouvée.", "Aucune liste. Appuyez sur + pour en créer une.", "Aucune liste trouvée.", "Choisir un thème", "Sélectionné ✓", "Choisir", "Tout terminer", "Tout décocher", "Effacer les éléments terminés", "Modifier", "Enregistrer", "Annuler"),
+    listOf("Archiv", "Notizen suchen", "Checklisten suchen", "Teilen", "Lösen", "Anheften", "Wiederherstellen", "Keine archivierten Notizen.", "Noch keine Notizen. Tippe auf +, um eine zu erstellen.", "Keine passenden Notizen gefunden.", "Noch keine Checklisten. Tippe auf +, um eine zu erstellen.", "Keine passenden Checklisten gefunden.", "Design wählen", "Ausgewählt ✓", "Wählen", "Alle erledigen", "Alle abwählen", "Erledigte löschen", "Bearbeiten", "Speichern", "Abbrechen"),
+    listOf("Arquivo", "Buscar notas", "Buscar listas", "Compartilhar", "Desafixar", "Fixar", "Restaurar", "Nenhuma nota arquivada.", "Ainda não há notas. Toque em + para criar a primeira.", "Nenhuma nota encontrada.", "Ainda não há listas. Toque em + para criar uma.", "Nenhuma lista encontrada.", "Escolher tema", "Selecionado ✓", "Escolher", "Concluir tudo", "Desmarcar tudo", "Limpar concluídos", "Editar", "Salvar", "Cancelar"),
+    listOf("Archivio", "Cerca note", "Cerca elenchi", "Condividi", "Rimuovi pin", "Fissa", "Ripristina", "Nessuna nota archiviata.", "Ancora nessuna nota. Tocca + per crearne una.", "Nessuna nota trovata.", "Ancora nessun elenco. Tocca + per crearne uno.", "Nessun elenco trovato.", "Scegli un tema", "Selezionato ✓", "Scegli", "Completa tutto", "Deseleziona tutto", "Cancella completati", "Modifica", "Salva", "Annulla"),
+    listOf("アーカイブ", "ノートを検索", "チェックリストを検索", "共有", "ピン解除", "ピン留め", "復元", "アーカイブしたノートはありません。", "ノートはまだありません。+ をタップして作成します。", "一致するノートがありません。", "チェックリストはまだありません。+ をタップして作成します。", "一致するリストがありません。", "テーマを選択", "選択済み ✓", "選択", "すべて完了", "すべて解除", "完了項目を削除", "編集", "保存", "キャンセル"),
+    listOf("보관함", "메모 검색", "체크리스트 검색", "공유", "고정 해제", "고정", "복원", "보관된 메모가 없습니다.", "아직 메모가 없습니다. +를 눌러 만드세요.", "일치하는 메모가 없습니다.", "체크리스트가 없습니다. +를 눌러 만드세요.", "일치하는 목록이 없습니다.", "테마 선택", "선택됨 ✓", "선택", "모두 완료", "모두 선택 해제", "완료 항목 지우기", "편집", "저장", "취소"),
+    listOf("归档", "搜索笔记", "搜索清单", "分享", "取消置顶", "置顶", "恢复", "没有已归档的笔记。", "还没有笔记。点击 + 创建第一条笔记。", "没有找到匹配的笔记。", "还没有清单。点击 + 创建一个。", "没有找到匹配的清单。", "选择主题", "已选择 ✓", "选择", "全部完成", "全部取消勾选", "清除已完成项", "编辑", "保存", "取消"),
+    listOf("الأرشيف", "ابحث في الملاحظات", "ابحث في القوائم", "مشاركة", "إلغاء التثبيت", "تثبيت", "استعادة", "لا توجد ملاحظات مؤرشفة.", "لا توجد ملاحظات بعد. اضغط + لإنشاء أول ملاحظة.", "لم يتم العثور على ملاحظات.", "لا توجد قوائم بعد. اضغط + لإنشاء قائمة.", "لم يتم العثور على قوائم.", "اختر سمة", "تم الاختيار ✓", "اختيار", "إكمال الكل", "إلغاء تحديد الكل", "مسح المكتمل", "تعديل", "حفظ", "إلغاء"),
+    listOf("संग्रह", "नोट खोजें", "सूचियाँ खोजें", "साझा करें", "पिन हटाएँ", "पिन करें", "पुनर्स्थापित करें", "कोई संग्रहीत नोट नहीं।", "अभी कोई नोट नहीं। पहला नोट बनाने के लिए + दबाएँ।", "कोई मेल खाता नोट नहीं मिला।", "अभी कोई सूची नहीं। सूची बनाने के लिए + दबाएँ।", "कोई मेल खाती सूची नहीं मिली।", "थीम चुनें", "चयनित ✓", "चुनें", "सभी पूरे करें", "सभी का चयन हटाएँ", "पूरे किए हटाएँ", "संपादित करें", "सहेजें", "रद्द करें"),
+    listOf("Arşiv", "Notları ara", "Listeleri ara", "Paylaş", "Sabitlemeyi kaldır", "Sabitle", "Geri yükle", "Arşivlenmiş not yok.", "Henüz not yok. İlk notu oluşturmak için + simgesine dokun.", "Eşleşen not bulunamadı.", "Henüz liste yok. Oluşturmak için + simgesine dokun.", "Eşleşen liste bulunamadı.", "Tema seç", "Seçildi ✓", "Seç", "Tümünü tamamla", "Tüm işaretleri kaldır", "Tamamlananları temizle", "Düzenle", "Kaydet", "İptal"),
+    listOf("Архив", "Поиск заметок", "Поиск списков", "Поделиться", "Открепить", "Закрепить", "Восстановить", "Нет архивных заметок.", "Заметок пока нет. Нажмите +, чтобы создать первую.", "Подходящие заметки не найдены.", "Списков пока нет. Нажмите +, чтобы создать.", "Подходящие списки не найдены.", "Выберите тему", "Выбрано ✓", "Выбрать", "Отметить всё", "Снять все отметки", "Очистить выполненное", "Изменить", "Сохранить", "Отмена"),
+    listOf("Archief", "Notities zoeken", "Checklists zoeken", "Delen", "Losmaken", "Vastmaken", "Herstellen", "Geen gearchiveerde notities.", "Nog geen notities. Tik op + om er een te maken.", "Geen notities gevonden.", "Nog geen checklists. Tik op + om er een te maken.", "Geen checklists gevonden.", "Kies een thema", "Geselecteerd ✓", "Kiezen", "Alles voltooien", "Alles uitvinken", "Voltooide wissen", "Bewerken", "Opslaan", "Annuleren"),
+    listOf("คลังเก็บ", "ค้นหาบันทึก", "ค้นหารายการ", "แชร์", "เลิกปักหมุด", "ปักหมุด", "กู้คืน", "ไม่มีบันทึกที่เก็บไว้", "ยังไม่มีบันทึก แตะ + เพื่อสร้างรายการแรก", "ไม่พบบันทึกที่ตรงกัน", "ยังไม่มีรายการ แตะ + เพื่อสร้าง", "ไม่พบรายการที่ตรงกัน", "เลือกธีม", "เลือกแล้ว ✓", "เลือก", "ทำทั้งหมดให้เสร็จ", "ยกเลิกทั้งหมด", "ล้างรายการที่เสร็จแล้ว", "แก้ไข", "บันทึก", "ยกเลิก"),
+    listOf("Lưu trữ", "Tìm ghi chú", "Tìm danh sách", "Chia sẻ", "Bỏ ghim", "Ghim", "Khôi phục", "Không có ghi chú lưu trữ.", "Chưa có ghi chú. Nhấn + để tạo ghi chú đầu tiên.", "Không tìm thấy ghi chú phù hợp.", "Chưa có danh sách. Nhấn + để tạo.", "Không tìm thấy danh sách phù hợp.", "Chọn chủ đề", "Đã chọn ✓", "Chọn", "Hoàn thành tất cả", "Bỏ chọn tất cả", "Xóa mục đã hoàn thành", "Sửa", "Lưu", "Hủy"),
+    listOf("আর্কাইভ", "নোট খুঁজুন", "তালিকা খুঁজুন", "শেয়ার", "পিন সরান", "পিন করুন", "পুনরুদ্ধার", "কোনো আর্কাইভ করা নোট নেই।", "এখনও কোনো নোট নেই। প্রথমটি তৈরি করতে + চাপুন।", "মিল থাকা নোট পাওয়া যায়নি।", "এখনও কোনো তালিকা নেই। তৈরি করতে + চাপুন।", "মিল থাকা তালিকা পাওয়া যায়নি।", "থিম বেছে নিন", "নির্বাচিত ✓", "বেছে নিন", "সব সম্পূর্ণ করুন", "সব আনচেক করুন", "সম্পূর্ণগুলো মুছুন", "সম্পাদনা", "সংরক্ষণ", "বাতিল"),
+    listOf("آرکائیو", "نوٹس تلاش کریں", "فہرستیں تلاش کریں", "شیئر کریں", "پن ہٹائیں", "پن کریں", "بحال کریں", "کوئی محفوظ شدہ نوٹس نہیں۔", "ابھی کوئی نوٹس نہیں۔ پہلا نوٹ بنانے کے لیے + دبائیں۔", "مماثل نوٹس نہیں ملے۔", "ابھی کوئی فہرست نہیں۔ بنانے کے لیے + دبائیں۔", "مماثل فہرستیں نہیں ملیں۔", "تھیم منتخب کریں", "منتخب ✓", "منتخب کریں", "سب مکمل کریں", "سب کے نشان ہٹائیں", "مکمل شدہ صاف کریں", "ترمیم", "محفوظ کریں", "منسوخ"),
+    listOf("Archiwum", "Szukaj notatek", "Szukaj list", "Udostępnij", "Odepnij", "Przypnij", "Przywróć", "Brak zarchiwizowanych notatek.", "Brak notatek. Naciśnij +, aby utworzyć pierwszą.", "Nie znaleziono pasujących notatek.", "Brak list. Naciśnij +, aby utworzyć listę.", "Nie znaleziono pasujących list.", "Wybierz motyw", "Wybrano ✓", "Wybierz", "Zaznacz wszystko", "Odznacz wszystko", "Wyczyść ukończone", "Edytuj", "Zapisz", "Anuluj")
+)
+
+private fun tr(key: String, languageIndex: Int): String {
+    val screenIndex = screenKeys.indexOf(key)
+    if (screenIndex >= 0) return screenTranslations.getOrNull(languageIndex)?.getOrNull(screenIndex) ?: key
+    return coreTranslations.getOrNull(languageIndex)?.get(key) ?: key
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -188,7 +222,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     0 -> tr("Your notes", languageChoice)
                     1 -> tr("Your checklists", languageChoice)
                     2 -> tr("Choose your style", languageChoice)
-                    else -> "Settings"
+                    else -> tr("Settings", languageChoice)
                 },
                 style = MaterialTheme.typography.headlineSmall
             )
@@ -196,20 +230,20 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                 0 -> {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) { 
                         TextButton(onClick = { showArchived = false }) { Text("Notes") } 
-                        TextButton(onClick = { showArchived = true }) { Text("Archive") } 
+                        TextButton(onClick = { showArchived = true }) { Text(tr("Archive", languageChoice)) } 
                     }
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         categories.forEach { categoryName ->
                             TextButton(onClick = { selectedCategory = categoryName }) { Text(if (selectedCategory == categoryName) "• $categoryName" else categoryName) }
                         }
                     }
-                    OutlinedTextField(value = noteSearch, onValueChange = { noteSearch = it }, label = { Text("Search notes") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                    OutlinedTextField(value = noteSearch, onValueChange = { noteSearch = it }, label = { Text(tr("Search notes", languageChoice)) }, modifier = Modifier.fillMaxWidth(), singleLine = true)
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         TextButton(onClick = { sortAlphabetically = false }) { Text(if (!sortAlphabetically) "• Recent / pinned" else "Recent / pinned") }
                         TextButton(onClick = { sortAlphabetically = true }) { Text(if (sortAlphabetically) "• A–Z" else "A–Z") }
                     }
                     if (filteredNotes.isEmpty()) {
-                        Text(if (showArchived) "No archived notes." else if (noteSearch.isBlank()) "No notes yet. Tap + to create your first note." else "No matching notes found.")
+                        Text(if (showArchived) tr("No archived notes.", languageChoice) else if (noteSearch.isBlank()) tr("No notes yet. Tap + to create your first note.", languageChoice) else tr("No matching notes found.", languageChoice))
                     } else {
                     LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         items(filteredNotes, key = { it.id }) { note ->
@@ -240,13 +274,13 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                             putExtra(Intent.EXTRA_TEXT, sharedText)
                                         }
                                         context.startActivity(Intent.createChooser(sendIntent, "Share note"))
-                                    }) { Text("Share") }
+                                    }) { Text(tr("Share", languageChoice)) }
                                     TextButton(onClick = {
                                         scope.launch {
                                             dao.update(note.copy(isPinned = !note.isPinned, updatedAt = System.currentTimeMillis()))
                                         }
-                                    }) { Text(if (note.isPinned) "Unpin" else "Pin") }
-                                    TextButton(onClick = { scope.launch { dao.update(note.copy(isArchived = !note.isArchived, updatedAt = System.currentTimeMillis())) } }) { Text(if (note.isArchived) "Restore" else "Archive") }
+                                    }) { Text(if (note.isPinned) tr("Unpin", languageChoice) else tr("Pin", languageChoice)) }
+                                    TextButton(onClick = { scope.launch { dao.update(note.copy(isArchived = !note.isArchived, updatedAt = System.currentTimeMillis())) } }) { Text(if (note.isArchived) tr("Restore", languageChoice) else tr("Archive", languageChoice)) }
                                     IconButton(onClick = { pendingDeleteNote = note }) {
                                         Icon(Icons.Default.Delete, contentDescription = "Delete note")
                                     }
@@ -260,13 +294,13 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     OutlinedTextField(
                         value = checklistSearch,
                         onValueChange = { checklistSearch = it },
-                        label = { Text("Search checklists") },
+                        label = { Text(tr("Search checklists", languageChoice)) },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true
                     )
                     val visibleChecklists = checklists.filter { it.title.contains(checklistSearch, ignoreCase = true) || it.items.contains(checklistSearch, ignoreCase = true) }
                     if (visibleChecklists.isEmpty()) {
-                        Text(if (checklists.isEmpty()) "No checklists yet. Tap + to create one." else "No matching checklists found.")
+                        Text(if (checklists.isEmpty()) tr("No checklists yet. Tap + to create one.", languageChoice) else tr("No matching checklists found.", languageChoice))
                     } else {
                     LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         items(visibleChecklists, key = { it.id }) { list ->
@@ -286,7 +320,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                             }
                                             context.startActivity(Intent.createChooser(sendIntent, "Share checklist"))
                                         }) { Text("Share") }
-                                        TextButton(onClick = { editingChecklist = list; checklistTitle = list.title; checklistItems = list.items.lines().joinToString("\n") { if (it.startsWith("✓ ")) "[x] ${it.removePrefix("✓ ")}" else "[ ] $it" }; showChecklistEditor = true }) { Text("Edit") }
+                                        TextButton(onClick = { editingChecklist = list; checklistTitle = list.title; checklistItems = list.items.lines().joinToString("\n") { if (it.startsWith("✓ ")) "[x] ${it.removePrefix("✓ ")}" else "[ ] $it" }; showChecklistEditor = true }) { Text(tr("Edit", languageChoice)) }
                                         IconButton(onClick = { pendingDeleteChecklist = list }) {
                                             Icon(Icons.Default.Delete, contentDescription = "Delete checklist")
                                         }
@@ -306,13 +340,13 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                                 }.trimEnd()
                                             }.joinToString("\n")
                                             scope.launch { checklistDao.update(list.copy(items = updatedItems, updatedAt = System.currentTimeMillis())) }
-                                        }) { Text(if (completedCount == checklistLines.size) "Uncheck all" else "Complete all") }
+                                        }) { Text(if (completedCount == checklistLines.size) tr("Uncheck all", languageChoice) else tr("Complete all", languageChoice)) }
                                     }
                                     if (completedCount > 0) {
                                         TextButton(onClick = {
                                             val remaining = list.items.lines().filter { it.isNotBlank() && !it.startsWith("✓ ") }.joinToString("\n")
                                             scope.launch { checklistDao.update(list.copy(items = remaining, updatedAt = System.currentTimeMillis())) }
-                                        }) { Text("Clear completed") }
+                                        }) { Text(tr("Clear completed", languageChoice)) }
                                     }
                                     list.items.lines().filter { it.isNotBlank() }.forEachIndexed { index, line ->
                                         val checked = line.startsWith("✓ ")
@@ -333,7 +367,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     }
                 }
                 2 -> {
-                    Text("Choose a theme", style = MaterialTheme.typography.titleMedium)
+                    Text(tr("Choose a theme", languageChoice), style = MaterialTheme.typography.titleMedium)
                     LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         items(themeNames.size) { index ->
                             Card(
@@ -345,7 +379,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                     horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
                                     Text(themeNames[index], color = themeTextColors[index])
-                                    Text(if (themeChoice == index) "Selected ✓" else "Choose", color = themeTextColors[index])
+                                    Text(if (themeChoice == index) tr("Selected ✓", languageChoice) else tr("Choose", languageChoice), color = themeTextColors[index])
                                 }
                             }
                         }
