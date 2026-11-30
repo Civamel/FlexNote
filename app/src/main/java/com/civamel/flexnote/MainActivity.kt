@@ -2336,7 +2336,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     )
                     HorizontalDivider(color = Color(0xFFE8DCCB), thickness = 0.7.dp)
                     Row(
-                        modifier = Modifier.fillMaxWidth().background(Color(0xFFEEF8FF)).padding(horizontal = 4.dp, vertical = 1.dp),
+                        modifier = Modifier.fillMaxWidth().background(Color.White).padding(horizontal = 4.dp, vertical = 3.dp).height(46.dp),
                         horizontalArrangement = Arrangement.SpaceEvenly,
                         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
                     ) {
@@ -2350,7 +2350,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         IconButton(onClick = { showTextColorPicker = true }, modifier = Modifier.size(36.dp)) { Icon(Icons.Default.Palette, contentDescription = "Text color", tint = Color(0xFF676F91)) }
                     }
                     Row(
-                        modifier = Modifier.fillMaxWidth().background(Color(0xFFEEF8FF)).padding(horizontal = 4.dp, vertical = 1.dp),
+                        modifier = Modifier.fillMaxWidth().background(Color.White).padding(horizontal = 4.dp, vertical = 3.dp).height(46.dp),
                         horizontalArrangement = Arrangement.SpaceEvenly,
                         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
                     ) {
