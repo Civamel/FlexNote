@@ -21,6 +21,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -56,6 +57,7 @@ internal fun VoiceRecorderDialog(onDismiss: () -> Unit) {
     var recorder by remember { mutableStateOf<MediaRecorder?>(null) }
     var activeFile by remember { mutableStateOf<File?>(null) }
     var recording by remember { mutableStateOf(false) }
+    var paused by remember { mutableStateOf(false) }
     var elapsedSeconds by remember { mutableStateOf(0) }
     var playingName by remember { mutableStateOf<String?>(null) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
@@ -87,6 +89,7 @@ internal fun VoiceRecorderDialog(onDismiss: () -> Unit) {
             recorder = newRecorder
             activeFile = output
             elapsedSeconds = 0
+            paused = false
             recording = true
             errorMessage = null
         } catch (error: Exception) {
@@ -111,6 +114,30 @@ internal fun VoiceRecorderDialog(onDismiss: () -> Unit) {
             recorder = null
             activeFile = null
             recording = false
+            paused = false
+        }
+    }
+
+    fun pauseRecording() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) {
+            errorMessage = "Jeda rekaman memerlukan Android 7.0 atau lebih baru."
+            return
+        }
+        runCatching {
+            recorder?.pause()
+            paused = true
+        }.onFailure {
+            errorMessage = "Tidak dapat menjeda rekaman: ${it.localizedMessage ?: "kesalahan perangkat"}"
+        }
+    }
+
+    fun resumeRecording() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) return
+        runCatching {
+            recorder?.resume()
+            paused = false
+        }.onFailure {
+            errorMessage = "Tidak dapat melanjutkan rekaman: ${it.localizedMessage ?: "kesalahan perangkat"}"
         }
     }
 
@@ -119,8 +146,8 @@ internal fun VoiceRecorderDialog(onDismiss: () -> Unit) {
     }
 
     LaunchedEffect(Unit) { refreshRecordings() }
-    LaunchedEffect(recording) {
-        if (recording) {
+    LaunchedEffect(recording, paused) {
+        if (recording && !paused) {
             while (true) {
                 delay(1000)
                 elapsedSeconds += 1
@@ -145,18 +172,36 @@ internal fun VoiceRecorderDialog(onDismiss: () -> Unit) {
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(if (recording) "Sedang merekam suara…" else "Rekam memo suara dan simpan di perangkat ini.")
+                    Text(
+                        when {
+                            recording && paused -> "Rekaman dijeda"
+                            recording -> "Sedang merekam suara…"
+                            else -> "Rekam memo suara dan simpan di perangkat ini."
+                        }
+                    )
                     if (recording) {
                         Text(
                             String.format(Locale.getDefault(), "%02d:%02d", elapsedSeconds / 60, elapsedSeconds % 60),
                             style = MaterialTheme.typography.headlineMedium,
                             color = MaterialTheme.colorScheme.primary
                         )
-                        Text("Tekan Berhenti untuk menyimpan rekaman.", style = MaterialTheme.typography.bodySmall)
+                        Text(
+                            if (paused) "Tekan Lanjutkan untuk meneruskan rekaman." else "Tekan Jeda untuk berhenti sementara.",
+                            style = MaterialTheme.typography.bodySmall
+                        )
                     }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     if (recording) {
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                            OutlinedButton(onClick = { if (paused) resumeRecording() else pauseRecording() }) {
+                                Icon(
+                                    if (paused) Icons.Default.PlayArrow else Icons.Default.Pause,
+                                    contentDescription = null
+                                )
+                                Text(if (paused) "  Lanjutkan" else "  Jeda")
+                            }
+                        }
                         Button(onClick = { stopRecording() }) {
                             Icon(Icons.Default.Stop, contentDescription = null)
                             Text("  Berhenti")
