@@ -316,43 +316,61 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
         floatingActionButton = {
             Column(horizontalAlignment = androidx.compose.ui.Alignment.End, verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (showCreateMenu) {
-                    ExtendedFloatingActionButton(
-                        onClick = { showCreateMenu = false; startNewNote() },
-                        containerColor = Color(0xFF2196F3), contentColor = Color.White,
-                        icon = { Icon(Icons.Default.NoteAdd, contentDescription = null) },
-                        text = { Text(tr("Note", languageChoice)) }
-                    )
-                    ExtendedFloatingActionButton(
-                        containerColor = Color(0xFF2196F3), contentColor = Color.White,
-                        onClick = {
-                            showCreateMenu = false
-                            val voiceIntent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
-                                putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                                putExtra(RecognizerIntent.EXTRA_LANGUAGE, when (languageChoice) {
-                                    1 -> "id-ID"; 2 -> "es-ES"; 3 -> "fr-FR"; 4 -> "de-DE"; 5 -> "pt-PT"; 6 -> "it-IT"
-                                    7 -> "ja-JP"; 8 -> "ko-KR"; 9 -> "zh-CN"; 10 -> "ar-SA"; 11 -> "hi-IN"
-                                    12 -> "tr-TR"; 13 -> "ru-RU"; 14 -> "nl-NL"; 15 -> "th-TH"; 16 -> "vi-VN"
-                                    17 -> "bn-BD"; 18 -> "ur-PK"; 19 -> "pl-PL"; else -> "en-US"
-                                })
-                                putExtra(RecognizerIntent.EXTRA_PROMPT, tr("AI Voice Note", languageChoice))
+                    Card(
+                        modifier = Modifier.padding(bottom = 4.dp),
+                        shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp),
+                        colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = Color.White),
+                        elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 10.dp)
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                            verticalArrangement = Arrangement.spacedBy(2.dp)
+                        ) {
+                            androidx.compose.material3.TextButton(
+                                onClick = { showCreateMenu = false; startNewNote() },
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Icon(Icons.Default.NoteAdd, contentDescription = null, tint = Color(0xFF2196F3))
+                                androidx.compose.foundation.layout.Spacer(Modifier.padding(horizontal = 4.dp))
+                                Text(tr("Note", languageChoice), color = Color(0xFF183746))
                             }
-                            runCatching { voiceInputLauncher.launch(voiceIntent) }
-                        },
-                        icon = { Icon(Icons.Default.Mic, contentDescription = null) },
-                        text = { Text(tr("AI Voice Note", languageChoice)) }
-                    )
-                    ExtendedFloatingActionButton(
-                        containerColor = Color(0xFF2196F3), contentColor = Color.White,
-                        onClick = {
-                            showCreateMenu = false
-                            editingChecklist = null
-                            checklistTitle = ""
-                            checklistItems = ""
-                            showChecklistEditor = true
-                        },
-                        icon = { Icon(Icons.Default.CheckBox, contentDescription = null) },
-                        text = { Text(tr("Checklist", languageChoice)) }
-                    )
+                            androidx.compose.material3.TextButton(
+                                onClick = {
+                                    showCreateMenu = false
+                                    val voiceIntent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                                        putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                                        putExtra(RecognizerIntent.EXTRA_LANGUAGE, when (languageChoice) {
+                                            1 -> "id-ID"; 2 -> "es-ES"; 3 -> "fr-FR"; 4 -> "de-DE"; 5 -> "pt-PT"; 6 -> "it-IT"
+                                            7 -> "ja-JP"; 8 -> "ko-KR"; 9 -> "zh-CN"; 10 -> "ar-SA"; 11 -> "hi-IN"
+                                            12 -> "tr-TR"; 13 -> "ru-RU"; 14 -> "nl-NL"; 15 -> "th-TH"; 16 -> "vi-VN"
+                                            17 -> "bn-BD"; 18 -> "ur-PK"; 19 -> "pl-PL"; else -> "en-US"
+                                        })
+                                        putExtra(RecognizerIntent.EXTRA_PROMPT, tr("AI Voice Note", languageChoice))
+                                    }
+                                    runCatching { voiceInputLauncher.launch(voiceIntent) }
+                                },
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Icon(Icons.Default.Mic, contentDescription = null, tint = Color(0xFF2196F3))
+                                androidx.compose.foundation.layout.Spacer(Modifier.padding(horizontal = 4.dp))
+                                Text(tr("AI Voice Note", languageChoice), color = Color(0xFF183746))
+                            }
+                            androidx.compose.material3.TextButton(
+                                onClick = {
+                                    showCreateMenu = false
+                                    editingChecklist = null
+                                    checklistTitle = ""
+                                    checklistItems = ""
+                                    showChecklistEditor = true
+                                },
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Icon(Icons.Default.CheckBox, contentDescription = null, tint = Color(0xFF2196F3))
+                                androidx.compose.foundation.layout.Spacer(Modifier.padding(horizontal = 4.dp))
+                                Text(tr("Checklist", languageChoice), color = Color(0xFF183746))
+                            }
+                        }
+                    }
                 }
                 FloatingActionButton(onClick = { showCreateMenu = !showCreateMenu }, containerColor = Color(0xFF2196F3), contentColor = Color.White) {
                     Icon(if (showCreateMenu) Icons.Default.Close else Icons.Default.Add, contentDescription = if (showCreateMenu) tr("Close create menu", languageChoice) else tr("Create", languageChoice))
