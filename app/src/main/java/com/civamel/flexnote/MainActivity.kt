@@ -290,9 +290,19 @@ EditorTheme(36,"Alam",0x33000000,0,0,0xFFFFFFFF.toInt()),
 EditorTheme(41,"Kertas",0xFF845209.toInt(),0,0,0xFF1A1A1A.toInt()),
 EditorTheme(42,"Kertas",0xFFCCA982.toInt(),0,0,0xFF1A1A1A.toInt()),
 EditorTheme(43,"Kertas",0xFFCCA982.toInt(),0,0,0xFF1A1A1A.toInt()),
-EditorTheme(45,"Kertas",0xFF83682F.toInt(),0,0,0xFF1A1A1A.toInt())
+EditorTheme(45,"Kertas",0xFF83682F.toInt(),0,0,0xFF1A1A1A.toInt()),
+// Temporary visual themes; image assets can replace these placeholders later.
+EditorTheme(51,"Ramadan",0xFF176B55.toInt(),0xFFEAF4E7.toInt(),0xFFB8D7B4.toInt(),0xFF173D32.toInt()),
+EditorTheme(52,"Ramadan",0xFF245B86.toInt(),0xFFEAF2FA.toInt(),0xFFB8D4EA.toInt(),0xFF17334A.toInt()),
+EditorTheme(53,"Ramadan",0xFF7A5630.toInt(),0xFFF8EBDD.toInt(),0xFFE5CBAA.toInt(),0xFF49301D.toInt()),
+EditorTheme(61,"Acara Lainnya",0xFF563A72.toInt(),0xFFF0E8F7.toInt(),0xFFD7C2E8.toInt(),0xFF352044.toInt()),
+EditorTheme(62,"Acara Lainnya",0xFFB94C32.toInt(),0xFFFFEEE8.toInt(),0xFFF3C2B5.toInt(),0xFF4B2119.toInt()),
+EditorTheme(63,"Acara Lainnya",0xFF315A83.toInt(),0xFFEAF1F8.toInt(),0xFFC4D6E9.toInt(),0xFF20364D.toInt()),
+EditorTheme(71,"Latar Belakang",0xFF477B9B.toInt(),0xFFEAF4FA.toInt(),0xFFC6DFEC.toInt(),0xFF203B4A.toInt()),
+EditorTheme(72,"Latar Belakang",0xFF557A58.toInt(),0xFFEDF5EC.toInt(),0xFFC9DEC8.toInt(),0xFF243D26.toInt()),
+EditorTheme(73,"Latar Belakang",0xFF826D58.toInt(),0xFFF5EEE6.toInt(),0xFFE2D1BE.toInt(),0xFF433426.toInt())
 )
-private val editorThemeCategories = listOf("Warna","Arsitektur","Seni","Alam","Kertas")
+private val editorThemeCategories = listOf("Warna", "Ramadan", "Acara Lainnya", "Latar Belakang", "Arsitektur", "Seni", "Alam", "Kertas")
 
 private fun restoreBodyField(text: String, encodedSpans: String): TextFieldValue {
     val builder = AnnotatedString.Builder(text)
@@ -611,6 +621,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
     var showNoteColorPicker by remember { mutableStateOf(false) }
     var themeTargetChecklist by remember { mutableStateOf(false) }
     var themeCategory by remember { mutableStateOf("Warna") }
+    var themeDraftId by remember { mutableIntStateOf(2) }
     var noteThemeId by remember { mutableIntStateOf(2) }
     var noteHeaderColor by remember { mutableIntStateOf(0xFFFBAC47.toInt()) }
     var noteLineColor by remember { mutableIntStateOf(0xFFFFD369.toInt()) }
@@ -1963,55 +1974,111 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
 
 
     if (showNoteColorPicker) {
-        val activeThemeId = if (themeTargetChecklist) checklistThemeId else noteThemeId
+        val currentThemeId = if (themeTargetChecklist) checklistThemeId else noteThemeId
+        val draftTheme = editorThemes.firstOrNull { it.id == themeDraftId } ?: editorThemes.first { it.id == currentThemeId }
         val visibleThemes = editorThemes.filter { it.category == themeCategory }
+        val previewBackground = themePaperColor(draftTheme)
+        val previewText = readableTextColor(previewBackground)
+        val previewLine = themeRuleColor(previewBackground, draftTheme.header)
+        val headerText = readableTextColor(draftTheme.header)
+        val placeholderLabel = when (themeCategory) {
+            "Ramadan" -> "☾  ✦  Ramadan  ✦"
+            "Acara Lainnya" -> "✦  Tema acara  ✦"
+            "Latar Belakang" -> "▧  Pemandangan  ▧"
+            else -> "Pratinjau tema"
+        }
         Dialog(onDismissRequest = { showNoteColorPicker = false }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-            Box(modifier = Modifier.fillMaxSize(), contentAlignment = androidx.compose.ui.Alignment.BottomCenter) {
-                Column(modifier = Modifier.fillMaxWidth().height(273.dp).clip(RoundedCornerShape(topStart = 14.dp, topEnd = 14.dp)).background(Color.White)) {
-                    Row(modifier = Modifier.fillMaxWidth().height(56.dp).padding(start = 18.dp, end = 12.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                        Spacer(modifier = Modifier.weight(1f))
-                        Text("Theme & Color", fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF111111))
-                        Spacer(modifier = Modifier.weight(1f))
-                        IconButton(onClick = { showNoteColorPicker = false }, modifier = Modifier.size(40.dp)) { Icon(Icons.Default.Close, contentDescription = "Tutup", tint = Color(0xFF555555), modifier = Modifier.size(24.dp)) }
+            Column(
+                modifier = Modifier.fillMaxWidth().fillMaxHeight(0.86f)
+                    .clip(RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp))
+                    .background(Color(0xFFF8F9FB)).padding(bottom = 12.dp)
+            ) {
+                Row(modifier = Modifier.fillMaxWidth().height(56.dp).padding(start = 18.dp, end = 12.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                    Text("Tema & Warna", fontSize = 19.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF202124))
+                    Spacer(modifier = Modifier.weight(1f))
+                    IconButton(onClick = { showNoteColorPicker = false }, modifier = Modifier.size(40.dp)) {
+                        Icon(Icons.Default.Close, contentDescription = "Tutup", tint = Color(0xFF555555))
                     }
-                    Row(modifier = Modifier.fillMaxWidth().height(44.dp).horizontalScroll(rememberScrollState()), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                        editorThemeCategories.forEach { name ->
-                            Column(modifier = Modifier.width(72.dp).fillMaxHeight().clickable { themeCategory = name }, horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally, verticalArrangement = Arrangement.Bottom) {
-                                Box(modifier = Modifier.weight(1f), contentAlignment = androidx.compose.ui.Alignment.Center) { Text(name, fontSize = 13.sp, color = if (themeCategory == name) Color(0xFF777777) else Color(0xFFAAAAAA), maxLines = 1) }
-                                Box(modifier = Modifier.fillMaxWidth().height(2.dp).background(if (themeCategory == name) Color(0xFF2196F3) else Color.Transparent))
+                }
+                Row(modifier = Modifier.fillMaxWidth().height(48.dp).horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp),
+                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    editorThemeCategories.forEach { name ->
+                        val selectedCategory = themeCategory == name
+                        Surface(modifier = Modifier.clickable {
+                            themeCategory = name
+                            editorThemes.firstOrNull { it.category == name }?.let { themeDraftId = it.id }
+                        }, shape = RoundedCornerShape(20.dp), color = if (selectedCategory) Color(0xFF2196F3) else Color(0xFFE9EDF2)) {
+                            Text(name, modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp), fontSize = 12.sp,
+                                color = if (selectedCategory) Color.White else Color(0xFF59616B),
+                                fontWeight = if (selectedCategory) FontWeight.SemiBold else FontWeight.Normal, maxLines = 1)
+                        }
+                    }
+                }
+                Text(when (themeCategory) {
+                    "Ramadan" -> "Tema Ramadan • gambar sementara"
+                    "Acara Lainnya" -> "Tema acara • gambar sementara"
+                    "Latar Belakang" -> "Latar foto • gambar sementara"
+                    else -> "Pilih tampilan untuk catatan atau ceklis ini"
+                }, modifier = Modifier.padding(start = 18.dp, top = 10.dp, bottom = 8.dp), fontSize = 12.sp, color = Color(0xFF737B85))
+                Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).height(142.dp)
+                    .clip(RoundedCornerShape(12.dp)).background(Color(previewBackground))) {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        Box(modifier = Modifier.fillMaxWidth().height(34.dp).background(Color(draftTheme.header)).padding(horizontal = 12.dp),
+                            contentAlignment = androidx.compose.ui.Alignment.CenterStart) {
+                            Text(if (themeCategory == "Warna") "Flex Note" else placeholderLabel, color = Color(headerText), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                        }
+                        Column(modifier = Modifier.fillMaxWidth().weight(1f).padding(horizontal = 13.dp, vertical = 9.dp)) {
+                            Text("Judul catatan / ceklis", color = Color(draftTheme.text), fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                            Spacer(Modifier.height(7.dp))
+                            repeat(3) { HorizontalDivider(color = Color(previewLine), thickness = 1.dp); Spacer(Modifier.height(7.dp)) }
+                            Text("Contoh isi catatan", color = Color(previewText), fontSize = 11.sp)
+                        }
+                    }
+                }
+                Text("Pilih desain", modifier = Modifier.padding(start = 18.dp, top = 14.dp, bottom = 8.dp), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF343A40))
+                Row(modifier = Modifier.fillMaxWidth().weight(1f).horizontalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    visibleThemes.forEach { theme ->
+                        val selectedTheme = themeDraftId == theme.id
+                        val paper = themePaperColor(theme)
+                        val ink = readableTextColor(paper)
+                        val topLabel = when (theme.category) {
+                            "Ramadan" -> "☾ ✦"
+                            "Acara Lainnya" -> "✦ ✧"
+                            "Latar Belakang" -> "▧"
+                            else -> "Flex Note"
+                        }
+                        Column(modifier = Modifier.width(112.dp).height(164.dp).clip(RoundedCornerShape(10.dp))
+                            .border(if (selectedTheme) 2.dp else 1.dp, if (selectedTheme) Color(0xFF2196F3) else Color(0xFFD9DEE5), RoundedCornerShape(10.dp))
+                            .clickable { themeDraftId = theme.id }.background(Color(paper))) {
+                            Box(modifier = Modifier.fillMaxWidth().height(48.dp).background(Color(theme.header)), contentAlignment = androidx.compose.ui.Alignment.Center) {
+                                Text(topLabel, color = Color(readableTextColor(theme.header)), fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                            }
+                            Column(modifier = Modifier.fillMaxWidth().weight(1f).padding(8.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                                Text("Judul catatan", color = Color(theme.text), fontSize = 10.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                                repeat(3) { HorizontalDivider(color = Color(themeRuleColor(paper, theme.header)), thickness = 1.dp) }
+                                Spacer(Modifier.weight(1f))
+                                Text(if (selectedTheme) "✓ Dipilih" else "Pilih", color = if (selectedTheme) Color(0xFF1976D2) else Color(ink), fontSize = 10.sp)
                             }
                         }
                     }
-                    Row(modifier = Modifier.fillMaxWidth().weight(1f).horizontalScroll(rememberScrollState()).padding(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        visibleThemes.forEach { theme ->
-                            val selectedTheme = activeThemeId == theme.id
-                            val previewBackground = themePaperColor(theme)
-                            val previewText = readableTextColor(previewBackground)
-                            val previewLine = themeRuleColor(previewBackground, theme.header)
-                            val headerText = readableTextColor(theme.header)
-                            Column(modifier = Modifier.width(89.dp).height(143.dp).clip(RoundedCornerShape(8.dp))
-                                .border(if (selectedTheme) 2.dp else 1.dp, if (selectedTheme) Color(0xFF2196F3) else Color(0xFFE1E1E1), RoundedCornerShape(8.dp))
-                                .clickable {
-                                    if (themeTargetChecklist) {
-                                        checklistThemeId = theme.id; checklistColor = previewBackground; checklistHeaderColor = theme.header
-                                        checklistLineColor = previewLine; checklistTextColor = previewText
-                                    } else {
-                                        noteThemeId = theme.id; noteColor = previewBackground; noteHeaderColor = theme.header
-                                        noteLineColor = previewLine; noteTextColor = previewText
-                                    }
-                                    showNoteColorPicker = false
-                                }) {
-                                Row(modifier = Modifier.fillMaxWidth().height(18.dp).background(Color(theme.header)).padding(horizontal = 5.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                                    Text("‹", color = Color(headerText), fontSize = 11.sp); Spacer(modifier = Modifier.weight(1f))
-                                    Text("Flex Note", color = Color(headerText), fontSize = 5.sp); Spacer(modifier = Modifier.weight(1f)); Text("•••", color = Color(headerText), fontSize = 5.sp)
-                                }
-                                Column(modifier = Modifier.weight(1f).fillMaxWidth().background(Color(previewBackground)).padding(horizontal = 7.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                                    Text("Edit judul", fontSize = 7.sp, color = Color(theme.text), fontWeight = FontWeight.SemiBold, maxLines = 1)
-                                    repeat(7) { HorizontalDivider(color = Color(if (theme.line == 0) 0xFFE8DCCB.toInt() else theme.line), thickness = 0.5.dp) }
-                                }
-                            }
+                }
+                Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    OutlinedButton(onClick = { showNoteColorPicker = false }, modifier = Modifier.weight(1f).height(46.dp)) { Text("BATAL") }
+                    Button(onClick = {
+                        val chosen = editorThemes.firstOrNull { it.id == themeDraftId } ?: draftTheme
+                        val paper = themePaperColor(chosen)
+                        val line = themeRuleColor(paper, chosen.header)
+                        val ink = readableTextColor(paper)
+                        if (themeTargetChecklist) {
+                            checklistThemeId = chosen.id; checklistColor = paper; checklistHeaderColor = chosen.header
+                            checklistLineColor = line; checklistTextColor = ink
+                        } else {
+                            noteThemeId = chosen.id; noteColor = paper; noteHeaderColor = chosen.header
+                            noteLineColor = line; noteTextColor = ink
                         }
-                    }
+                        showNoteColorPicker = false
+                    }, modifier = Modifier.weight(1.3f).height(46.dp)) { Text("MENERAPKAN") }
                 }
             }
         }
@@ -2370,7 +2437,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         horizontalArrangement = Arrangement.SpaceEvenly,
                         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
                     ) {
-                        IconButton(onClick = { themeTargetChecklist = true; themeCategory = "Warna"; showNoteColorPicker = true }, modifier = Modifier.size(36.dp)) { Icon(Icons.Default.Palette, contentDescription = "Theme & Color", tint = Color(checklistHeaderColor)) }
+                        IconButton(onClick = { themeTargetChecklist = true; themeCategory = "Warna"; themeDraftId = checklistThemeId; showNoteColorPicker = true }, modifier = Modifier.size(36.dp)) { Icon(Icons.Default.Palette, contentDescription = "Theme & Color", tint = Color(checklistHeaderColor)) }
                         IconButton(onClick = { checklistItems = if (checklistItems.isBlank()) "[ ] " else checklistItems + "\n[ ] " }, modifier = Modifier.size(36.dp)) {
                             Icon(Icons.Default.CheckBox, contentDescription = "Checklist item", tint = Color(0xFF676F91))
                         }
@@ -2576,7 +2643,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         horizontalArrangement = Arrangement.SpaceEvenly,
                         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
                     ) {
-                        IconButton(onClick = { themeTargetChecklist = false; themeCategory = "Warna"; showNoteColorPicker = true }, modifier = Modifier.size(36.dp)) { Icon(Icons.Default.Palette, contentDescription = "Theme & Color", tint = Color(noteHeaderColor)) }
+                        IconButton(onClick = { themeTargetChecklist = false; themeCategory = "Warna"; themeDraftId = noteThemeId; showNoteColorPicker = true }, modifier = Modifier.size(36.dp)) { Icon(Icons.Default.Palette, contentDescription = "Theme & Color", tint = Color(noteHeaderColor)) }
                         IconButton(onClick = { insertAtBodyCursor("\n") }, modifier = Modifier.size(36.dp)) { Icon(Icons.Default.KeyboardReturn, contentDescription = "New line", tint = Color(0xFF676F91)) }
                         IconButton(onClick = { insertAtBodyCursor("\n• ") }, modifier = Modifier.size(36.dp)) { Image(painter = painterResource(R.drawable.fly_text_bullet), contentDescription = "Bulleted list", modifier = Modifier.size(22.dp)) }
                         IconButton(onClick = { insertAtBodyCursor("\n1. ") }, modifier = Modifier.size(36.dp)) { Image(painter = painterResource(R.drawable.fly_text_numbered), contentDescription = "Numbered list", modifier = Modifier.size(22.dp)) }
