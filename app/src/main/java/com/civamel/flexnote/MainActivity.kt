@@ -1449,19 +1449,19 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                                 if (isNote) Icons.Default.NoteAdd else Icons.Default.CheckBox,
                                                 contentDescription = if (isNote) tr("Note", languageChoice) else tr("Checklist", languageChoice),
                                                 modifier = Modifier.size(23.dp),
-                                                tint = if (isNote) Color(0xFF8B654B) else Color(0xFF39765D)
+                                                tint = Color(cardTextColor)
                                             )
                                             Text(
                                                 if (isNote) tr("Note", languageChoice) else tr("Checklist", languageChoice),
                                                 modifier = Modifier.padding(start = 6.dp).weight(1f),
                                                 style = TextStyle(fontSize = 10.sp, fontWeight = FontWeight.Medium),
-                                                color = Color(0xFF77716B),
+                                                color = Color(cardTextColor),
                                                 maxLines = 1
                                             )
                                             Box {
                                                 var showHomeItemMenu by remember(item) { mutableStateOf(false) }
                                                 IconButton(onClick = { showHomeItemMenu = true }, modifier = Modifier.size(32.dp)) {
-                                                    Icon(Icons.Default.MoreVert, contentDescription = "More", tint = Color(0xFF77716B), modifier = Modifier.size(18.dp))
+                                                    Icon(Icons.Default.MoreVert, contentDescription = "More", tint = Color(cardTextColor), modifier = Modifier.size(18.dp))
                                                 }
                                                 DropdownMenu(expanded = showHomeItemMenu, onDismissRequest = { showHomeItemMenu = false }) {
                                                     if (item is NoteEntity) {
@@ -1518,7 +1518,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                             cardTitle,
                                             modifier = Modifier.padding(top = 1.dp),
                                             style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.SemiBold),
-                                            color = Color(0xFF242424),
+                                            color = Color(cardTextColor),
                                             maxLines = 1
                                         )
                                         val preview = when (item) {
@@ -1533,7 +1533,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                                 maxLines = 2,
                                                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                                                 style = TextStyle(fontSize = 10.sp, lineHeight = 12.sp),
-                                                color = Color(0xFF565656)
+                                                color = Color(cardTextColor)
                                             )
                                         }
                                         Spacer(modifier = Modifier.weight(1f))
@@ -1545,7 +1545,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                         Text(
                                             java.text.SimpleDateFormat("dd/MM/yyyy", java.util.Locale.getDefault()).format(java.util.Date(updatedAt)),
                                             modifier = Modifier.align(androidx.compose.ui.Alignment.End),
-                                            color = Color(0xFF686868),
+                                            color = Color(cardTextColor),
                                             style = TextStyle(fontSize = 9.sp)
                                         )
                                         }
