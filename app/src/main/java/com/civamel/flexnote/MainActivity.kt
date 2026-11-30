@@ -1255,6 +1255,15 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                                     noteMenuId = -1
                                                 })
                                                 DropdownMenuItem(
+                                                    text = { Text("Export PDF") },
+                                                    onClick = {
+                                                        pendingPdfExport = note.title to note.body
+                                                        val fileName = (note.title.ifBlank { "FlexNote" }.replace(Regex("[^A-Za-z0-9 _-]"), "").take(48).ifBlank { "FlexNote" }) + ".pdf"
+                                                        pdfExportLauncher.launch(fileName)
+                                                        noteMenuId = -1
+                                                    }
+                                                )
+                                                DropdownMenuItem(
                                                     text = { Text("Pindahkan ke Sampah") },
                                                     leadingIcon = { Icon(Icons.Default.DeleteOutline, contentDescription = null, tint = Color(0xFFB45D4A)) },
                                                     onClick = { noteMenuId = -1; pendingDeleteNote = note }
@@ -1344,6 +1353,16 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                                             putExtra(Intent.EXTRA_TEXT, sharedText)
                                                         }
                                                         context.startActivity(Intent.createChooser(sendIntent, tr("Share", languageChoice)))
+                                                    }
+                                                )
+                                                DropdownMenuItem(
+                                                    text = { Text("Export PDF") },
+                                                    onClick = {
+                                                        showChecklistOptions = false
+                                                        val pdfBody = list.items.lines().joinToString("\n") { if (it.startsWith("✓ ")) "[x] ${it.removePrefix("✓ ")}" else "[ ] $it" }
+                                                        pendingPdfExport = list.title to pdfBody
+                                                        val fileName = (list.title.ifBlank { "Checklist" }.replace(Regex("[^A-Za-z0-9 _-]"), "").take(48).ifBlank { "Checklist" }) + ".pdf"
+                                                        pdfExportLauncher.launch(fileName)
                                                     }
                                                 )
                                                 DropdownMenuItem(
@@ -1880,6 +1899,23 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                             putExtra(Intent.EXTRA_TEXT, "${checklistTitle.ifBlank { "Untitled checklist" }}\n\n$checklistItems")
                                         }
                                         context.startActivity(Intent.createChooser(sendIntent, tr("Share", languageChoice)))
+                                        checklistEditorMenuExpanded = false
+                                    }
+                                )
+                                DropdownMenuItem(
+                                    text = { Text("Export PDF") },
+                                    onClick = {
+                                        val pdfBody = checklistItems.lines().joinToString("\n") { line ->
+                                            when {
+                                                line.startsWith("[x] ", ignoreCase = true) -> "[x] ${line.substring(4)}"
+                                                line.startsWith("✓ ") -> "[x] ${line.removePrefix("✓ ")}"
+                                                line.startsWith("[ ] ") -> "[ ] ${line.substring(4)}"
+                                                else -> "[ ] $line"
+                                            }
+                                        }
+                                        pendingPdfExport = checklistTitle to pdfBody
+                                        val fileName = (checklistTitle.ifBlank { "Checklist" }.replace(Regex("[^A-Za-z0-9 _-]"), "").take(48).ifBlank { "Checklist" }) + ".pdf"
+                                        pdfExportLauncher.launch(fileName)
                                         checklistEditorMenuExpanded = false
                                     }
                                 )
