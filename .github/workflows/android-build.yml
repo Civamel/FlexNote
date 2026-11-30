@@ -33,12 +33,14 @@ jobs:
         with:
           gradle-version: "8.9"
 
-      - name: Assemble debug APK
-        run: gradle --no-daemon :app:assembleDebug
+      - name: Build debug APK and release bundle
+        run: gradle --no-daemon :app:assembleDebug :app:bundleRelease
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: FlexNote-debug
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: FlexNote-builds
+          path: |
+            app/build/outputs/apk/debug/app-debug.apk
+            app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
