@@ -18,6 +18,13 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.CloudDone
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -237,6 +244,8 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
     var showLanguagePicker by remember { mutableStateOf(false) }
     var showNavigationMenu by remember { mutableStateOf(false) }
     var showCreateMenu by remember { mutableStateOf(false) }
+    var searchExpanded by remember { mutableStateOf(false) }
+    var homeOverflow by remember { mutableStateOf(false) }
     val languages = listOf("English", "Indonesian", "Spanish", "French", "German", "Portuguese", "Italian", "Japanese", "Korean", "Chinese", "Arabic", "Hindi", "Turkish", "Russian", "Dutch", "Thai", "Vietnamese", "Bengali", "Urdu", "Polish")
     var languageChoice by remember { mutableIntStateOf(context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE).getInt("language_choice", 0).coerceIn(0, 19)) }
     val items = listOf(
@@ -297,26 +306,27 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Flex Note", color = Color.White) },
-                colors = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color(0xFF2196F3),
-                    titleContentColor = Color.White,
-                    navigationIconContentColor = Color.White,
-                    actionIconContentColor = Color.White
-                ),
+                title = { Text("Flex Note", color = Color.White, style = MaterialTheme.typography.headlineSmall) },
+                colors = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(containerColor = Color(0xFF2196F3), titleContentColor = Color.White, navigationIconContentColor = Color.White, actionIconContentColor = Color.White),
                 navigationIcon = {
                     androidx.compose.foundation.layout.Box {
-                        IconButton(onClick = { showNavigationMenu = true }) {
-                            Icon(Icons.Default.Menu, contentDescription = tr("Open navigation menu", languageChoice))
-                        }
+                        IconButton(onClick = { showNavigationMenu = true }) { Icon(Icons.Default.Menu, contentDescription = tr("Open navigation menu", languageChoice)) }
                         DropdownMenu(expanded = showNavigationMenu, onDismissRequest = { showNavigationMenu = false }) {
                             items.forEachIndexed { index, item ->
-                                DropdownMenuItem(
-                                    text = { Text(item.label) },
-                                    leadingIcon = { Icon(item.icon, contentDescription = null) },
-                                    onClick = { selected = index; showNavigationMenu = false; showArchived = false; showCreateMenu = false }
-                                )
+                                DropdownMenuItem(text = { Text(item.label) }, leadingIcon = { Icon(item.icon, contentDescription = null) }, onClick = { selected = index; showNavigationMenu = false; showArchived = false; showCreateMenu = false })
                             }
+                        }
+                    }
+                },
+                actions = {
+                    IconButton(onClick = { searchExpanded = !searchExpanded; if (!searchExpanded) noteSearch = "" }) { Icon(Icons.Default.Search, contentDescription = tr("Search notes", languageChoice), tint = Color.White) }
+                    IconButton(onClick = { selected = 3 }) { Icon(Icons.Default.CloudDone, contentDescription = "Local storage", tint = Color.White) }
+                    IconButton(onClick = { selected = 2 }) { Icon(Icons.Default.Palette, contentDescription = tr("Themes", languageChoice), tint = Color.White) }
+                    androidx.compose.foundation.layout.Box {
+                        IconButton(onClick = { homeOverflow = true }) { Icon(Icons.Default.MoreVert, contentDescription = "More", tint = Color.White) }
+                        DropdownMenu(expanded = homeOverflow, onDismissRequest = { homeOverflow = false }) {
+                            DropdownMenuItem(text = { Text(tr("Archive", languageChoice)) }, onClick = { showArchived = true; homeOverflow = false })
+                            DropdownMenuItem(text = { Text(tr("Settings", languageChoice)) }, onClick = { selected = 3; homeOverflow = false })
                         }
                     }
                 }
@@ -382,30 +392,45 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
             modifier = Modifier.fillMaxSize().background(themeColors[themeChoice]).padding(padding).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text(
-                text = when (selected) {
-                    0 -> tr("Your notes", languageChoice)
-                    1 -> tr("Your checklists", languageChoice)
-                    2 -> tr("Choose your style", languageChoice)
-                    else -> tr("Settings", languageChoice)
-                },
-                style = MaterialTheme.typography.headlineSmall
-            )
+            if (selected != 0) {
+                Text(
+                    text = when (selected) {
+                        1 -> tr("Your checklists", languageChoice)
+                        2 -> tr("Choose your style", languageChoice)
+                        else -> tr("Settings", languageChoice)
+                    },
+                    style = MaterialTheme.typography.headlineSmall
+                )
+            }
             when (selected) {
                 0 -> {
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) { 
-                        TextButton(onClick = { showArchived = false }) { Text(tr("Notes", languageChoice)) } 
-                        TextButton(onClick = { showArchived = true }) { Text(tr("Archive", languageChoice)) } 
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                        listOf("All", "Pekerjaan", "Pribadi").forEach { categoryName ->
+                            val active = selectedCategory == categoryName
+                            androidx.compose.material3.Surface(
+                                modifier = Modifier.weight(1f).clickable { selectedCategory = categoryName },
+                                shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp),
+                                color = if (active) Color(0xFF2196F3) else Color(0xFFF0F1F3)
+                            ) {
+                                Text(if (categoryName == "All") "Semua" else categoryName, modifier = Modifier.padding(horizontal = 6.dp, vertical = 10.dp), color = if (active) Color.White else Color(0xFF8C9095), textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 1)
+                            }
+                        }
+                        IconButton(onClick = { selected = 3 }) { Icon(Icons.Default.Edit, contentDescription = "Edit categories", tint = Color(0xFF8C9095)) }
                     }
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        categories.forEach { categoryName ->
-                            TextButton(onClick = { selectedCategory = categoryName }) { Text(if (selectedCategory == categoryName) "• $categoryName" else categoryName) }
+                    if (searchExpanded) OutlinedTextField(value = noteSearch, onValueChange = { noteSearch = it }, label = { Text(tr("Search notes", languageChoice)) }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                    Card(modifier = Modifier.fillMaxWidth(), shape = androidx.compose.foundation.shape.RoundedCornerShape(22.dp), colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = Color(0xFFF0F7FD))) {
+                        Row(modifier = Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                            Icon(Icons.Default.CloudDone, contentDescription = null, tint = Color(0xFFF39A43), modifier = Modifier.size(34.dp))
+                            Column(modifier = Modifier.weight(1f).padding(start = 12.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                Text("Catatan tersimpan", style = MaterialTheme.typography.titleMedium, color = Color(0xFF20242A))
+                                Text("Catatan Anda tersimpan di perangkat ini.", style = MaterialTheme.typography.bodySmall, color = Color(0xFF858B92))
+                            }
+                            TextButton(onClick = { selected = 3 }) { Text("Info", color = Color(0xFFFFA43A)) }
                         }
                     }
-                    OutlinedTextField(value = noteSearch, onValueChange = { noteSearch = it }, label = { Text(tr("Search notes", languageChoice)) }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TextButton(onClick = { sortAlphabetically = false }) { Text(if (!sortAlphabetically) "• ${tr("Recent / pinned", languageChoice)}" else tr("Recent / pinned", languageChoice)) }
-                        TextButton(onClick = { sortAlphabetically = true }) { Text(if (sortAlphabetically) "• A–Z" else "A–Z") }
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                        TextButton(onClick = { showArchived = !showArchived }) { Text(if (showArchived) tr("Notes", languageChoice) else tr("Archive", languageChoice)) }
+                        TextButton(onClick = { sortAlphabetically = !sortAlphabetically }) { Text(if (sortAlphabetically) "A–Z" else "Terbaru") }
                     }
                     if (filteredNotes.isEmpty()) {
                         Text(if (showArchived) tr("No archived notes.", languageChoice) else if (noteSearch.isBlank()) tr("No notes yet. Tap + to create your first note.", languageChoice) else tr("No matching notes found.", languageChoice))
