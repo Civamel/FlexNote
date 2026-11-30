@@ -156,7 +156,8 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) { 
                         TextButton(onClick = { showArchived = false }) { Text("Notes") } 
                         TextButton(onClick = { showArchived = true }) { Text("Archive") } 
-                    }\n                    OutlinedTextField(value = noteSearch, onValueChange = { noteSearch = it }, label = { Text("Search notes") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                    }
+                    OutlinedTextField(value = noteSearch, onValueChange = { noteSearch = it }, label = { Text("Search notes") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
                     if (filteredNotes.isEmpty()) {
                         Text(if (showArchived) "No archived notes." else if (noteSearch.isBlank()) "No notes yet. Tap + to create your first note." else "No matching notes found.")
                     } else {
