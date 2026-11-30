@@ -9,5 +9,6 @@ data class ChecklistEntity(
     val title: String,
     // Each line stores one item; prefix "✓ " means checked.
     val items: String,
-    val updatedAt: Long = System.currentTimeMillis()
+    val updatedAt: Long = System.currentTimeMillis(),
+    val isDeleted: Boolean = false
 )
