@@ -243,7 +243,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                 navigationIcon = {
                     androidx.compose.foundation.layout.Box {
                         IconButton(onClick = { showNavigationMenu = true }) {
-                            Icon(Icons.Default.Menu, contentDescription = "Open navigation menu")
+                            Icon(Icons.Default.Menu, contentDescription = tr("Open navigation menu", languageChoice))
                         }
                         DropdownMenu(expanded = showNavigationMenu, onDismissRequest = { showNavigationMenu = false }) {
                             items.forEachIndexed { index, item ->
@@ -288,7 +288,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     )
                 }
                 FloatingActionButton(onClick = { showCreateMenu = !showCreateMenu }) {
-                    Icon(if (showCreateMenu) Icons.Default.Delete else Icons.Default.Add, contentDescription = if (showCreateMenu) "Close create menu" else "Create")
+                    Icon(if (showCreateMenu) Icons.Default.Delete else Icons.Default.Add, contentDescription = if (showCreateMenu) tr("Close create menu", languageChoice) else tr("Create", languageChoice))
                 }
             }
         }
@@ -309,7 +309,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
             when (selected) {
                 0 -> {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) { 
-                        TextButton(onClick = { showArchived = false }) { Text("Notes") } 
+                        TextButton(onClick = { showArchived = false }) { Text(tr("Notes", languageChoice)) } 
                         TextButton(onClick = { showArchived = true }) { Text(tr("Archive", languageChoice)) } 
                     }
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -319,7 +319,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     }
                     OutlinedTextField(value = noteSearch, onValueChange = { noteSearch = it }, label = { Text(tr("Search notes", languageChoice)) }, modifier = Modifier.fillMaxWidth(), singleLine = true)
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TextButton(onClick = { sortAlphabetically = false }) { Text(if (!sortAlphabetically) "• Recent / pinned" else "Recent / pinned") }
+                        TextButton(onClick = { sortAlphabetically = false }) { Text(if (!sortAlphabetically) "• ${tr("Recent / pinned", languageChoice)}" else tr("Recent / pinned", languageChoice)) }
                         TextButton(onClick = { sortAlphabetically = true }) { Text(if (sortAlphabetically) "• A–Z" else "A–Z") }
                     }
                     if (filteredNotes.isEmpty()) {
@@ -333,16 +333,16 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                     horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
                                     Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                        Text(note.title.ifBlank { "Untitled note" }, style = MaterialTheme.typography.titleMedium)
-                                        Text("Kategori: ${note.category}", style = MaterialTheme.typography.labelSmall)
+                                        Text(note.title.ifBlank { tr("Untitled note", languageChoice) }, style = MaterialTheme.typography.titleMedium)
+                                        Text("${tr("Category", languageChoice)}: ${note.category}", style = MaterialTheme.typography.labelSmall)
                                         if (note.body.isNotBlank()) {
                                             Text(note.body, maxLines = 3, style = MaterialTheme.typography.bodyMedium)
                                         }
                                     }
                                     TextButton(onClick = {
                                         val sharedText = buildString {
-                                            append(note.title.ifBlank { "Untitled note" })
-                                            append("\nCategory: ")
+                                            append(note.title.ifBlank { tr("Untitled note", languageChoice) })
+                                            append("\n${tr("Category", languageChoice)}: ")
                                             append(note.category)
                                             if (note.body.isNotBlank()) {
                                                 append("\n\n")
@@ -353,7 +353,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                             type = "text/plain"
                                             putExtra(Intent.EXTRA_TEXT, sharedText)
                                         }
-                                        context.startActivity(Intent.createChooser(sendIntent, "Share note"))
+                                        context.startActivity(Intent.createChooser(sendIntent, tr("Share", languageChoice)))
                                     }) { Text(tr("Share", languageChoice)) }
                                     TextButton(onClick = {
                                         scope.launch {
@@ -387,10 +387,10 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                             Card(modifier = Modifier.fillMaxWidth()) {
                                 Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                     Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
-                                        Text(list.title.ifBlank { "Untitled checklist" }, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                                        Text(list.title.ifBlank { tr("Untitled checklist", languageChoice) }, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                                         TextButton(onClick = {
                                             val sharedText = buildString {
-                                                append(list.title.ifBlank { "Untitled checklist" })
+                                                append(list.title.ifBlank { tr("Untitled checklist", languageChoice) })
                                                 append("\n\n")
                                                 append(list.items.lines().joinToString("\n") { if (it.startsWith("✓ ")) "[x] ${it.removePrefix("✓ ")}" else "[ ] $it" })
                                             }
@@ -398,7 +398,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                                 type = "text/plain"
                                                 putExtra(Intent.EXTRA_TEXT, sharedText)
                                             }
-                                            context.startActivity(Intent.createChooser(sendIntent, "Share checklist"))
+                                            context.startActivity(Intent.createChooser(sendIntent, tr("Share", languageChoice)))
                                         }) { Text("Share") }
                                         TextButton(onClick = { editingChecklist = list; checklistTitle = list.title; checklistItems = list.items.lines().joinToString("\n") { if (it.startsWith("✓ ")) "[x] ${it.removePrefix("✓ ")}" else "[ ] $it" }; showChecklistEditor = true }) { Text(tr("Edit", languageChoice)) }
                                         IconButton(onClick = { pendingDeleteChecklist = list }) {
@@ -407,7 +407,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                     }
                                     val checklistLines = list.items.lines().filter { it.isNotBlank() }
                                     val completedCount = checklistLines.count { it.startsWith("✓ ") }
-                                    Text("$completedCount / ${checklistLines.size} completed", style = MaterialTheme.typography.labelMedium)
+                                    Text("$completedCount / ${checklistLines.size} ${tr("completed", languageChoice)}", style = MaterialTheme.typography.labelMedium)
                                     if (checklistLines.isNotEmpty()) {
                                         TextButton(onClick = {
                                             val markAll = completedCount < checklistLines.size
@@ -467,11 +467,11 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                 }
                 else -> {
                     Text("Flex Note – Smart Notepad", style = MaterialTheme.typography.titleLarge)
-                    Text("A simple space for notes, ideas, and checklists.")
+                    Text(tr("A simple space for notes, ideas, and checklists.", languageChoice))
                     Card(modifier = Modifier.fillMaxWidth()) {
                         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(tr("Your data", languageChoice), style = MaterialTheme.typography.titleMedium)
-                            Text("Notes and checklists are stored locally on this device. They remain available when you reopen the app.")
+                            Text(tr("Notes and checklists are stored locally on this device. They remain available when you reopen the app.", languageChoice))
                         }
                     }
                     Card(modifier = Modifier.fillMaxWidth()) {
@@ -484,14 +484,14 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     Card(modifier = Modifier.fillMaxWidth()) {
                         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(tr("Appearance", languageChoice), style = MaterialTheme.typography.titleMedium)
-                            Text("Current theme: ${themeNames[themeChoice]}")
+                            Text("${tr("Current theme", languageChoice)}: ${themeNames[themeChoice]}")
                             TextButton(onClick = { selected = 2 }) { Text(tr("Change theme", languageChoice)) }
                         }
                     }
                     Card(modifier = Modifier.fillMaxWidth()) {
                         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text(tr("About Flex Note", languageChoice), style = MaterialTheme.typography.titleMedium)
-                            Text("Organize everyday thoughts with notes, categories, archives, and checklists.")
+                            Text(tr("Organize everyday thoughts with notes, categories, archives, and checklists.", languageChoice))
                             Text("Version 1.0")
                         }
                     }
@@ -503,7 +503,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
     if (showLanguagePicker) {
         AlertDialog(
             onDismissRequest = { showLanguagePicker = false },
-            title = { Text("Choose language") },
+            title = { Text(tr("Choose language", languageChoice)) },
             text = {
                 LazyColumn {
                     items(languages) { language ->
@@ -525,24 +525,24 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
     if (pendingDeleteNote != null) {
         AlertDialog(
             onDismissRequest = { pendingDeleteNote = null },
-            title = { Text("Delete note?") },
-            text = { Text("This note will be permanently deleted.") },
+            title = { Text(tr("Delete note?", languageChoice)) },
+            text = { Text(tr("This note will be permanently deleted.", languageChoice)) },
             confirmButton = {
                 Button(onClick = {
                     val noteToDelete = pendingDeleteNote
                     pendingDeleteNote = null
                     if (noteToDelete != null) scope.launch { dao.delete(noteToDelete) }
-                }) { Text("Delete") }
+                }) { Text(tr("Delete", languageChoice)) }
             },
-            dismissButton = { TextButton(onClick = { pendingDeleteNote = null }) { Text("Cancel") } }
+            dismissButton = { TextButton(onClick = { pendingDeleteNote = null }) { Text(tr("Cancel", languageChoice)) } }
         )
     }
 
     if (pendingDeleteChecklist != null) {
         AlertDialog(
             onDismissRequest = { pendingDeleteChecklist = null },
-            title = { Text("Delete checklist?") },
-            text = { Text("This checklist will be permanently deleted.") },
+            title = { Text(tr("Delete checklist?", languageChoice)) },
+            text = { Text(tr("This checklist will be permanently deleted.", languageChoice)) },
             confirmButton = {
                 Button(onClick = {
                     val checklistToDelete = pendingDeleteChecklist
@@ -550,18 +550,18 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     if (checklistToDelete != null) scope.launch { checklistDao.delete(checklistToDelete) }
                 }) { Text("Delete") }
             },
-            dismissButton = { TextButton(onClick = { pendingDeleteChecklist = null }) { Text("Cancel") } }
+            dismissButton = { TextButton(onClick = { pendingDeleteChecklist = null }) { Text(tr("Cancel", languageChoice)) } }
         )
     }
 
     if (showChecklistEditor) {
         AlertDialog(
             onDismissRequest = { showChecklistEditor = false },
-            title = { Text(if (editingChecklist == null) "New checklist" else "Edit checklist") },
+            title = { Text(if (editingChecklist == null) tr("New checklist", languageChoice) else tr("Edit checklist", languageChoice)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    OutlinedTextField(value = checklistTitle, onValueChange = { checklistTitle = it }, label = { Text("Title") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-                    OutlinedTextField(value = checklistItems, onValueChange = { checklistItems = it }, label = { Text("Items (one per line)") }, modifier = Modifier.fillMaxWidth(), minLines = 4)
+                    OutlinedTextField(value = checklistTitle, onValueChange = { checklistTitle = it }, label = { Text(tr("Title", languageChoice)) }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                    OutlinedTextField(value = checklistItems, onValueChange = { checklistItems = it }, label = { Text(tr("Items (one per line)", languageChoice)) }, modifier = Modifier.fillMaxWidth(), minLines = 4)
                 }
             },
             confirmButton = {
@@ -574,16 +574,16 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     }
                     editingChecklist = null
                     showChecklistEditor = false
-                }) { Text("Save") }
+                }) { Text(tr("Save", languageChoice)) }
             },
-            dismissButton = { TextButton(onClick = { editingChecklist = null; showChecklistEditor = false }) { Text("Cancel") } }
+            dismissButton = { TextButton(onClick = { editingChecklist = null; showChecklistEditor = false }) { Text(tr("Cancel", languageChoice)) } }
         )
     }
 
     if (showEditor) {
         AlertDialog(
             onDismissRequest = { showEditor = false },
-            title = { Text(if (editing == null) "New note" else "Edit note") },
+            title = { Text(if (editing == null) tr("New note", languageChoice) else tr("Edit note", languageChoice)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     OutlinedTextField(
@@ -596,19 +596,19 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     OutlinedTextField(
                         value = category,
                         onValueChange = { category = it },
-                        label = { Text("Category (e.g. Work, Personal, Ideas)") },
+                        label = { Text(tr("Category (e.g. Work, Personal, Ideas)", languageChoice)) },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true
                     )
                     OutlinedTextField(
                         value = body,
                         onValueChange = { body = it },
-                        label = { Text("Write a note…") },
+                        label = { Text(tr("Write a note…", languageChoice)) },
                         modifier = Modifier.fillMaxWidth(),
                         minLines = 4
                     )
                     Text(
-                        "${body.length} characters · ${body.trim().let { if (it.isBlank()) 0 else it.split(Regex("\\s+")).size }} words",
+                        "${body.length} ${tr("characters", languageChoice)} · ${body.trim().let { if (it.isBlank()) 0 else it.split(Regex("\\s+")).size }} ${tr("words", languageChoice)}",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -625,10 +625,10 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         }
                     }
                     showEditor = false
-                }) { Text("Save") }
+                }) { Text(tr("Save", languageChoice)) }
             },
             dismissButton = {
-                TextButton(onClick = { showEditor = false }) { Text("Cancel") }
+                TextButton(onClick = { showEditor = false }) { Text(tr("Cancel", languageChoice)) }
             }
         )
     }
