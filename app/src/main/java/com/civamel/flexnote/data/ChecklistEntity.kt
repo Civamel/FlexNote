@@ -1,5 +1,6 @@
 package com.civamel.flexnote.data
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
@@ -10,5 +11,5 @@ data class ChecklistEntity(
     // Each line stores one item; prefix "✓ " means checked.
     val items: String,
     val updatedAt: Long = System.currentTimeMillis(),
-    val isDeleted: Boolean = false
+    @ColumnInfo(defaultValue = "0") val isDeleted: Boolean = false
 )
