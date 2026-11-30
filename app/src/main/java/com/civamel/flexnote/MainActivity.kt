@@ -893,20 +893,20 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                 drawerContainerColor = Color.White
             ) {
                 Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-                    Column(modifier = Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Card(
                             modifier = Modifier.fillMaxWidth(),
-                            shape = androidx.compose.foundation.shape.RoundedCornerShape(22.dp),
+                            shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp),
                             colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = Color(0xFFF3F6F9))
                         ) {
-                            Column(modifier = Modifier.fillMaxWidth().padding(18.dp), horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
+                            Column(modifier = Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
                                 Text("Flex Note", color = Color(0xFF9A6A45), style = MaterialTheme.typography.headlineMedium)
                                 Text("Catatan, ide, dan daftar dalam satu tempat", color = Color(0xFF6F7780), style = MaterialTheme.typography.bodySmall)
                             }
                         }
                         Card(
                             modifier = Modifier.fillMaxWidth(),
-                            shape = androidx.compose.foundation.shape.RoundedCornerShape(22.dp),
+                            shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp),
                             colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = Color(0xFFFFA044))
                         ) {
                             Row(modifier = Modifier.padding(16.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
@@ -1134,13 +1134,13 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                             items(categories) { categoryName ->
                                 val active = selectedCategory == categoryName
                                 androidx.compose.material3.Surface(
-                                    modifier = Modifier.clickable { selectedCategory = categoryName },
-                                    shape = androidx.compose.foundation.shape.RoundedCornerShape(22.dp),
+                                    modifier = Modifier.height(36.dp).clickable { selectedCategory = categoryName },
+                                    shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp),
                                     color = if (active) Color(0xFF9A6A45) else Color(0xFFE9DED2)
                                 ) {
                                     Text(
                                         if (categoryName == "All") "Semua" else categoryName,
-                                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                                        modifier = Modifier.padding(horizontal = 12.dp),
                                         color = if (active) Color.White else Color(0xFF78685B),
                                         style = MaterialTheme.typography.labelLarge,
                                         maxLines = 1
@@ -1177,12 +1177,12 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
                     ) {
                         androidx.compose.material3.Surface(
-                            modifier = Modifier.clickable { showArchived = !showArchived },
-                            shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp),
+                            modifier = Modifier.height(34.dp).clickable { showArchived = !showArchived },
+                            shape = androidx.compose.foundation.shape.RoundedCornerShape(17.dp),
                             color = if (showArchived) Color(0xFF9A6A45) else Color(0xFFE9DED2)
                         ) {
                             Row(
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                                modifier = Modifier.padding(horizontal = 12.dp),
                                 verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(5.dp)
                             ) {
@@ -1200,13 +1200,13 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                             }
                         }
                         androidx.compose.material3.Surface(
-                            modifier = Modifier.clickable { sortAlphabetically = !sortAlphabetically },
-                            shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp),
+                            modifier = Modifier.height(34.dp).clickable { sortAlphabetically = !sortAlphabetically },
+                            shape = androidx.compose.foundation.shape.RoundedCornerShape(17.dp),
                             color = Color(0xFFE9DED2)
                         ) {
                             Text(
                                 if (sortAlphabetically) "A–Z" else "Terbaru",
-                                modifier = Modifier.padding(horizontal = 13.dp, vertical = 7.dp),
+                                modifier = Modifier.padding(horizontal = 13.dp),
                                 color = Color(0xFF78685B),
                                 style = MaterialTheme.typography.labelMedium
                             )
