@@ -1994,7 +1994,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     .background(Color(0xFFF8F9FB)).padding(bottom = 12.dp)
             ) {
                 Row(modifier = Modifier.fillMaxWidth().height(56.dp).padding(start = 18.dp, end = 12.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                    Text("Tema & Warna", fontSize = 19.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF202124))
+                    Text("Latar Pengeditan", fontSize = 19.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF202124))
                     Spacer(modifier = Modifier.weight(1f))
                     IconButton(onClick = { showNoteColorPicker = false }, modifier = Modifier.size(40.dp)) {
                         Icon(Icons.Default.Close, contentDescription = "Tutup", tint = Color(0xFF555555))
@@ -2437,7 +2437,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         horizontalArrangement = Arrangement.SpaceEvenly,
                         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
                     ) {
-                        IconButton(onClick = { themeTargetChecklist = true; themeCategory = "Warna"; themeDraftId = checklistThemeId; showNoteColorPicker = true }, modifier = Modifier.size(36.dp)) { Icon(Icons.Default.Palette, contentDescription = "Theme & Color", tint = Color(checklistHeaderColor)) }
+                        IconButton(onClick = { themeTargetChecklist = true; themeCategory = "Warna"; themeDraftId = checklistThemeId; showNoteColorPicker = true }, modifier = Modifier.size(36.dp)) { Icon(Icons.Default.Palette, contentDescription = "Latar Pengeditan", tint = Color(checklistHeaderColor)) }
                         IconButton(onClick = { checklistItems = if (checklistItems.isBlank()) "[ ] " else checklistItems + "\n[ ] " }, modifier = Modifier.size(36.dp)) {
                             Icon(Icons.Default.CheckBox, contentDescription = "Checklist item", tint = Color(0xFF676F91))
                         }
