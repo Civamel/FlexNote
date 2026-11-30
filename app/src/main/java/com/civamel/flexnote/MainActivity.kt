@@ -340,6 +340,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
     val notes by dao.observeAll().collectAsState(initial = emptyList())
     val checklists by checklistDao.observeAll().collectAsState(initial = emptyList())
     var showChecklistEditor by remember { mutableStateOf(false) }
+    var checklistEditorMenuExpanded by remember { mutableStateOf(false) }
     var editingChecklist by remember { mutableStateOf<ChecklistEntity?>(null) }
     var pendingDeleteChecklist by remember { mutableStateOf<ChecklistEntity?>(null) }
     var pendingDeleteNote by remember { mutableStateOf<NoteEntity?>(null) }
@@ -351,6 +352,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
     val scope = rememberCoroutineScope()
     var editing by remember { mutableStateOf<NoteEntity?>(null) }
     var showEditor by remember { mutableStateOf(false) }
+    var noteEditorMenuExpanded by remember { mutableStateOf(false) }
     var showNoteColorPicker by remember { mutableStateOf(false) }
     var showCategoryPicker by remember { mutableStateOf(false) }
     var categoryDraft by remember { mutableStateOf("") }
@@ -1135,7 +1137,32 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                             editingChecklist = null
                             showChecklistEditor = false
                         }) { Text(tr("Save", languageChoice), color = Color.White, style = MaterialTheme.typography.titleMedium) }
-                        IconButton(onClick = { }) { Text("⋮", color = Color.White, style = MaterialTheme.typography.titleLarge) }
+                        Box {
+                            IconButton(onClick = { checklistEditorMenuExpanded = true }) { Text("⋮", color = Color.White, style = MaterialTheme.typography.titleLarge) }
+                            DropdownMenu(expanded = checklistEditorMenuExpanded, onDismissRequest = { checklistEditorMenuExpanded = false }) {
+                                DropdownMenuItem(
+                                    text = { Text(tr("Share", languageChoice)) },
+                                    onClick = {
+                                        val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                                            type = "text/plain"
+                                            putExtra(Intent.EXTRA_TEXT, "${checklistTitle.ifBlank { "Untitled checklist" }}\n\n$checklistItems")
+                                        }
+                                        context.startActivity(Intent.createChooser(sendIntent, tr("Share", languageChoice)))
+                                        checklistEditorMenuExpanded = false
+                                    }
+                                )
+                                if (editingChecklist != null) {
+                                    DropdownMenuItem(
+                                        text = { Text("Move to Trash") },
+                                        onClick = {
+                                            pendingDeleteChecklist = editingChecklist
+                                            checklistEditorMenuExpanded = false
+                                            showChecklistEditor = false
+                                        }
+                                    )
+                                }
+                            }
+                        }
                     }
                     Row(
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 12.dp),
@@ -1202,7 +1229,32 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                             }
                             showEditor = false
                         }) { Text(tr("Save", languageChoice), color = Color.White, style = MaterialTheme.typography.titleMedium) }
-                        IconButton(onClick = { }) { Text("⋮", color = Color.White, style = MaterialTheme.typography.titleLarge) }
+                        Box {
+                            IconButton(onClick = { noteEditorMenuExpanded = true }) { Text("⋮", color = Color.White, style = MaterialTheme.typography.titleLarge) }
+                            DropdownMenu(expanded = noteEditorMenuExpanded, onDismissRequest = { noteEditorMenuExpanded = false }) {
+                                DropdownMenuItem(
+                                    text = { Text(tr("Share", languageChoice)) },
+                                    onClick = {
+                                        val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                                            type = "text/plain"
+                                            putExtra(Intent.EXTRA_TEXT, "${title.ifBlank { "Untitled note" }}\n\n$body")
+                                        }
+                                        context.startActivity(Intent.createChooser(sendIntent, tr("Share", languageChoice)))
+                                        noteEditorMenuExpanded = false
+                                    }
+                                )
+                                if (editing != null) {
+                                    DropdownMenuItem(
+                                        text = { Text("Move to Trash") },
+                                        onClick = {
+                                            pendingDeleteNote = editing
+                                            noteEditorMenuExpanded = false
+                                            showEditor = false
+                                        }
+                                    )
+                                }
+                            }
+                        }
                     }
                     Row(
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 28.dp, vertical = 12.dp),
