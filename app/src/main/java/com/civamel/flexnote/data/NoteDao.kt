@@ -3,6 +3,7 @@ package com.civamel.flexnote.data
 import androidx.room.Dao
 import androidx.room.Delete
 import androidx.room.Insert
+import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
@@ -14,6 +15,12 @@ interface NoteDao {
 
     @Insert
     suspend fun insert(note: NoteEntity): Long
+
+    @Query("SELECT * FROM notes")
+    suspend fun getAll(): List<NoteEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAll(notes: List<NoteEntity>)
 
     @Update
     suspend fun update(note: NoteEntity)
