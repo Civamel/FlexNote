@@ -518,6 +518,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
         Color(0xFF71384B), Color(0xFF245744), Color(0xFF60472F), Color(0xFF29476D), Color(0xFF50365F)
     )
     val notes by dao.observeAll().collectAsState(initial = emptyList())
+    LaunchedEffect(notes) { FlexNoteWidgetProvider.refreshAll(context) }
     val checklists by checklistDao.observeAll().collectAsState(initial = emptyList())
     var showChecklistEditor by remember { mutableStateOf(false) }
     var isSavingChecklist by remember { mutableStateOf(false) }
