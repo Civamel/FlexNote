@@ -96,7 +96,9 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
     var category by remember { mutableStateOf("Umum") }
     var noteSearch by remember { mutableStateOf("") }
     var showArchived by remember { mutableStateOf(false) }
-    val filteredNotes = notes.filter { it.isArchived == showArchived && (it.title.contains(noteSearch, ignoreCase = true) || it.body.contains(noteSearch, ignoreCase = true)) }
+    var selectedCategory by remember { mutableStateOf("All") }
+    val categories = listOf("All") + notes.map { it.category }.filter { it.isNotBlank() }.distinct().sorted()
+    val filteredNotes = notes.filter { it.isArchived == showArchived && (selectedCategory == "All" || it.category == selectedCategory) && (it.title.contains(noteSearch, ignoreCase = true) || it.body.contains(noteSearch, ignoreCase = true)) }
 
     fun startNewNote() {
         editing = null
@@ -159,6 +161,11 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) { 
                         TextButton(onClick = { showArchived = false }) { Text("Notes") } 
                         TextButton(onClick = { showArchived = true }) { Text("Archive") } 
+                    }
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        categories.forEach { categoryName ->
+                            TextButton(onClick = { selectedCategory = categoryName }) { Text(if (selectedCategory == categoryName) "• $categoryName" else categoryName) }
+                        }
                     }
                     OutlinedTextField(value = noteSearch, onValueChange = { noteSearch = it }, label = { Text("Search notes") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
                     if (filteredNotes.isEmpty()) {
