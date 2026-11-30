@@ -7,6 +7,14 @@ import androidx.activity.compose.setContent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import android.speech.RecognizerIntent
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Surface
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -279,9 +287,9 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
     val voiceInputLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         val spokenText = result.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()
         if (!spokenText.isNullOrBlank()) {
-            startNewNote()
-            title = tr("AI Voice Note", languageChoice)
-            body = spokenText
+            if (!showEditor) startNewNote()
+            if (title.isBlank()) title = tr("AI Voice Note", languageChoice)
+            body = if (body.isBlank()) spokenText else "$body\n$spokenText"
         }
     }
 
@@ -337,6 +345,8 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                             androidx.compose.material3.TextButton(
                                 onClick = {
                                     showCreateMenu = false
+                                    startNewNote()
+                                    title = tr("AI Voice Note", languageChoice)
                                     val voiceIntent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
                                         putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
                                         putExtra(RecognizerIntent.EXTRA_LANGUAGE, when (languageChoice) {
@@ -641,81 +651,159 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
     }
 
     if (showChecklistEditor) {
-        AlertDialog(
-            onDismissRequest = { showChecklistEditor = false },
-            title = { Text(if (editingChecklist == null) tr("New checklist", languageChoice) else tr("Edit checklist", languageChoice)) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    OutlinedTextField(value = checklistTitle, onValueChange = { checklistTitle = it }, label = { Text(tr("Title", languageChoice)) }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-                    OutlinedTextField(value = checklistItems, onValueChange = { checklistItems = it }, label = { Text(tr("Items (one per line)", languageChoice)) }, modifier = Modifier.fillMaxWidth(), minLines = 4)
-                }
-            },
-            confirmButton = {
-                Button(onClick = {
-                    val lines = checklistItems.lines().map { it.trim() }.filter { it.isNotEmpty() }.joinToString("\n") { line -> when { line.startsWith("[x] ", ignoreCase = true) -> "✓ ${line.substring(4).trim()}"; line.startsWith("[ ] ") -> line.substring(4).trim(); else -> line } }
-                    scope.launch {
-                        val existing = editingChecklist
-                        if (existing == null) checklistDao.insert(ChecklistEntity(title = checklistTitle.trim(), items = lines))
-                        else checklistDao.update(existing.copy(title = checklistTitle.trim(), items = lines, updatedAt = System.currentTimeMillis()))
+        Dialog(
+            onDismissRequest = { editingChecklist = null; showChecklistEditor = false },
+            properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = true)
+        ) {
+            Surface(modifier = Modifier.fillMaxSize(), color = Color(0xFFFFEFDF)) {
+                Column(modifier = Modifier.fillMaxSize()) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().background(Color(0xFFFFAD42)).padding(horizontal = 8.dp, vertical = 6.dp),
+                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                    ) {
+                        IconButton(onClick = { editingChecklist = null; showChecklistEditor = false }) {
+                            Icon(Icons.Default.Close, contentDescription = tr("Cancel", languageChoice), tint = Color.White)
+                        }
+                        Spacer(modifier = Modifier.weight(1f))
+                        TextButton(onClick = {
+                            val lines = checklistItems.lines().map { it.trim() }.filter { it.isNotEmpty() }.joinToString("\n") { line ->
+                                when {
+                                    line.startsWith("[x] ", ignoreCase = true) -> "✓ ${line.substring(4).trim()}"
+                                    line.startsWith("✓ ") -> line
+                                    line.startsWith("[ ] ") -> line.substring(4).trim()
+                                    else -> line
+                                }
+                            }
+                            scope.launch {
+                                val existing = editingChecklist
+                                if (existing == null) checklistDao.insert(ChecklistEntity(title = checklistTitle.trim(), items = lines))
+                                else checklistDao.update(existing.copy(title = checklistTitle.trim(), items = lines, updatedAt = System.currentTimeMillis()))
+                            }
+                            editingChecklist = null
+                            showChecklistEditor = false
+                        }) { Text(tr("Save", languageChoice), color = Color.White, style = MaterialTheme.typography.titleMedium) }
+                        IconButton(onClick = { }) { Text("⋮", color = Color.White, style = MaterialTheme.typography.titleLarge) }
                     }
-                    editingChecklist = null
-                    showChecklistEditor = false
-                }) { Text(tr("Save", languageChoice)) }
-            },
-            dismissButton = { TextButton(onClick = { editingChecklist = null; showChecklistEditor = false }) { Text(tr("Cancel", languageChoice)) } }
-        )
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 12.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                    ) {
+                        Text("☑  Checklist", color = Color(0xFF6D6258))
+                        Text(java.text.SimpleDateFormat("dd.MM.yyyy", java.util.Locale.getDefault()).format(java.util.Date()), color = Color(0xFF5D5148))
+                    }
+                    androidx.compose.foundation.text.BasicTextField(
+                        value = checklistTitle,
+                        onValueChange = { checklistTitle = it },
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 28.dp, vertical = 18.dp),
+                        textStyle = TextStyle(fontSize = 26.sp, color = Color(0xFF71665D), fontWeight = androidx.compose.ui.text.font.FontWeight.Medium),
+                        singleLine = true,
+                        decorationBox = { inner -> if (checklistTitle.isEmpty()) Text(tr("Title", languageChoice), color = Color(0xFFB4A99B), fontSize = 26.sp); inner() }
+                    )
+                    androidx.compose.foundation.text.BasicTextField(
+                        value = checklistItems,
+                        onValueChange = { checklistItems = it },
+                        modifier = Modifier.fillMaxWidth().weight(1f).padding(horizontal = 28.dp, vertical = 8.dp).verticalScroll(rememberScrollState()),
+                        textStyle = TextStyle(fontSize = 18.sp, color = Color(0xFF665B52), lineHeight = 38.sp),
+                        decorationBox = { inner ->
+                            Column {
+                                if (checklistItems.isEmpty()) Text(tr("Items (one per line)", languageChoice), color = Color(0xFFB4A99B), fontSize = 18.sp)
+                                inner()
+                            }
+                        }
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth().background(Color.White).padding(horizontal = 8.dp, vertical = 8.dp),
+                        horizontalArrangement = Arrangement.SpaceEvenly,
+                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                    ) {
+                        TextButton(onClick = { checklistItems = if (checklistItems.isBlank()) "[ ] " else checklistItems + "\n[ ] " }) { Text("☑", fontSize = 22.sp, color = Color(0xFF59627A)) }
+                        TextButton(onClick = { checklistItems += if (checklistItems.isBlank()) "1. " else "\n1. " }) { Text("1.", fontSize = 20.sp, color = Color(0xFF59627A)) }
+                        TextButton(onClick = { checklistItems += if (checklistItems.isBlank()) "• " else "\n• " }) { Text("•", fontSize = 22.sp, color = Color(0xFF59627A)) }
+                    }
+                }
+            }
+        }
     }
 
     if (showEditor) {
-        AlertDialog(
+        Dialog(
             onDismissRequest = { showEditor = false },
-            title = { Text(if (editing == null) tr("New note", languageChoice) else tr("Edit note", languageChoice)) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    OutlinedTextField(
+            properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = true)
+        ) {
+            Surface(modifier = Modifier.fillMaxSize(), color = Color(0xFFFFEFDF)) {
+                Column(modifier = Modifier.fillMaxSize()) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().background(Color(0xFFFFAD42)).padding(horizontal = 8.dp, vertical = 6.dp),
+                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                    ) {
+                        IconButton(onClick = { showEditor = false }) {
+                            Icon(Icons.Default.Close, contentDescription = tr("Cancel", languageChoice), tint = Color.White)
+                        }
+                        Spacer(modifier = Modifier.weight(1f))
+                        TextButton(onClick = {
+                            val old = editing
+                            scope.launch {
+                                if (old == null) dao.insert(NoteEntity(title = title.trim(), body = body.trim(), category = category.trim().ifBlank { "Umum" }))
+                                else dao.update(old.copy(title = title.trim(), body = body.trim(), category = category.trim().ifBlank { "Umum" }, updatedAt = System.currentTimeMillis()))
+                            }
+                            showEditor = false
+                        }) { Text(tr("Save", languageChoice), color = Color.White, style = MaterialTheme.typography.titleMedium) }
+                        IconButton(onClick = { }) { Text("⋮", color = Color.White, style = MaterialTheme.typography.titleLarge) }
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 28.dp, vertical = 12.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                    ) {
+                        TextButton(onClick = { }) { Text(category.ifBlank { "Semua" } + "  ⌄", color = Color(0xFF65594F), fontSize = 16.sp) }
+                        Text(java.text.SimpleDateFormat("dd.MM.yyyy", java.util.Locale.getDefault()).format(java.util.Date()), color = Color(0xFF5D5148))
+                    }
+                    androidx.compose.foundation.text.BasicTextField(
                         value = title,
                         onValueChange = { title = it },
-                        label = { Text(tr("Title", languageChoice)) },
-                        modifier = Modifier.fillMaxWidth(),
-                        singleLine = true
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 48.dp, vertical = 22.dp),
+                        textStyle = TextStyle(fontSize = 26.sp, color = Color(0xFF71665D), fontWeight = androidx.compose.ui.text.font.FontWeight.Medium),
+                        singleLine = true,
+                        decorationBox = { inner -> if (title.isEmpty()) Text(tr("Title", languageChoice), color = Color(0xFFB4A99B), fontSize = 26.sp); inner() }
                     )
-                    OutlinedTextField(
-                        value = category,
-                        onValueChange = { category = it },
-                        label = { Text(tr("Category (e.g. Work, Personal, Ideas)", languageChoice)) },
-                        modifier = Modifier.fillMaxWidth(),
-                        singleLine = true
-                    )
-                    OutlinedTextField(
+                    androidx.compose.foundation.text.BasicTextField(
                         value = body,
                         onValueChange = { body = it },
-                        label = { Text(tr("Write a note…", languageChoice)) },
-                        modifier = Modifier.fillMaxWidth(),
-                        minLines = 4
-                    )
-                    Text(
-                        "${body.length} ${tr("characters", languageChoice)} · ${body.trim().let { if (it.isBlank()) 0 else it.split(Regex("\\s+")).size }} ${tr("words", languageChoice)}",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            },
-            confirmButton = {
-                Button(onClick = {
-                    val old = editing
-                    scope.launch {
-                        if (old == null) {
-                            dao.insert(NoteEntity(title = title.trim(), body = body.trim(), category = category.trim().ifBlank { "Umum" }))
-                        } else {
-                            dao.update(old.copy(title = title.trim(), body = body.trim(), category = category.trim().ifBlank { "Umum" }, updatedAt = System.currentTimeMillis()))
+                        modifier = Modifier.fillMaxWidth().weight(1f).padding(horizontal = 48.dp, vertical = 8.dp).verticalScroll(rememberScrollState()),
+                        textStyle = TextStyle(fontSize = 18.sp, color = Color(0xFF665B52), lineHeight = 46.sp),
+                        decorationBox = { inner ->
+                            Column {
+                                if (body.isEmpty()) Text(tr("Write a note…", languageChoice), color = Color(0xFFB4A99B), fontSize = 18.sp)
+                                inner()
+                            }
                         }
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth().background(Color.White).padding(horizontal = 4.dp, vertical = 6.dp),
+                        horizontalArrangement = Arrangement.SpaceEvenly,
+                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                    ) {
+                        TextButton(onClick = { }) { Icon(Icons.Default.Palette, contentDescription = "Background", tint = Color(0xFF59627A)) }
+                        TextButton(onClick = { body += " " }) { Text("T", fontSize = 22.sp, color = Color(0xFF59627A)) }
+                        TextButton(onClick = { body = body + "\n• " }) { Text("•", fontSize = 24.sp, color = Color(0xFF59627A)) }
+                        TextButton(onClick = { body = body + "\n1. " }) { Text("1.", fontSize = 20.sp, color = Color(0xFF59627A)) }
+                        TextButton(onClick = {
+                            val voiceIntent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                                putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                                putExtra(RecognizerIntent.EXTRA_LANGUAGE, when (languageChoice) {
+                                    1 -> "id-ID"; 2 -> "es-ES"; 3 -> "fr-FR"; 4 -> "de-DE"; 5 -> "pt-PT"; 6 -> "it-IT"
+                                    7 -> "ja-JP"; 8 -> "ko-KR"; 9 -> "zh-CN"; 10 -> "ar-SA"; 11 -> "hi-IN"
+                                    12 -> "tr-TR"; 13 -> "ru-RU"; 14 -> "nl-NL"; 15 -> "th-TH"; 16 -> "vi-VN"
+                                    17 -> "bn-BD"; 18 -> "ur-PK"; 19 -> "pl-PL"; else -> "en-US"
+                                })
+                                putExtra(RecognizerIntent.EXTRA_PROMPT, tr("AI Voice Note", languageChoice))
+                            }
+                            runCatching { voiceInputLauncher.launch(voiceIntent) }
+                        }) { Icon(Icons.Default.Mic, contentDescription = tr("AI Voice Note", languageChoice), tint = Color(0xFF59627A)) }
                     }
-                    showEditor = false
-                }) { Text(tr("Save", languageChoice)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { showEditor = false }) { Text(tr("Cancel", languageChoice)) }
+                }
             }
-        )
+        }
     }
 }
