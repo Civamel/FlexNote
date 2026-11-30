@@ -1991,7 +1991,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
                     ) {
                         IconButton(onClick = { keyboardController?.hide(); focusManager.clearFocus(); editingChecklist = null; showChecklistEditor = false }, modifier = Modifier.size(36.dp)) {
-                            Icon(Icons.Default.ArrowBack, contentDescription = tr("Back", languageChoice), tint = Color(0xFFFFF3D6))
+                            Icon(Icons.Default.ArrowBack, contentDescription = tr("Back", languageChoice), tint = Color.White)
                         }
                         Spacer(modifier = Modifier.weight(1f))
                         TextButton(enabled = !isSavingChecklist, onClick = {
@@ -2088,7 +2088,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     )
                     Column(
                         modifier = Modifier.fillMaxWidth().weight(1f).padding(horizontal = 12.dp, vertical = 4.dp).verticalScroll(rememberScrollState()),
-                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                        verticalArrangement = Arrangement.spacedBy(1.dp)
                     ) {
                         val draftRows = checklistItems.lines()
                         draftRows.forEachIndexed { index, rawLine ->
@@ -2103,6 +2103,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                                 Checkbox(
                                     checked = checked,
+                                    modifier = Modifier.size(36.dp),
                                     enabled = label.isNotBlank(),
                                     onCheckedChange = { value ->
                                         val updated = draftRows.toMutableList()
@@ -2127,6 +2128,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                     }
                                 )
                                 IconButton(
+                                    modifier = Modifier.size(30.dp),
                                     enabled = index > 0,
                                     onClick = {
                                         val updated = draftRows.toMutableList()
@@ -2136,9 +2138,10 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                         checklistItems = updated.joinToString("\n")
                                     }
                                 ) {
-                                    Icon(Icons.Default.KeyboardArrowUp, contentDescription = "Pindahkan item ke atas", tint = Color(0xFF9A6A45))
+                                    Icon(Icons.Default.KeyboardArrowUp, contentDescription = "Pindahkan item ke atas", tint = Color(0xFF9A6A45), modifier = Modifier.size(18.dp))
                                 }
                                 IconButton(
+                                    modifier = Modifier.size(30.dp),
                                     enabled = index < draftRows.lastIndex,
                                     onClick = {
                                         val updated = draftRows.toMutableList()
@@ -2148,14 +2151,14 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                         checklistItems = updated.joinToString("\n")
                                     }
                                 ) {
-                                    Icon(Icons.Default.KeyboardArrowDown, contentDescription = "Pindahkan item ke bawah", tint = Color(0xFF9A6A45))
+                                    Icon(Icons.Default.KeyboardArrowDown, contentDescription = "Pindahkan item ke bawah", tint = Color(0xFF9A6A45), modifier = Modifier.size(18.dp))
                                 }
                                 IconButton(onClick = {
                                     val updated = draftRows.toMutableList()
                                     updated.removeAt(index)
                                     checklistItems = updated.joinToString("\n")
                                 }) {
-                                    Icon(Icons.Default.DeleteOutline, contentDescription = "Hapus item", tint = Color(0xFF9A6A45))
+                                    Icon(Icons.Default.DeleteOutline, contentDescription = "Hapus item", tint = Color(0xFF9A6A45), modifier = Modifier.size(18.dp))
                                 }
                             }
                             if (index < draftRows.lastIndex) HorizontalDivider(color = Color(0xFFE8DCCB), thickness = 0.5.dp)
@@ -2164,7 +2167,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                             onClick = {
                                 checklistItems = if (checklistItems.isBlank()) "" else checklistItems.trimEnd() + "\n"
                             },
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier.fillMaxWidth().height(36.dp)
                         ) {
                             Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                             Text("  Tambah item")
@@ -2205,7 +2208,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
                     ) {
                         IconButton(onClick = { keyboardController?.hide(); focusManager.clearFocus(); showEditor = false }, modifier = Modifier.size(36.dp)) {
-                            Icon(Icons.Default.ArrowBack, contentDescription = tr("Back", languageChoice), tint = Color(0xFFFFF3D6))
+                            Icon(Icons.Default.ArrowBack, contentDescription = tr("Back", languageChoice), tint = Color.White)
                         }
                         Spacer(modifier = Modifier.weight(1f))
                         TextButton(enabled = !isSavingNote, onClick = {
