@@ -1538,7 +1538,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                             showChecklistEditor = false
                         }) { Text(tr("Save", languageChoice), color = Color.White, style = MaterialTheme.typography.titleMedium) }
                         Box {
-                            IconButton(onClick = { checklistEditorMenuExpanded = true }) { Text("⋮", color = Color.White, style = MaterialTheme.typography.titleLarge) }
+                            IconButton(onClick = { checklistEditorMenuExpanded = true }, modifier = Modifier.size(40.dp)) { Icon(Icons.Default.MoreVert, contentDescription = "More options", tint = Color.White) }
                             DropdownMenu(expanded = checklistEditorMenuExpanded, onDismissRequest = { checklistEditorMenuExpanded = false }) {
                                 DropdownMenuItem(
                                     text = { Text(tr("Share", languageChoice)) },
@@ -1646,7 +1646,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                             showEditor = false
                         }) { Text(tr("Save", languageChoice), color = Color.White, style = MaterialTheme.typography.titleMedium) }
                         Box {
-                            IconButton(onClick = { noteEditorMenuExpanded = true }) { Text("⋮", color = Color.White, style = MaterialTheme.typography.titleLarge) }
+                            IconButton(onClick = { noteEditorMenuExpanded = true }, modifier = Modifier.size(40.dp)) { Icon(Icons.Default.MoreVert, contentDescription = "More options", tint = Color.White) }
                             DropdownMenu(expanded = noteEditorMenuExpanded, onDismissRequest = { noteEditorMenuExpanded = false }) {
                                 DropdownMenuItem(
                                     text = { Text(tr("Share", languageChoice)) },
