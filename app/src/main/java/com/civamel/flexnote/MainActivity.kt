@@ -726,7 +726,8 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
     }
 
     BackHandler(
-        enabled = drawerState.isOpen || showCreateMenu || searchExpanded || showArchived || selected != 0,
+        enabled = !showEditor && !showChecklistEditor && !showAudioRecorder &&
+            (drawerState.isOpen || showCreateMenu || searchExpanded || showArchived || selected != 0),
         onBack = {
             when {
                 drawerState.isOpen -> scope.launch { drawerState.close() }
@@ -867,6 +868,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
             )
         },
         floatingActionButton = {
+            if (selected == 0 || selected == 1) {
             Column(horizontalAlignment = androidx.compose.ui.Alignment.End, verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (showCreateMenu) {
                     Card(
@@ -932,6 +934,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                 FloatingActionButton(onClick = { showCreateMenu = !showCreateMenu }, containerColor = Color(0xFF9A6A45), contentColor = Color.White) {
                     Icon(if (showCreateMenu) Icons.Default.Close else Icons.Default.Add, contentDescription = if (showCreateMenu) tr("Close create menu", languageChoice) else tr("Create", languageChoice))
                 }
+            }
             }
         }
     ) { padding ->
@@ -1615,7 +1618,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
                     ) {
                         IconButton(onClick = { editingChecklist = null; showChecklistEditor = false }) {
-                            Icon(Icons.Default.Close, contentDescription = tr("Cancel", languageChoice), tint = Color(0xFFFFF3D6))
+                            Icon(Icons.Default.ArrowBack, contentDescription = tr("Back", languageChoice), tint = Color(0xFFFFF3D6))
                         }
                         Spacer(modifier = Modifier.weight(1f))
                         TextButton(onClick = {
@@ -1775,7 +1778,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
                     ) {
                         IconButton(onClick = { showEditor = false }) {
-                            Icon(Icons.Default.Close, contentDescription = tr("Cancel", languageChoice), tint = Color(0xFFFFF3D6))
+                            Icon(Icons.Default.ArrowBack, contentDescription = tr("Back", languageChoice), tint = Color(0xFFFFF3D6))
                         }
                         Spacer(modifier = Modifier.weight(1f))
                         TextButton(onClick = {
