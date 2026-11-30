@@ -583,6 +583,9 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
         reminderAt = note.reminderAt
         showEditor = true
     }
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (!granted) drawerNotice = "Pengingat tetap tersimpan, tetapi notifikasi tidak akan terlihat sampai izin notifikasi diaktifkan."
+    }
     val unlockLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         val note = pendingUnlockNote
         pendingUnlockNote = null
@@ -746,7 +749,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                             ))
                         }
                     }
-                    if (importedNotes.isNotEmpty()) { dao.insertAll(importedNotes); importedNotes.forEach { ReminderScheduler.schedule(context, it.id, it.title, it.body, it.reminderAt) } }
+                    if (importedNotes.isNotEmpty()) { dao.insertAll(importedNotes); importedNotes.filterNot { it.isDeleted }.forEach { ReminderScheduler.schedule(context, it.id, it.title, it.body, it.reminderAt) } }
                     if (importedChecklists.isNotEmpty()) checklistDao.insertAll(importedChecklists)
                     "Pemulihan selesai: ${importedNotes.size} catatan dan ${importedChecklists.size} checklist diproses."
                 }
@@ -1368,7 +1371,11 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                             if (note.body.isNotBlank()) Text(note.body, maxLines = 2, style = MaterialTheme.typography.bodyMedium)
                                             Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
                                                 TextButton(onClick = {
-                                                    scope.launch { dao.update(note.copy(isDeleted = false, updatedAt = System.currentTimeMillis())) }
+                                                    scope.launch {
+                                                        val restored = note.copy(isDeleted = false, updatedAt = System.currentTimeMillis())
+                                                        dao.update(restored)
+                                                        runCatching { ReminderScheduler.schedule(context, restored.id, restored.title, restored.body, restored.reminderAt) }
+                                                    }
                                                 }) { Text(trashText("restore", languageChoice)) }
                                                 TextButton(onClick = { pendingPermanentNote = note }) { Text(trashText("deleteForever", languageChoice), color = Color(0xFFB3261E)) }
                                             }
@@ -1657,7 +1664,10 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                 Button(onClick = {
                     val noteToDelete = pendingDeleteNote
                     pendingDeleteNote = null
-                    if (noteToDelete != null) scope.launch { dao.update(noteToDelete.copy(isDeleted = true, updatedAt = System.currentTimeMillis())) }
+                    if (noteToDelete != null) scope.launch {
+                        dao.update(noteToDelete.copy(isDeleted = true, updatedAt = System.currentTimeMillis()))
+                        ReminderScheduler.schedule(context, noteToDelete.id, noteToDelete.title, noteToDelete.body, null)
+                    }
                 }) { Text(trashText("move", languageChoice)) }
             },
             dismissButton = { TextButton(onClick = { pendingDeleteNote = null }) { Text(trashText("cancel", languageChoice)) } }
@@ -1689,7 +1699,10 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                 Button(onClick = {
                     val item = pendingPermanentNote
                     pendingPermanentNote = null
-                    if (item != null) scope.launch { dao.delete(item) }
+                    if (item != null) scope.launch {
+                        ReminderScheduler.schedule(context, item.id, item.title, item.body, null)
+                        dao.delete(item)
+                    }
                 }) { Text(trashText("deleteForever", languageChoice)) }
             },
             dismissButton = { TextButton(onClick = { pendingPermanentNote = null }) { Text(trashText("cancel", languageChoice)) } }
@@ -2008,6 +2021,11 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                             android.app.TimePickerDialog(context, { _, hour, minute ->
                                 chosen.set(java.util.Calendar.HOUR_OF_DAY, hour); chosen.set(java.util.Calendar.MINUTE, minute); chosen.set(java.util.Calendar.SECOND, 0)
                                 reminderAt = chosen.timeInMillis
+                                if (android.os.Build.VERSION.SDK_INT >= 33 &&
+                                    androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED
+                                ) {
+                                    notificationPermissionLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+                                }
                             }, now.get(java.util.Calendar.HOUR_OF_DAY), now.get(java.util.Calendar.MINUTE), true).show()
                         }, now.get(java.util.Calendar.YEAR), now.get(java.util.Calendar.MONTH), now.get(java.util.Calendar.DAY_OF_MONTH)).show()
                     }, modifier = Modifier.padding(horizontal = 16.dp)) {
