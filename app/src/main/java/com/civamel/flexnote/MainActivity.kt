@@ -2210,7 +2210,9 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                         updated[index] = prefix + value
                                         checklistItems = updated.joinToString("\n")
                                     },
-                                    modifier = Modifier.weight(1f).padding(vertical = 6.dp),
+                                    modifier = Modifier.weight(1f).padding(vertical = 6.dp).drawBehind {
+                                        drawLine(Color(checklistLineColor), androidx.compose.ui.geometry.Offset(0f, size.height - 1.dp.toPx()), androidx.compose.ui.geometry.Offset(size.width, size.height - 1.dp.toPx()), strokeWidth = 0.7.dp.toPx())
+                                    },
                                     textStyle = TextStyle(fontSize = 14.sp, color = Color(checklistTextColor), lineHeight = 20.sp),
                                     singleLine = true,
                                     decorationBox = { inner ->
