@@ -131,7 +131,7 @@ private val screenKeys = listOf(
     "Create",
     "Close create menu",
     "characters",
-    "words",,
+    "words",
     "Category",
     "A simple space for notes, ideas, and checklists.",
     "Notes and checklists are stored locally on this device. They remain available when you reopen the app.",
@@ -202,8 +202,20 @@ private val screenTranslations = listOf(
 )
 
 private fun tr(key: String, languageIndex: Int): String {
-    val screenIndex = screenKeys.indexOf(key)
-    if (screenIndex >= 0) return screenTranslations.getOrNull(languageIndex)?.getOrNull(screenIndex) ?: key
+    val index = screenKeys.indexOf(key)
+    if (index >= 0) {
+        val rowIndex = when {
+            index <= 20 -> languageIndex
+            index <= 46 -> 20 + languageIndex
+            else -> 40 + languageIndex
+        }
+        val valueIndex = when {
+            index <= 20 -> index
+            index <= 46 -> index - 21
+            else -> index - 47
+        }
+        return screenTranslations.getOrNull(rowIndex)?.getOrNull(valueIndex) ?: key
+    }
     return coreTranslations.getOrNull(languageIndex)?.get(key) ?: key
 }
 
