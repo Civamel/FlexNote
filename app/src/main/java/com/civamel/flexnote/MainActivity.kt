@@ -1624,8 +1624,8 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
             onDismissRequest = { showCategoryPicker = false },
             title = { Text(if (languageChoice == 1) "Pilih kategori" else "Choose category") },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    LazyColumn(modifier = Modifier.height(160.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    LazyColumn(modifier = Modifier.height(144.dp)) {
                         items(categoryOptions) { option ->
                             TextButton(
                                 onClick = {
@@ -1633,7 +1633,8 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                     categoryDraft = option
                                     showCategoryPicker = false
                                 },
-                                modifier = Modifier.fillMaxWidth()
+                                modifier = Modifier.fillMaxWidth().height(36.dp),
+                                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 0.dp)
                             ) {
                                 Text(
                                     if (category == option) "✓ $option" else option,
@@ -2082,9 +2083,9 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         value = checklistTitle,
                         onValueChange = { checklistTitle = it },
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-                        textStyle = TextStyle(fontSize = 20.sp, color = Color(0xFF5D5148), fontWeight = androidx.compose.ui.text.font.FontWeight.Medium),
+                        textStyle = TextStyle(fontSize = 16.sp, color = Color(0xFF5D5148), fontWeight = androidx.compose.ui.text.font.FontWeight.Medium),
                         singleLine = true,
-                        decorationBox = { inner -> if (checklistTitle.isEmpty()) Text(tr("Title", languageChoice), color = Color(0xFFB4A99B), fontSize = 20.sp); inner() }
+                        decorationBox = { inner -> if (checklistTitle.isEmpty()) Text(tr("Title", languageChoice), color = Color(0xFFB4A99B), fontSize = 16.sp); inner() }
                     )
                     Column(
                         modifier = Modifier.fillMaxWidth().weight(1f).padding(horizontal = 12.dp, vertical = 4.dp).verticalScroll(rememberScrollState()),
@@ -2201,7 +2202,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
             onDismissRequest = { keyboardController?.hide(); focusManager.clearFocus(); showEditor = false },
             properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = true)
         ) {
-            Surface(modifier = Modifier.fillMaxSize(), color = Color.White) {
+            Surface(modifier = Modifier.fillMaxSize(), color = Color(noteColor)) {
                 Column(modifier = Modifier.fillMaxSize().imePadding()) {
                     Row(
                         modifier = Modifier.fillMaxWidth().height(40.dp).background(Color(0xFFFBAC47)).padding(horizontal = 4.dp),
