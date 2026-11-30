@@ -7,7 +7,7 @@ import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
-@Database(entities = [NoteEntity::class, ChecklistEntity::class], version = 8, exportSchema = false)
+@Database(entities = [NoteEntity::class, ChecklistEntity::class], version = 9, exportSchema = false)
 abstract class FlexNoteDatabase : RoomDatabase() {
     abstract fun noteDao(): NoteDao
     abstract fun checklistDao(): ChecklistDao
@@ -55,6 +55,16 @@ abstract class FlexNoteDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_8_9 = object : Migration(8, 9) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE notes ADD COLUMN bodyBold INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE notes ADD COLUMN bodyItalic INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE notes ADD COLUMN bodyUnderline INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE notes ADD COLUMN bodyFontSize REAL NOT NULL DEFAULT 18.0")
+                db.execSQL("ALTER TABLE notes ADD COLUMN bodyHighlightColor INTEGER NOT NULL DEFAULT 0")
+            }
+        }
+
         @Volatile private var INSTANCE: FlexNoteDatabase? = null
 
         fun getInstance(context: Context): FlexNoteDatabase =
@@ -63,7 +73,7 @@ abstract class FlexNoteDatabase : RoomDatabase() {
                     context.applicationContext,
                     FlexNoteDatabase::class.java,
                     "flexnote.db"
-                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8).build().also { INSTANCE = it }
+                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9).build().also { INSTANCE = it }
             }
     }
 }
