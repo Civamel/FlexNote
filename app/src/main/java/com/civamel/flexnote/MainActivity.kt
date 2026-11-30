@@ -1,6 +1,7 @@
 package com.civamel.flexnote
 
 import android.os.Bundle
+import android.content.Intent
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
@@ -194,6 +195,22 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                             Text(note.body, maxLines = 3, style = MaterialTheme.typography.bodyMedium)
                                         }
                                     }
+                                    TextButton(onClick = {
+                                        val sharedText = buildString {
+                                            append(note.title.ifBlank { "Untitled note" })
+                                            append("\nCategory: ")
+                                            append(note.category)
+                                            if (note.body.isNotBlank()) {
+                                                append("\n\n")
+                                                append(note.body)
+                                            }
+                                        }
+                                        val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                                            type = "text/plain"
+                                            putExtra(Intent.EXTRA_TEXT, sharedText)
+                                        }
+                                        context.startActivity(Intent.createChooser(sendIntent, "Share note"))
+                                    }) { Text("Share") }
                                     TextButton(onClick = {
                                         scope.launch {
                                             dao.update(note.copy(isPinned = !note.isPinned, updatedAt = System.currentTimeMillis()))
