@@ -87,6 +87,8 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
     val checklists by checklistDao.observeAll().collectAsState(initial = emptyList())
     var showChecklistEditor by remember { mutableStateOf(false) }
     var editingChecklist by remember { mutableStateOf<ChecklistEntity?>(null) }
+    var pendingDeleteChecklist by remember { mutableStateOf<ChecklistEntity?>(null) }
+    var pendingDeleteNote by remember { mutableStateOf<NoteEntity?>(null) }
     var checklistTitle by remember { mutableStateOf("") }
     var checklistItems by remember { mutableStateOf("") }
     val scope = rememberCoroutineScope()
@@ -193,7 +195,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                         }
                                     }) { Text(if (note.isPinned) "Unpin" else "Pin") }
                                     TextButton(onClick = { scope.launch { dao.update(note.copy(isArchived = !note.isArchived, updatedAt = System.currentTimeMillis())) } }) { Text(if (note.isArchived) "Restore" else "Archive") }
-                                    IconButton(onClick = { scope.launch { dao.delete(note) } }) {
+                                    IconButton(onClick = { pendingDeleteNote = note }) {
                                         Icon(Icons.Default.Delete, contentDescription = "Delete note")
                                     }
                                 }
@@ -212,7 +214,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                     Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
                                         Text(list.title.ifBlank { "Untitled checklist" }, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                                         TextButton(onClick = { editingChecklist = list; checklistTitle = list.title; checklistItems = list.items.lines().joinToString("\n") { if (it.startsWith("✓ ")) "[x] ${it.removePrefix("✓ ")}" else "[ ] $it" }; showChecklistEditor = true }) { Text("Edit") }
-                                        IconButton(onClick = { scope.launch { checklistDao.delete(list) } }) {
+                                        IconButton(onClick = { pendingDeleteChecklist = list }) {
                                             Icon(Icons.Default.Delete, contentDescription = "Delete checklist")
                                         }
                                     }
@@ -278,6 +280,38 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                 else -> Text("Settings will be added here.")
             }
         }
+    }
+
+    if (pendingDeleteNote != null) {
+        AlertDialog(
+            onDismissRequest = { pendingDeleteNote = null },
+            title = { Text("Delete note?") },
+            text = { Text("This note will be permanently deleted.") },
+            confirmButton = {
+                Button(onClick = {
+                    val noteToDelete = pendingDeleteNote
+                    pendingDeleteNote = null
+                    if (noteToDelete != null) scope.launch { dao.delete(noteToDelete) }
+                }) { Text("Delete") }
+            },
+            dismissButton = { TextButton(onClick = { pendingDeleteNote = null }) { Text("Cancel") } }
+        )
+    }
+
+    if (pendingDeleteChecklist != null) {
+        AlertDialog(
+            onDismissRequest = { pendingDeleteChecklist = null },
+            title = { Text("Delete checklist?") },
+            text = { Text("This checklist will be permanently deleted.") },
+            confirmButton = {
+                Button(onClick = {
+                    val checklistToDelete = pendingDeleteChecklist
+                    pendingDeleteChecklist = null
+                    if (checklistToDelete != null) scope.launch { checklistDao.delete(checklistToDelete) }
+                }) { Text("Delete") }
+            },
+            dismissButton = { TextButton(onClick = { pendingDeleteChecklist = null }) { Text("Cancel") } }
+        )
     }
 
     if (showChecklistEditor) {
