@@ -1618,18 +1618,66 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         singleLine = true,
                         decorationBox = { inner -> if (checklistTitle.isEmpty()) Text(tr("Title", languageChoice), color = Color(0xFFB4A99B), fontSize = 26.sp); inner() }
                     )
-                    androidx.compose.foundation.text.BasicTextField(
-                        value = checklistItems,
-                        onValueChange = { checklistItems = it },
-                        modifier = Modifier.fillMaxWidth().weight(1f).padding(horizontal = 24.dp, vertical = 6.dp).verticalScroll(rememberScrollState()),
-                        textStyle = TextStyle(fontSize = 17.sp, color = Color(0xFF665B52), lineHeight = 32.sp),
-                        decorationBox = { inner ->
-                            Column {
-                                if (checklistItems.isEmpty()) Text(tr("Items (one per line)", languageChoice), color = Color(0xFFB4A99B), fontSize = 17.sp)
-                                inner()
+                    Column(
+                        modifier = Modifier.fillMaxWidth().weight(1f).padding(horizontal = 18.dp, vertical = 8.dp).verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(5.dp)
+                    ) {
+                        val draftRows = checklistItems.lines()
+                        draftRows.forEachIndexed { index, rawLine ->
+                            val checked = rawLine.startsWith("[x] ", ignoreCase = true) || rawLine.startsWith("✓ ")
+                            val uncheckedPrefix = rawLine.startsWith("[ ] ")
+                            val label = when {
+                                rawLine.startsWith("[x] ", ignoreCase = true) -> rawLine.substring(4)
+                                rawLine.startsWith("✓ ") -> rawLine.removePrefix("✓ ")
+                                uncheckedPrefix -> rawLine.substring(4)
+                                else -> rawLine
                             }
+                            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                                Checkbox(
+                                    checked = checked,
+                                    enabled = label.isNotBlank(),
+                                    onCheckedChange = { value ->
+                                        val updated = draftRows.toMutableList()
+                                        updated[index] = (if (value) "[x] " else "") + label
+                                        checklistItems = updated.joinToString("\n")
+                                    }
+                                )
+                                BasicTextField(
+                                    value = label,
+                                    onValueChange = { value ->
+                                        val updated = draftRows.toMutableList()
+                                        val prefix = if (checked) "[x] " else if (uncheckedPrefix) "[ ] " else ""
+                                        updated[index] = prefix + value
+                                        checklistItems = updated.joinToString("\n")
+                                    },
+                                    modifier = Modifier.weight(1f).padding(vertical = 10.dp),
+                                    textStyle = TextStyle(fontSize = 17.sp, color = Color(0xFF665B52), lineHeight = 26.sp),
+                                    singleLine = true,
+                                    decorationBox = { inner ->
+                                        if (label.isEmpty()) Text("Tulis item checklist…", color = Color(0xFFB4A99B), fontSize = 16.sp)
+                                        inner()
+                                    }
+                                )
+                                IconButton(onClick = {
+                                    val updated = draftRows.toMutableList()
+                                    updated.removeAt(index)
+                                    checklistItems = updated.joinToString("\n")
+                                }) {
+                                    Icon(Icons.Default.DeleteOutline, contentDescription = "Hapus item", tint = Color(0xFF9A6A45))
+                                }
+                            }
+                            if (index < draftRows.lastIndex) HorizontalDivider(color = Color(0xFFE8DCCB), thickness = 0.5.dp)
                         }
-                    )
+                        TextButton(
+                            onClick = {
+                                checklistItems = if (checklistItems.isBlank()) "" else checklistItems.trimEnd() + "\n"
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Text("  Tambah item")
+                        }
+                    }
                     HorizontalDivider(color = Color(0xFFE8DCCB), thickness = 0.7.dp)
                     Row(
                         modifier = Modifier.fillMaxWidth().background(Color(0xFFEEF8FF)).padding(horizontal = 12.dp, vertical = 3.dp),
