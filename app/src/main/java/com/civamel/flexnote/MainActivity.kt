@@ -983,7 +983,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         showArchived -> tr("Archive", languageChoice)
                         else -> "Flex Note"
                     }
-                    Text(barTitle, color = Color.White, style = MaterialTheme.typography.titleLarge)
+                    Text(barTitle, color = Color.White, style = TextStyle(fontSize = 18.sp, fontWeight = FontWeight.Medium))
                 },
                 colors = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(containerColor = Color(0xFFFBAC47), titleContentColor = Color.White, navigationIconContentColor = Color.White, actionIconContentColor = Color.White),
                 navigationIcon = {
@@ -2076,7 +2076,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
                     ) {
                         Text("☑  Checklist", color = Color(0xFF6D6258))
-                        Text(java.text.SimpleDateFormat("dd.MM.yyyy", java.util.Locale.getDefault()).format(java.util.Date()), color = Color(0xFF5D5148))
+                        Text(java.text.SimpleDateFormat("dd.MM.yyyy", java.util.Locale.getDefault()).format(java.util.Date()), color = Color(0xFF5D5148), style = TextStyle(fontSize = 12.sp))
                     }
                     androidx.compose.foundation.text.BasicTextField(
                         value = checklistTitle,
@@ -2301,25 +2301,25 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                 }
                             }, now.get(java.util.Calendar.HOUR_OF_DAY), now.get(java.util.Calendar.MINUTE), true).show()
                         }, now.get(java.util.Calendar.YEAR), now.get(java.util.Calendar.MONTH), now.get(java.util.Calendar.DAY_OF_MONTH)).show()
-                    }, modifier = Modifier.padding(horizontal = 16.dp)) {
+                    }, modifier = Modifier.padding(horizontal = 12.dp).height(32.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 0.dp)) {
                         Text(reminderAt?.let { "⏰ " + java.text.SimpleDateFormat("dd MMM yyyy, HH:mm", java.util.Locale.getDefault()).format(java.util.Date(it)) } ?: "⏰ Atur pengingat")
                     }
-                    if (reminderAt != null) TextButton(onClick = { reminderAt = null }) { Text("Hapus pengingat") }
+                    if (reminderAt != null) TextButton(onClick = { reminderAt = null }, modifier = Modifier.height(30.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 0.dp)) { Text("Hapus pengingat", fontSize = 12.sp) }
                     Row(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 10.dp),
+                        modifier = Modifier.fillMaxWidth().height(32.dp).padding(horizontal = 16.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
                     ) {
-                        TextButton(onClick = { categoryDraft = category; showCategoryPicker = true }) { Text(category.ifBlank { "Umum" } + "  ⌄", color = Color(0xFF65594F), fontSize = 16.sp) }
-                        Text(java.text.SimpleDateFormat("dd.MM.yyyy", java.util.Locale.getDefault()).format(java.util.Date()), color = Color(0xFF5D5148))
+                        TextButton(onClick = { categoryDraft = category; showCategoryPicker = true }, modifier = Modifier.height(32.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 6.dp, vertical = 0.dp)) { Text(category.ifBlank { "Umum" } + "  ⌄", color = Color(0xFF65594F), fontSize = 14.sp) }
+                        Text(java.text.SimpleDateFormat("dd.MM.yyyy", java.util.Locale.getDefault()).format(java.util.Date()), color = Color(0xFF5D5148), style = TextStyle(fontSize = 12.sp))
                     }
                     androidx.compose.foundation.text.BasicTextField(
                         value = title,
                         onValueChange = { title = it },
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-                        textStyle = TextStyle(fontSize = 20.sp, color = Color(0xFF5D5148), fontWeight = androidx.compose.ui.text.font.FontWeight.Medium),
+                        textStyle = TextStyle(fontSize = 16.sp, color = Color(0xFF5D5148), fontWeight = androidx.compose.ui.text.font.FontWeight.Medium),
                         singleLine = true,
-                        decorationBox = { inner -> if (title.isEmpty()) Text(tr("Title", languageChoice), color = Color(0xFFB4A99B), fontSize = 20.sp); inner() }
+                        decorationBox = { inner -> if (title.isEmpty()) Text(tr("Title", languageChoice), color = Color(0xFFB4A99B), fontSize = 16.sp); inner() }
                     )
                     androidx.compose.foundation.text.BasicTextField(
                         value = bodyField,
@@ -2339,9 +2339,9 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         horizontalArrangement = Arrangement.SpaceEvenly,
                         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
                     ) {
-                        IconButton(onClick = { applyInlineStyle("bold") }, modifier = Modifier.size(36.dp)) { Image(painter = painterResource(R.drawable.fly_text_bold), contentDescription = "Bold", modifier = Modifier.size(24.dp)) }
-                        IconButton(onClick = { applyInlineStyle("italic") }, modifier = Modifier.size(36.dp)) { Image(painter = painterResource(R.drawable.fly_text_italic), contentDescription = "Italic", modifier = Modifier.size(24.dp)) }
-                        IconButton(onClick = { applyInlineStyle("underline") }, modifier = Modifier.size(36.dp)) { Image(painter = painterResource(R.drawable.fly_text_underline), contentDescription = "Underline", modifier = Modifier.size(24.dp)) }
+                        IconButton(onClick = { applyInlineStyle("bold") }, modifier = Modifier.size(36.dp)) { Image(painter = painterResource(R.drawable.fly_text_bold), contentDescription = "Bold", modifier = Modifier.size(22.dp)) }
+                        IconButton(onClick = { applyInlineStyle("italic") }, modifier = Modifier.size(36.dp)) { Image(painter = painterResource(R.drawable.fly_text_italic), contentDescription = "Italic", modifier = Modifier.size(22.dp)) }
+                        IconButton(onClick = { applyInlineStyle("underline") }, modifier = Modifier.size(36.dp)) { Image(painter = painterResource(R.drawable.fly_text_underline), contentDescription = "Underline", modifier = Modifier.size(22.dp)) }
                         IconButton(onClick = { applyInlineStyle("strikethrough") }, modifier = Modifier.size(36.dp)) { Icon(Icons.Default.FormatStrikethrough, contentDescription = "Strikethrough", tint = Color(0xFF676F91)) }
                         IconButton(onClick = { applyTextSize(-2f) }, modifier = Modifier.size(36.dp)) { Icon(Icons.Default.FormatSize, contentDescription = "Smaller text", tint = Color(0xFF676F91)) }
                         IconButton(onClick = { applyTextSize(2f) }, modifier = Modifier.size(36.dp)) { Icon(Icons.Default.FormatColorText, contentDescription = "Larger text", tint = Color(0xFF676F91)) }
@@ -2355,8 +2355,8 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     ) {
                         IconButton(onClick = { showNoteColorPicker = true }, modifier = Modifier.size(36.dp)) { Icon(Icons.Default.Palette, contentDescription = "Note background", tint = Color(0xFF676F91)) }
                         IconButton(onClick = { insertAtBodyCursor("\n") }, modifier = Modifier.size(36.dp)) { Icon(Icons.Default.KeyboardReturn, contentDescription = "New line", tint = Color(0xFF676F91)) }
-                        IconButton(onClick = { insertAtBodyCursor("\n• ") }, modifier = Modifier.size(36.dp)) { Image(painter = painterResource(R.drawable.fly_text_bullet), contentDescription = "Bulleted list", modifier = Modifier.size(24.dp)) }
-                        IconButton(onClick = { insertAtBodyCursor("\n1. ") }, modifier = Modifier.size(36.dp)) { Image(painter = painterResource(R.drawable.fly_text_numbered), contentDescription = "Numbered list", modifier = Modifier.size(24.dp)) }
+                        IconButton(onClick = { insertAtBodyCursor("\n• ") }, modifier = Modifier.size(36.dp)) { Image(painter = painterResource(R.drawable.fly_text_bullet), contentDescription = "Bulleted list", modifier = Modifier.size(22.dp)) }
+                        IconButton(onClick = { insertAtBodyCursor("\n1. ") }, modifier = Modifier.size(36.dp)) { Image(painter = painterResource(R.drawable.fly_text_numbered), contentDescription = "Numbered list", modifier = Modifier.size(22.dp)) }
                         IconButton(onClick = { launchVoiceInput() }, modifier = Modifier.size(36.dp)) {
                             Icon(Icons.Default.Mic, contentDescription = tr("AI Voice Note", languageChoice), tint = Color(0xFF676F91))
                         }
