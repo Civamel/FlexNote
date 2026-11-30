@@ -457,10 +457,10 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                                 putExtra(Intent.EXTRA_TEXT, sharedText)
                                             }
                                             context.startActivity(Intent.createChooser(sendIntent, tr("Share", languageChoice)))
-                                        }) { Text("Share") }
+                                        }) { Text(tr("Share", languageChoice)) }
                                         TextButton(onClick = { editingChecklist = list; checklistTitle = list.title; checklistItems = list.items.lines().joinToString("\n") { if (it.startsWith("✓ ")) "[x] ${it.removePrefix("✓ ")}" else "[ ] $it" }; showChecklistEditor = true }) { Text(tr("Edit", languageChoice)) }
                                         IconButton(onClick = { pendingDeleteChecklist = list }) {
-                                            Icon(Icons.Default.Delete, contentDescription = "Delete checklist")
+                                            Icon(Icons.Default.Delete, contentDescription = tr("Delete", languageChoice))
                                         }
                                     }
                                     val checklistLines = list.items.lines().filter { it.isNotBlank() }
@@ -606,7 +606,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     val checklistToDelete = pendingDeleteChecklist
                     pendingDeleteChecklist = null
                     if (checklistToDelete != null) scope.launch { checklistDao.delete(checklistToDelete) }
-                }) { Text("Delete") }
+                }) { Text(tr("Delete", languageChoice)) }
             },
             dismissButton = { TextButton(onClick = { pendingDeleteChecklist = null }) { Text(tr("Cancel", languageChoice)) } }
         )
@@ -647,7 +647,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     OutlinedTextField(
                         value = title,
                         onValueChange = { title = it },
-                        label = { Text("Title") },
+                        label = { Text(tr("Title", languageChoice)) },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true
                     )
