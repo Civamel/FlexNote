@@ -607,7 +607,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     )
                     val visibleChecklists = checklists.filter { !it.isDeleted && (it.title.contains(checklistSearch, ignoreCase = true) || it.items.contains(checklistSearch, ignoreCase = true)) }
                     if (visibleChecklists.isEmpty()) {
-                        Text(if (checklists.isEmpty()) tr("No checklists yet. Tap + to create one.", languageChoice) else tr("No matching checklists found.", languageChoice))
+                        Text(if (checklists.none { !it.isDeleted }) tr("No checklists yet. Tap + to create one.", languageChoice) else tr("No matching checklists found.", languageChoice))
                     } else {
                     LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         items(visibleChecklists, key = { it.id }) { list ->
@@ -689,7 +689,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                             if (note.body.isNotBlank()) Text(note.body, maxLines = 2, style = MaterialTheme.typography.bodyMedium)
                                             Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
                                                 TextButton(onClick = {
-                                                    scope.launch { dao.update(note.copy(isDeleted = false, isArchived = false, updatedAt = System.currentTimeMillis())) }
+                                                    scope.launch { dao.update(note.copy(isDeleted = false, updatedAt = System.currentTimeMillis())) }
                                                 }) { Text("Pulihkan") }
                                                 TextButton(onClick = { pendingPermanentNote = note }) { Text("Hapus permanen", color = Color(0xFFB3261E)) }
                                             }
