@@ -270,6 +270,7 @@ private fun DrawerMenuRow(
     }
 }
 
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
     val context = LocalContext.current
