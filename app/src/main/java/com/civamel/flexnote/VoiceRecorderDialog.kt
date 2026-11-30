@@ -47,6 +47,7 @@ import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlinx.coroutines.delay
 
 @Composable
 internal fun VoiceRecorderDialog(onDismiss: () -> Unit) {
@@ -55,6 +56,7 @@ internal fun VoiceRecorderDialog(onDismiss: () -> Unit) {
     var recorder by remember { mutableStateOf<MediaRecorder?>(null) }
     var activeFile by remember { mutableStateOf<File?>(null) }
     var recording by remember { mutableStateOf(false) }
+    var elapsedSeconds by remember { mutableStateOf(0) }
     var playingName by remember { mutableStateOf<String?>(null) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
     var player by remember { mutableStateOf<MediaPlayer?>(null) }
@@ -79,8 +81,12 @@ internal fun VoiceRecorderDialog(onDismiss: () -> Unit) {
             newRecorder.setOutputFile(output.absolutePath)
             newRecorder.prepare()
             newRecorder.start()
+            player?.let { runCatching { it.stop(); it.release() } }
+            player = null
+            playingName = null
             recorder = newRecorder
             activeFile = output
+            elapsedSeconds = 0
             recording = true
             errorMessage = null
         } catch (error: Exception) {
@@ -113,6 +119,14 @@ internal fun VoiceRecorderDialog(onDismiss: () -> Unit) {
     }
 
     LaunchedEffect(Unit) { refreshRecordings() }
+    LaunchedEffect(recording) {
+        if (recording) {
+            while (true) {
+                delay(1000)
+                elapsedSeconds += 1
+            }
+        }
+    }
     DisposableEffect(Unit) {
         onDispose {
             recorder?.let { runCatching { it.stop(); it.release() } }
@@ -130,7 +144,17 @@ internal fun VoiceRecorderDialog(onDismiss: () -> Unit) {
         title = { Text("Rekaman suara") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(if (recording) "Sedang merekam… tekan Berhenti untuk menyimpan." else "Rekam memo suara dan simpan di perangkat ini.")
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(if (recording) "Sedang merekam suara…" else "Rekam memo suara dan simpan di perangkat ini.")
+                    if (recording) {
+                        Text(
+                            String.format(Locale.getDefault(), "%02d:%02d", elapsedSeconds / 60, elapsedSeconds % 60),
+                            style = MaterialTheme.typography.headlineMedium,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                        Text("Tekan Berhenti untuk menyimpan rekaman.", style = MaterialTheme.typography.bodySmall)
+                    }
+                }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     if (recording) {
                         Button(onClick = { stopRecording() }) {
@@ -160,27 +184,50 @@ internal fun VoiceRecorderDialog(onDismiss: () -> Unit) {
                                     Text(String.format(Locale.getDefault(), "%.1f KB", file.length() / 1024f), style = MaterialTheme.typography.bodySmall)
                                 }
                                 IconButton(onClick = {
-                                    runCatching {
+                                    if (playingName == file.name) {
+                                        runCatching { player?.stop() }
                                         player?.release()
-                                        player = MediaPlayer().apply {
-                                            setDataSource(file.absolutePath)
-                                            setOnCompletionListener { it.release(); player = null; playingName = null }
-                                            prepare()
-                                            start()
+                                        player = null
+                                        playingName = null
+                                    } else {
+                                        runCatching {
+                                            player?.release()
+                                            player = MediaPlayer().apply {
+                                                setDataSource(file.absolutePath)
+                                                setOnCompletionListener {
+                                                    it.release()
+                                                    player = null
+                                                    playingName = null
+                                                }
+                                                prepare()
+                                                start()
+                                            }
+                                            playingName = file.name
+                                        }.onFailure {
+                                            player?.release()
+                                            player = null
+                                            playingName = null
+                                            errorMessage = "Tidak dapat memutar rekaman."
                                         }
-                                        playingName = file.name
-                                    }.onFailure { errorMessage = "Tidak dapat memutar rekaman." }
+                                    }
                                 }) {
-                                    Icon(Icons.Default.PlayArrow, contentDescription = "Putar rekaman")
+                                    Icon(
+                                        if (playingName == file.name) Icons.Default.Stop else Icons.Default.PlayArrow,
+                                        contentDescription = if (playingName == file.name) "Hentikan pemutaran" else "Putar rekaman"
+                                    )
                                 }
                                 IconButton(onClick = {
                                     if (playingName == file.name) {
+                                        runCatching { player?.stop() }
                                         player?.release()
                                         player = null
                                         playingName = null
                                     }
-                                    file.delete()
-                                    refreshRecordings()
+                                    if (!file.delete()) {
+                                        errorMessage = "Rekaman tidak dapat dihapus."
+                                    } else {
+                                        refreshRecordings()
+                                    }
                                 }) {
                                     Icon(Icons.Default.Delete, contentDescription = "Hapus rekaman")
                                 }
