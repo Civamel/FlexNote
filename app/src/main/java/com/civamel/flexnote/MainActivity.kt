@@ -910,6 +910,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
                             verticalArrangement = Arrangement.spacedBy(2.dp)
                         ) {
+                            if (selected == 0) {
                             androidx.compose.material3.TextButton(
                                 onClick = { showCreateMenu = false; startNewNote() },
                                 modifier = Modifier.fillMaxWidth().height(44.dp),
@@ -941,6 +942,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                 Icon(Icons.Default.Mic, contentDescription = null, modifier = Modifier.size(20.dp), tint = Color(0xFF9A6A45))
                                 Spacer(Modifier.width(12.dp))
                                 Text("Rekaman suara", modifier = Modifier.weight(1f), color = Color(0xFF65594F), style = MaterialTheme.typography.labelLarge)
+                            }
                             }
                             androidx.compose.material3.TextButton(
                                 onClick = {
