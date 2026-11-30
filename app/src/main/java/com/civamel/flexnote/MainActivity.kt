@@ -778,22 +778,23 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
             Column(horizontalAlignment = androidx.compose.ui.Alignment.End, verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (showCreateMenu) {
                     Card(
-                        modifier = Modifier.padding(bottom = 4.dp),
-                        shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp),
-                        colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = Color.White),
-                        elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 10.dp)
+                        modifier = Modifier.widthIn(min = 216.dp, max = 240.dp).padding(bottom = 4.dp),
+                        shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp),
+                        colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = Color(0xFFFFF8EF)),
+                        elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 6.dp)
                     ) {
                         Column(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
                             verticalArrangement = Arrangement.spacedBy(2.dp)
                         ) {
                             androidx.compose.material3.TextButton(
                                 onClick = { showCreateMenu = false; startNewNote() },
-                                modifier = Modifier.fillMaxWidth()
+                                modifier = Modifier.fillMaxWidth().height(44.dp),
+                                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp, vertical = 0.dp)
                             ) {
-                                Icon(Icons.Default.NoteAdd, contentDescription = null, tint = Color(0xFF9A6A45))
-                                androidx.compose.foundation.layout.Spacer(Modifier.padding(horizontal = 4.dp))
-                                Text(tr("Note", languageChoice), color = Color(0xFF183746))
+                                Icon(Icons.Default.NoteAdd, contentDescription = null, modifier = Modifier.size(20.dp), tint = Color(0xFF9A6A45))
+                                Spacer(Modifier.width(12.dp))
+                                Text(tr("Note", languageChoice), modifier = Modifier.weight(1f), color = Color(0xFF65594F), style = MaterialTheme.typography.labelLarge)
                             }
                             androidx.compose.material3.TextButton(
                                 onClick = {
@@ -801,19 +802,21 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                     startNewNote()
                                     title = tr("AI Voice Note", languageChoice)
                                 },
-                                modifier = Modifier.fillMaxWidth()
+                                modifier = Modifier.fillMaxWidth().height(44.dp),
+                                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp, vertical = 0.dp)
                             ) {
-                                Icon(Icons.Default.Mic, contentDescription = null, tint = Color(0xFF2196F3))
-                                androidx.compose.foundation.layout.Spacer(Modifier.padding(horizontal = 4.dp))
-                                Text(tr("AI Voice Note", languageChoice), color = Color(0xFF183746))
+                                Icon(Icons.Default.Mic, contentDescription = null, modifier = Modifier.size(20.dp), tint = Color(0xFF9A6A45))
+                                Spacer(Modifier.width(12.dp))
+                                Text(tr("AI Voice Note", languageChoice), modifier = Modifier.weight(1f), color = Color(0xFF65594F), style = MaterialTheme.typography.labelLarge)
                             }
                             androidx.compose.material3.TextButton(
                                 onClick = { showCreateMenu = false; showAudioRecorder = true },
-                                modifier = Modifier.fillMaxWidth()
+                                modifier = Modifier.fillMaxWidth().height(44.dp),
+                                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp, vertical = 0.dp)
                             ) {
-                                Icon(Icons.Default.Mic, contentDescription = null, tint = Color(0xFF2196F3))
-                                androidx.compose.foundation.layout.Spacer(Modifier.padding(horizontal = 4.dp))
-                                Text("Rekaman suara", color = Color(0xFF183746))
+                                Icon(Icons.Default.Mic, contentDescription = null, modifier = Modifier.size(20.dp), tint = Color(0xFF9A6A45))
+                                Spacer(Modifier.width(12.dp))
+                                Text("Rekaman suara", modifier = Modifier.weight(1f), color = Color(0xFF65594F), style = MaterialTheme.typography.labelLarge)
                             }
                             androidx.compose.material3.TextButton(
                                 onClick = {
@@ -823,11 +826,12 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                     checklistItems = ""
                                     showChecklistEditor = true
                                 },
-                                modifier = Modifier.fillMaxWidth()
+                                modifier = Modifier.fillMaxWidth().height(44.dp),
+                                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp, vertical = 0.dp)
                             ) {
-                                Icon(Icons.Default.CheckBox, contentDescription = null, tint = Color(0xFF2196F3))
-                                androidx.compose.foundation.layout.Spacer(Modifier.padding(horizontal = 4.dp))
-                                Text(tr("Checklist", languageChoice), color = Color(0xFF183746))
+                                Icon(Icons.Default.CheckBox, contentDescription = null, modifier = Modifier.size(20.dp), tint = Color(0xFF9A6A45))
+                                Spacer(Modifier.width(12.dp))
+                                Text(tr("Checklist", languageChoice), modifier = Modifier.weight(1f), color = Color(0xFF65594F), style = MaterialTheme.typography.labelLarge)
                             }
                         }
                     }
