@@ -45,6 +45,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
@@ -74,8 +75,9 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
         NavItem("Themes", Icons.Default.Palette),
         NavItem("Settings", Icons.Default.Settings)
     )
+    val context = LocalContext.current
     var selected by remember { mutableIntStateOf(0) }
-    var themeChoice by remember { mutableIntStateOf(0) }
+    var themeChoice by remember { mutableIntStateOf(context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE).getInt("theme_choice", 0).coerceIn(0, 4)) }
     val themeNames = listOf("Ocean", "Lavender", "Forest", "Sunset", "Midnight")
     val themeColors = listOf(Color(0xFFE8F4FA), Color(0xFFF1EAFE), Color(0xFFE8F4E8), Color(0xFFFFF0E5), Color(0xFF20242C))
     val themeTextColors = listOf(Color(0xFF183746), Color(0xFF392B58), Color(0xFF23452B), Color(0xFF633A20), Color(0xFFF4F4F5))
@@ -132,7 +134,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
         }
     ) { padding ->
         Column(
-            modifier = Modifier.fillMaxSize().background(if (selected == 2) themeColors[themeChoice] else MaterialTheme.colorScheme.background).padding(padding).padding(16.dp),
+            modifier = Modifier.fillMaxSize().background(themeColors[themeChoice]).padding(padding).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(
@@ -204,7 +206,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         items(themeNames.size) { index ->
                             Card(
-                                modifier = Modifier.fillMaxWidth().clickable { themeChoice = index },
+                                modifier = Modifier.fillMaxWidth().clickable { themeChoice = index; context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE).edit().putInt("theme_choice", index).apply() },
                                 colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = themeColors[index])
                             ) {
                                 Row(
