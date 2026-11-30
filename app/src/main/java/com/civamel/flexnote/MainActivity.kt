@@ -2064,7 +2064,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     }
                 }
                 Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    OutlinedButton(onClick = { showNoteColorPicker = false }, modifier = Modifier.weight(1f).height(46.dp)) { Text("BATAL") }
+                    Button(onClick = { showNoteColorPicker = false }, modifier = Modifier.weight(1f).height(46.dp)) { Text("BATAL") }
                     Button(onClick = {
                         val chosen = editorThemes.firstOrNull { it.id == themeDraftId } ?: draftTheme
                         val paper = themePaperColor(chosen)
