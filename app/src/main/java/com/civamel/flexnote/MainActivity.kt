@@ -84,6 +84,10 @@ import androidx.compose.material.icons.filled.FormatListNumbered
 import androidx.compose.material.icons.filled.KeyboardReturn
 import androidx.compose.material.icons.filled.Alarm
 import androidx.compose.material.icons.filled.NoteAdd
+import androidx.compose.material.icons.filled.PushPin
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.LockOpen
+import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -978,24 +982,45 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                         androidx.compose.foundation.layout.Box {
                                             IconButton(onClick = { noteMenuId = note.id }, modifier = Modifier.size(34.dp)) { Icon(Icons.Default.MoreVert, contentDescription = "More", tint = Color(0xFF8C8A86), modifier = Modifier.size(20.dp)) }
                                             DropdownMenu(expanded = noteMenuId == note.id, onDismissRequest = { noteMenuId = -1 }) {
-                                                DropdownMenuItem(text = { Text(if (note.isPinned) tr("Unpin", languageChoice) else tr("Pin", languageChoice)) }, onClick = { scope.launch { dao.update(note.copy(isPinned = !note.isPinned, updatedAt = System.currentTimeMillis())) }; noteMenuId = -1 })
-                                                DropdownMenuItem(text = { Text(if (note.isArchived) tr("Restore", languageChoice) else tr("Archive", languageChoice)) }, onClick = { scope.launch { dao.update(note.copy(isArchived = !note.isArchived, updatedAt = System.currentTimeMillis())) }; noteMenuId = -1 })
-                                                DropdownMenuItem(text = { Text(if (note.isLocked) "Buka kunci catatan" else "Kunci catatan") }, onClick = {
+                                                DropdownMenuItem(
+                                                    text = { Text(if (note.isPinned) tr("Unpin", languageChoice) else tr("Pin", languageChoice)) },
+                                                    leadingIcon = { Icon(Icons.Default.PushPin, contentDescription = null, tint = Color(0xFF80634F)) },
+                                                    onClick = { scope.launch { dao.update(note.copy(isPinned = !note.isPinned, updatedAt = System.currentTimeMillis())) }; noteMenuId = -1 }
+                                                )
+                                                DropdownMenuItem(
+                                                    text = { Text(if (note.isArchived) tr("Restore", languageChoice) else tr("Archive", languageChoice)) },
+                                                    leadingIcon = { Icon(if (note.isArchived) Icons.Default.Unarchive else Icons.Default.Archive, contentDescription = null, tint = Color(0xFF80634F)) },
+                                                    onClick = { scope.launch { dao.update(note.copy(isArchived = !note.isArchived, updatedAt = System.currentTimeMillis())) }; noteMenuId = -1 }
+                                                )
+                                                DropdownMenuItem(
+                                                    text = { Text(if (note.isLocked) "Buka kunci catatan" else "Kunci catatan") },
+                                                    leadingIcon = { Icon(if (note.isLocked) Icons.Default.LockOpen else Icons.Default.Lock, contentDescription = null, tint = Color(0xFF80634F)) },
+                                                    onClick = {
                                                     noteMenuId = -1
                                                     if (note.isLocked) openNote(note) else scope.launch { dao.update(note.copy(isLocked = true, updatedAt = System.currentTimeMillis())) }
                                                 })
-                                                if (!note.isLocked) DropdownMenuItem(text = { Text("Buat salinan") }, onClick = {
+                                                if (!note.isLocked) DropdownMenuItem(
+                                                    text = { Text("Buat salinan") },
+                                                    leadingIcon = { Icon(Icons.Default.ContentCopy, contentDescription = null, tint = Color(0xFF80634F)) },
+                                                    onClick = {
                                                     scope.launch {
                                                         dao.insert(note.copy(id = 0, title = note.title.ifBlank { "Catatan" } + " (Salinan)", updatedAt = System.currentTimeMillis(), isPinned = false, isArchived = false, isDeleted = false, reminderAt = null, isLocked = false))
                                                     }
                                                     noteMenuId = -1
                                                 })
-                                                DropdownMenuItem(text = { Text(tr("Share", languageChoice)) }, onClick = {
+                                                DropdownMenuItem(
+                                                    text = { Text(tr("Share", languageChoice)) },
+                                                    leadingIcon = { Icon(Icons.Default.Share, contentDescription = null, tint = Color(0xFF80634F)) },
+                                                    onClick = {
                                                     val sendIntent = Intent(Intent.ACTION_SEND).apply { type = "text/plain"; putExtra(Intent.EXTRA_TEXT, "${note.title}\n\n${note.body}") }
                                                     context.startActivity(Intent.createChooser(sendIntent, tr("Share", languageChoice)))
                                                     noteMenuId = -1
                                                 })
-                                                DropdownMenuItem(text = { Text("Pindahkan ke Sampah") }, onClick = { noteMenuId = -1; pendingDeleteNote = note })
+                                                DropdownMenuItem(
+                                                    text = { Text("Pindahkan ke Sampah") },
+                                                    leadingIcon = { Icon(Icons.Default.DeleteOutline, contentDescription = null, tint = Color(0xFFB45D4A)) },
+                                                    onClick = { noteMenuId = -1; pendingDeleteNote = note }
+                                                )
                                             }
                                         }
                                     }
