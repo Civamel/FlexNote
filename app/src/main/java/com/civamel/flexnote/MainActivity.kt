@@ -1248,7 +1248,6 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         }
                         Text(
                             barTitle,
-                            modifier = Modifier.alignByBaseline(),
                             color = Color(readableTextColor(appHeaderColors[themeChoice].toInt())),
                             style = TextStyle(fontSize = 18.sp, fontWeight = FontWeight.Medium)
                         )
