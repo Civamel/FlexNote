@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.content.Context
 import android.net.Uri
 import android.graphics.Paint
+import android.graphics.BitmapFactory
 import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
 import kotlinx.coroutines.Dispatchers
@@ -34,6 +35,9 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.foundation.Image
@@ -622,6 +626,9 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
     var themeChoice by remember { mutableIntStateOf(context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE).getInt("theme_choice", 8).coerceIn(0, 9)) }
     var themeDraftChoice by remember { mutableIntStateOf(themeChoice) }
     var themeOriginalChoice by remember { mutableIntStateOf(themeChoice) }
+    var themeImageChoice by remember { mutableIntStateOf(context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE).getInt("app_theme_image", -1).coerceIn(-1, 58)) }
+    var themeDraftImageChoice by remember { mutableIntStateOf(themeImageChoice) }
+    var editorImageChoice by remember { mutableIntStateOf(context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE).getInt("editor_theme_image", -1).coerceIn(-1, 58)) }
     val themeNames = listOf("Paper", "Lavender", "Forest", "Sunset", "Midnight", "Rose", "Mint", "Sand", "Sky", "Plum")
     val appHeaderColors = listOf(0xFFFBAC47L,0xFF8064B5L,0xFF477A55L,0xFFD87942L,0xFF292D35L,0xFFC45D78L,0xFF3C9B83L,0xFF9A7954L,0xFF176B8A,0xFF7653A2L)
     val appAccentColors = listOf(0xFF9A6A45L,0xFF6650A4L,0xFF376B45L,0xFFB85B2EL,0xFF454B58L,0xFFA84360L,0xFF287B68L,0xFF80613FL,0xFF10536F,0xFF63428FL)
@@ -629,6 +636,8 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
         Color(0xFFFFF7D6), Color(0xFFF1EAFE), Color(0xFFE8F4E8), Color(0xFFFFF0E5), Color(0xFF20242C),
         Color(0xFFFFEAF0), Color(0xFFE4F5EF), Color(0xFFF5EBDD), Color(0xFFE4F5F8), Color(0xFFF0E8F7)
     )
+    val appThemeBitmap = remember(themeImageChoice) { if (themeImageChoice >= 0) runCatching { context.assets.open("theme_images/theme_image_${(themeImageChoice + 1).toString().padStart(2, '0')}.jpg").use { BitmapFactory.decodeStream(it) } }.getOrNull() else null }
+    val editorThemeBitmap = remember(editorImageChoice) { if (editorImageChoice >= 0) runCatching { context.assets.open("theme_images/theme_image_${(editorImageChoice + 1).toString().padStart(2, '0')}.jpg").use { BitmapFactory.decodeStream(it) } }.getOrNull() else null }
     val themeTextColors = listOf(
         Color(0xFF6B4B35), Color(0xFF392B58), Color(0xFF23452B), Color(0xFF633A20), Color(0xFFF4F4F5),
         Color(0xFF71384B), Color(0xFF245744), Color(0xFF60472F), Color(0xFF204653), Color(0xFF50365F)
@@ -1318,6 +1327,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                 OverflowRow(Icons.Default.Palette, "Tema Aplikasi") {
                                     themeOriginalChoice = themeChoice
                                     themeDraftChoice = themeChoice
+                                    themeDraftImageChoice = themeImageChoice
                                     selected = 2
                                     showArchived = false
                                     homeOverflow = false
@@ -1427,7 +1437,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
         }
     ) { padding ->
         Column(
-            modifier = Modifier.fillMaxSize().background(themeColors[themeChoice]).padding(padding).padding(16.dp),
+            modifier = Modifier.fillMaxSize().background(themeColors[themeChoice]).drawBehind { appThemeBitmap?.let { drawImage(it, dstSize = IntSize(size.width.toInt(), size.height.toInt())) } }.padding(padding).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             if (selected != 0) {
@@ -2246,7 +2256,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     showChecklistEditor = false
                 }
             }
-            Surface(modifier = Modifier.fillMaxSize(), color = Color(checklistColor)) {
+            Surface(modifier = Modifier.fillMaxSize().drawBehind { editorThemeBitmap?.let { drawImage(it, dstSize = IntSize(size.width.toInt(), size.height.toInt())) } }, color = if (editorImageChoice >= 0) Color.Transparent else Color(checklistColor)) {
                 Column(modifier = Modifier.fillMaxSize().imePadding()) {
                     Row(
                         modifier = Modifier.fillMaxWidth().background(Color(checklistHeaderColor))
@@ -2514,7 +2524,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     saveNoteNow()
                 }
             }
-            Surface(modifier = Modifier.fillMaxSize(), color = Color(noteColor)) {
+            Surface(modifier = Modifier.fillMaxSize().drawBehind { editorThemeBitmap?.let { drawImage(it, dstSize = IntSize(size.width.toInt(), size.height.toInt())) } }, color = if (editorImageChoice >= 0) Color.Transparent else Color(noteColor)) {
                 Column(modifier = Modifier.fillMaxSize().imePadding()) {
                     Row(
                         modifier = Modifier.fillMaxWidth().background(Color(noteHeaderColor))
