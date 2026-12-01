@@ -158,6 +158,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawBehind
@@ -796,6 +798,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
     var checklistTitle by remember { mutableStateOf("") }
     var checklistSearch by remember { mutableStateOf("") }
     var checklistItems by remember { mutableStateOf("") }
+    var checklistFocusTarget by remember { mutableIntStateOf(-1) }
     val scope = rememberCoroutineScope()
     var editing by remember { mutableStateOf<NoteEntity?>(null) }
     var pendingUnlockNote by remember { mutableStateOf<NoteEntity?>(null) }
@@ -2580,7 +2583,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         value = checklistTitle,
                         onValueChange = { checklistTitle = it },
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-                        textStyle = TextStyle(fontSize = 16.sp, color = Color(checklistTextColor), fontWeight = androidx.compose.ui.text.font.FontWeight.Medium),
+                        textStyle = TextStyle(fontSize = 16.sp, color = Color(checklistTextColor), fontWeight = FontWeight.Bold),
                         singleLine = true,
                         decorationBox = { inner -> if (checklistTitle.isEmpty()) Text(tr("Title", languageChoice), color = Color(noteTextColor).copy(alpha = 0.48f), fontSize = 16.sp); inner() }
                     )
@@ -2592,6 +2595,13 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     ) {
                         val draftRows = checklistItems.lines()
                         draftRows.forEachIndexed { index, rawLine ->
+                            val itemFocusRequester = remember(index) { FocusRequester() }
+                            LaunchedEffect(checklistFocusTarget, draftRows.size) {
+                                if (checklistFocusTarget == index) {
+                                    itemFocusRequester.requestFocus()
+                                    checklistFocusTarget = -1
+                                }
+                            }
                             val checked = rawLine.startsWith("[x] ", ignoreCase = true) || rawLine.startsWith("✓ ")
                             val uncheckedPrefix = rawLine.startsWith("[ ] ")
                             val label = when {
@@ -2619,10 +2629,10 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                         updated[index] = prefix + value
                                         checklistItems = updated.joinToString("\n")
                                     },
-                                    modifier = Modifier.weight(1f).padding(horizontal = 8.dp, vertical = 3.dp).drawBehind {
+                                    modifier = Modifier.weight(1f).focusRequester(itemFocusRequester).padding(horizontal = 8.dp, vertical = 3.dp).drawBehind {
                                         drawLine(Color(checklistLineColor), androidx.compose.ui.geometry.Offset(0f, size.height - 1.dp.toPx()), androidx.compose.ui.geometry.Offset(size.width, size.height - 1.dp.toPx()), strokeWidth = 0.7.dp.toPx())
                                     },
-                                    textStyle = TextStyle(fontSize = 14.sp, color = Color(checklistTextColor), lineHeight = 14.sp),
+                                    textStyle = TextStyle(fontSize = 14.sp, color = Color(checklistTextColor), fontWeight = FontWeight.Bold, lineHeight = 14.sp),
                                     singleLine = true,
                                     keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Done),
                                     keyboardActions = androidx.compose.foundation.text.KeyboardActions(onDone = {
@@ -2630,6 +2640,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                         val number = (Regex("^\\s*(\\d+)\\.").find(label)?.groupValues?.get(1)?.toIntOrNull() ?: 0) + 1
                                         updated.add(index + 1, if (number > 1) "$number. " else "")
                                         checklistItems = updated.joinToString("\n")
+                                        checklistFocusTarget = index + 1
                                     }),
                                     decorationBox = { inner ->
                                         if (label.isEmpty()) Text("Write a checklist item…", color = Color(checklistTextColor).copy(alpha = 0.48f), fontSize = 14.sp)
@@ -2674,7 +2685,11 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         }
                         TextButton(
                             onClick = {
-                                checklistItems = if (checklistItems.isBlank()) "" else checklistItems.trimEnd() + "\n"
+                                val updated = checklistItems.lines().toMutableList()
+                                if (checklistItems.isBlank()) updated.clear()
+                                updated.add("")
+                                checklistItems = updated.joinToString("\n")
+                                checklistFocusTarget = updated.lastIndex
                             },
                             modifier = Modifier.fillMaxWidth().height(36.dp)
                         ) {
