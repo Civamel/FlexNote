@@ -684,6 +684,8 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
     var themeImageChoice by remember { mutableIntStateOf(context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE).getInt("app_theme_image", -1).coerceIn(-1, 58)) }
     var themeDraftImageChoice by remember { mutableIntStateOf(themeImageChoice) }
     var editorImageChoice by remember { mutableIntStateOf(context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE).getInt("editor_theme_image", -1).coerceIn(-1, 58)) }
+    var noteBackgroundImageIndex by remember { mutableIntStateOf(-2) }
+    var checklistBackgroundImageIndex by remember { mutableIntStateOf(-2) }
     val themeNames = listOf("Paper", "Lavender", "Forest", "Sunset", "Midnight", "Rose", "Mint", "Sand", "Sky", "Plum")
     val appHeaderColors = listOf(0xFFFBAC47L,0xFF8064B5L,0xFF477A55L,0xFFD87942L,0xFF292D35L,0xFFC45D78L,0xFF3C9B83L,0xFF9A7954L,0xFF176B8A,0xFF7653A2L)
     val appAccentColors = listOf(0xFF9A6A45L,0xFF6650A4L,0xFF376B45L,0xFFB85B2EL,0xFF454B58L,0xFFA84360L,0xFF287B68L,0xFF80613FL,0xFF10536F,0xFF63428FL)
@@ -731,13 +733,11 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
     var noteHeaderColor by remember { mutableIntStateOf(0xFFFBAC47.toInt()) }
     var noteLineColor by remember { mutableIntStateOf(0xFFFFD369.toInt()) }
     var noteTextColor by remember { mutableIntStateOf(0xFF000000.toInt()) }
-    var noteBackgroundImageIndex by remember { mutableIntStateOf(-2) }
     var checklistColor by remember { mutableIntStateOf(0xFFFFEDDE.toInt()) }
     var checklistThemeId by remember { mutableIntStateOf(2) }
     var checklistHeaderColor by remember { mutableIntStateOf(0xFFFBAC47.toInt()) }
     var checklistLineColor by remember { mutableIntStateOf(0xFFFFD369.toInt()) }
     var checklistTextColor by remember { mutableIntStateOf(0xFF000000.toInt()) }
-    var checklistBackgroundImageIndex by remember { mutableIntStateOf(-2) }
     var showTextColorPicker by remember { mutableStateOf(false) }
     var textColorSelection by remember { mutableStateOf(TextRange.Zero) }
     var bodyTypingColor by remember { mutableIntStateOf(noteTextColor) }
