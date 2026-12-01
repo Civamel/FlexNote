@@ -1,6 +1,9 @@
 package com.civamel.flexnote
 
 import android.os.Bundle
+import android.os.SystemClock
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.lifecycle.lifecycleScope
 import android.content.Context
 import android.net.Uri
 import android.graphics.Paint
@@ -242,6 +245,9 @@ private fun FlexNoteBannerAd(adsInitialized: Boolean) {
 
 
 class MainActivity : ComponentActivity() {
+    @Volatile
+    private var startupComplete = false
+
     @Suppress("DEPRECATION")
     private fun applyImmersiveNavigation() {
         window.navigationBarColor = android.graphics.Color.TRANSPARENT
@@ -254,32 +260,34 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        val splashScreen = installSplashScreen()
+        val splashStartTime = SystemClock.elapsedRealtime()
+        splashScreen.setKeepOnScreenCondition { !startupComplete }
+
         super.onCreate(savedInstanceState)
         applyImmersiveNavigation()
-        setContent {
-            MaterialTheme {
-                var database by remember { mutableStateOf<FlexNoteDatabase?>(null) }
-                var adsInitialized by remember { mutableStateOf(false) }
-                LaunchedEffect(Unit) {
-                    val databaseDeferred = async(Dispatchers.IO) {
-                        FlexNoteDatabase.getInstance(applicationContext)
+
+        lifecycleScope.launch {
+            val database = withContext(Dispatchers.IO) {
+                FlexNoteDatabase.getInstance(applicationContext)
+            }
+            val remainingSplashTime = 7000L - (SystemClock.elapsedRealtime() - splashStartTime)
+            if (remainingSplashTime > 0L) delay(remainingSplashTime)
+
+            startupComplete = true
+            setContent {
+                MaterialTheme {
+                    var adsInitialized by remember { mutableStateOf(false) }
+                    LaunchedEffect(Unit) {
+                        withContext(Dispatchers.IO) {
+                            MobileAds.initialize(
+                                this@MainActivity,
+                                InitializationConfig.Builder(FLEX_NOTE_ADMOB_APP_ID).build()
+                            ) { }
+                        }
+                        adsInitialized = true
                     }
-                    delay(7000)
-                    database = databaseDeferred.await()
-                }
-                LaunchedEffect(Unit) {
-                    withContext(Dispatchers.IO) {
-                        MobileAds.initialize(
-                            this@MainActivity,
-                            InitializationConfig.Builder(FLEX_NOTE_ADMOB_APP_ID).build()
-                        ) { }
-                    }
-                    adsInitialized = true
-                }
-                if (database == null) {
-                    FlexNoteSplashScreen()
-                } else {
-                    FlexNoteApp(database!!.noteDao(), database!!.checklistDao(), adsInitialized)
+                    FlexNoteApp(database.noteDao(), database.checklistDao(), adsInitialized)
                 }
             }
         }
@@ -3606,62 +3614,6 @@ private fun DrawerMenuRow(
         Text(label, modifier = Modifier.weight(1f).padding(start = 5.dp), color = if (selected) Color(0xFF9A6A45) else Color(0xFF24272B), fontSize = 12.sp)
         if (showDot) Box(modifier = Modifier.padding(end = 8.dp).size(7.dp).background(Color(0xFFE85D62), androidx.compose.foundation.shape.CircleShape))
         Icon(Icons.Default.ChevronRight, contentDescription = null, tint = Color(0xFF45494E), modifier = Modifier.size(18.dp))
-    }
-}
-
-@Composable
-private fun FlexNoteSplashScreen() {
-    val loadingProgress by animateFloatAsState(
-        targetValue = 1f,
-        animationSpec = tween(durationMillis = 7000),
-        label = "splash_loading_progress"
-    )
-    Box(
-        modifier = Modifier.fillMaxSize().background(Color(0xFFB9F0F5)),
-        contentAlignment = androidx.compose.ui.Alignment.Center
-    ) {
-        Column(
-            horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
-        ) {
-            Image(
-                painter = painterResource(id = R.drawable.flex_note_uploaded_logo),
-                contentDescription = "Flex Note",
-                modifier = Modifier.size(82.dp),
-                contentScale = ContentScale.Fit
-            )
-            Spacer(modifier = Modifier.height(18.dp))
-            Text(
-                text = "Fleksible Note",
-                color = Color(0xFF174C5A),
-                fontFamily = elegantFontFamily,
-                style = TextStyle(
-                    fontSize = 23.sp,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 0.8.sp
-                )
-            )
-            Spacer(modifier = Modifier.height(24.dp))
-            Box(
-                modifier = Modifier
-                    .width(190.dp)
-                    .height(7.dp)
-                    .clip(RoundedCornerShape(50))
-                    .background(Color(0xFF83D8E8))
-            ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth(loadingProgress)
-                        .fillMaxHeight()
-                        .clip(RoundedCornerShape(50))
-                        .background(
-                            Brush.horizontalGradient(
-                                listOf(Color(0xFF168BCE), Color(0xFF42C9F5), Color(0xFF8BE7FF))
-                            )
-                        )
-                )
-            }
-        }
     }
 }
 
