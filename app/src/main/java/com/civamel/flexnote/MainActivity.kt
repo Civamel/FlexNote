@@ -2299,6 +2299,17 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                             IconButton(onClick = { checklistEditorMenuExpanded = true }, modifier = Modifier.size(36.dp)) { Icon(Icons.Default.MoreVert, contentDescription = "More options", tint = Color(readableTextColor(checklistHeaderColor))) }
                             DropdownMenu(expanded = checklistEditorMenuExpanded, onDismissRequest = { checklistEditorMenuExpanded = false }) {
                                 DropdownMenuItem(
+                                    text = { Text("Tema Latar") },
+                                    leadingIcon = { Icon(Icons.Default.Palette, contentDescription = null, tint = Color(checklistHeaderColor)) },
+                                    onClick = {
+                                        checklistEditorMenuExpanded = false
+                                        themeTargetChecklist = true
+                                        themeCategory = "Warna"
+                                        themeDraftId = checklistThemeId
+                                        showNoteColorPicker = true
+                                    }
+                                )
+                                DropdownMenuItem(
                                     text = { Text(tr("Share", languageChoice)) },
                                     leadingIcon = { Icon(Icons.Default.Share, contentDescription = null, tint = Color(0xFF80634F)) },
                                     onClick = {
@@ -2312,6 +2323,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                 )
                                 DropdownMenuItem(
                                     text = { Text("Export PDF") },
+                                    leadingIcon = { Icon(Icons.Default.Description, contentDescription = null, tint = Color(0xFFB45D4A)) },
                                     onClick = {
                                         val pdfBody = checklistItems.lines().joinToString("\n") { line ->
                                             when {
@@ -2528,6 +2540,17 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         Box {
                             IconButton(onClick = { noteEditorMenuExpanded = true }, modifier = Modifier.size(36.dp)) { Icon(Icons.Default.MoreVert, contentDescription = "More options", tint = Color(readableTextColor(noteHeaderColor))) }
                             DropdownMenu(expanded = noteEditorMenuExpanded, onDismissRequest = { noteEditorMenuExpanded = false }) {
+                                DropdownMenuItem(
+                                    text = { Text("Tema Latar") },
+                                    leadingIcon = { Icon(Icons.Default.Palette, contentDescription = null, tint = Color(noteHeaderColor)) },
+                                    onClick = {
+                                        noteEditorMenuExpanded = false
+                                        themeTargetChecklist = false
+                                        themeCategory = "Warna"
+                                        themeDraftId = noteThemeId
+                                        showNoteColorPicker = true
+                                    }
+                                )
                                 DropdownMenuItem(
                                     text = { Text(tr("Share", languageChoice)) },
                                     leadingIcon = { Icon(Icons.Default.Share, contentDescription = null, tint = Color(0xFF80634F)) },
