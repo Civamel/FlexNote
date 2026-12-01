@@ -2085,29 +2085,51 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     }
                 }
                 Text("Pilih desain", modifier = Modifier.padding(start = 18.dp, top = 14.dp, bottom = 8.dp), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF343A40))
-                Row(modifier = Modifier.fillMaxWidth().weight(1f).horizontalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    visibleThemes.forEach { theme ->
-                        val selectedTheme = themeDraftId == theme.id
-                        val paper = themePaperColor(theme)
-                        val ink = readableTextColor(paper)
-                        val topLabel = when (theme.category) {
-                            "Ramadan" -> "☾ ✦"
-                            "Acara Lainnya" -> "✦ ✧"
-                            "Latar Belakang" -> "▧"
-                            else -> "Flex Note"
-                        }
-                        Column(modifier = Modifier.width(112.dp).height(164.dp).clip(RoundedCornerShape(10.dp))
-                            .border(if (selectedTheme) 2.dp else 1.dp, if (selectedTheme) Color(0xFF2196F3) else Color(0xFFD9DEE5), RoundedCornerShape(10.dp))
-                            .clickable { themeDraftId = theme.id }.background(Color(paper))) {
-                            Box(modifier = Modifier.fillMaxWidth().height(48.dp).background(Color(theme.header)), contentAlignment = androidx.compose.ui.Alignment.Center) {
-                                Text(topLabel, color = Color(readableTextColor(theme.header)), fontSize = 13.sp, fontWeight = FontWeight.Bold, fontFamily = if (topLabel == "Flex Note") pacificoFontFamily else FontFamily.Default)
+
+                if (themeCategory == "Gambar") {
+                    LazyColumn(modifier = Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        items(59) { index ->
+                            val selectedImage = themeDraftEditorImage == index
+                            val thumb = remember(index) {
+                                runCatching {
+                                    context.assets.open("theme_images/theme_image_" + (index + 1).toString().padStart(2, '0') + ".jpg").use { BitmapFactory.decodeStream(it) }
+                                }.getOrNull()
                             }
-                            Column(modifier = Modifier.fillMaxWidth().weight(1f).padding(8.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                                Text("Judul catatan", color = Color(theme.text), fontSize = 10.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
-                                repeat(3) { HorizontalDivider(color = Color(themeRuleColor(paper, theme.header)), thickness = 1.dp) }
-                                Spacer(Modifier.weight(1f))
-                                Text(if (selectedTheme) "✓ Dipilih" else "Pilih", color = if (selectedTheme) Color(0xFF1976D2) else Color(ink), fontSize = 10.sp)
+                            Card(modifier = Modifier.fillMaxWidth().clickable { themeDraftEditorImage = index }, border = androidx.compose.foundation.BorderStroke(if (selectedImage) 2.dp else 1.dp, if (selectedImage) Color(0xFF2196F3) else Color(0xFFD9DEE5))) {
+                                Row(modifier = Modifier.padding(7.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                    if (thumb != null) Image(bitmap = thumb.asImageBitmap(), contentDescription = "Latar gambar " + (index + 1), modifier = Modifier.width(96.dp).height(68.dp).clip(RoundedCornerShape(8.dp)), contentScale = ContentScale.Crop)
+                                    Spacer(Modifier.width(12.dp))
+                                    Text("Gambar " + (index + 1), modifier = Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
+                                    if (selectedImage) Text("✓", color = Color(0xFF2196F3), fontWeight = FontWeight.Bold)
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    Row(modifier = Modifier.fillMaxWidth().weight(1f).horizontalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        visibleThemes.forEach { theme ->
+                            val selectedTheme = themeDraftId == theme.id
+                            val paper = themePaperColor(theme)
+                            val ink = readableTextColor(paper)
+                            val topLabel = when (theme.category) {
+                                "Ramadan" -> "☾ ✦"
+                                "Acara Lainnya" -> "✦ ✧"
+                                "Latar Belakang" -> "▧"
+                                else -> "Flex Note"
+                            }
+                            Column(modifier = Modifier.width(112.dp).height(164.dp).clip(RoundedCornerShape(10.dp))
+                                .border(if (selectedTheme) 2.dp else 1.dp, if (selectedTheme) Color(0xFF2196F3) else Color(0xFFD9DEE5), RoundedCornerShape(10.dp))
+                                .clickable { themeDraftId = theme.id }.background(Color(paper))) {
+                                Box(modifier = Modifier.fillMaxWidth().height(48.dp).background(Color(theme.header)), contentAlignment = androidx.compose.ui.Alignment.Center) {
+                                    Text(topLabel, color = Color(readableTextColor(theme.header)), fontSize = 13.sp, fontWeight = FontWeight.Bold, fontFamily = if (topLabel == "Flex Note") pacificoFontFamily else FontFamily.Default)
+                                }
+                                Column(modifier = Modifier.fillMaxWidth().weight(1f).padding(8.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                                    Text("Judul catatan", color = Color(theme.text), fontSize = 10.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                                    repeat(3) { HorizontalDivider(color = Color(themeRuleColor(paper, theme.header)), thickness = 1.dp) }
+                                    Spacer(Modifier.weight(1f))
+                                    Text(if (selectedTheme) "✓ Dipilih" else "Pilih", color = if (selectedTheme) Color(0xFF1976D2) else Color(ink), fontSize = 10.sp)
+                                }
                             }
                         }
                     }
