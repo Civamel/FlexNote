@@ -41,4 +41,22 @@ dependencies {
     debugImplementation("androidx.compose.ui:ui-tooling")
 }
 
+val downloadPacificoFont by tasks.registering {
+    val fontFile = layout.projectDirectory.file("src/main/res/font/pacifico_regular.ttf")
+    outputs.file(fontFile)
+    doLast {
+        val outputFile = fontFile.asFile
+        if (!outputFile.exists()) {
+            outputFile.parentFile.mkdirs()
+            java.net.URL("https://raw.githubusercontent.com/google/fonts/main/ofl/pacifico/Pacifico-Regular.ttf").openStream().use { input ->
+                outputFile.outputStream().use { output -> input.copyTo(output) }
+            }
+        }
+    }
+}
+
+tasks.named("preBuild").configure {
+    dependsOn(downloadPacificoFont)
+}
+
 kapt { correctErrorTypes = true }
