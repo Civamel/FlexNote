@@ -3680,6 +3680,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
     var themeTargetChecklist by remember { mutableStateOf(false) }
     var themeCategory by remember { mutableStateOf("Colors") }
     var appThemeCategory by remember { mutableStateOf("Images") }
+    LaunchedEffect(selected) { if (selected == 2) appThemeCategory = "Images" }
     var themeDraftEditorImage by remember { mutableIntStateOf(editorImageChoice.coerceAtLeast(0)) }
     var themeDraftId by remember { mutableIntStateOf(2) }
     var noteThemeId by remember { mutableIntStateOf(2) }
@@ -4887,7 +4888,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         }
                     }
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        OutlinedButton(onClick = { themeChoice = themeOriginalChoice; themeDraftChoice = themeOriginalChoice; themeDraftImageChoice = themeImageChoice; selected = 0 }, modifier = Modifier.weight(1f)) { Text(tr("CANCEL", languageChoice)) }
+                        OutlinedButton(onClick = { themeChoice = themeOriginalChoice; themeDraftChoice = themeOriginalChoice; themeDraftImageChoice = themeImageChoice.coerceAtLeast(0); selected = 0 }, modifier = Modifier.weight(1f)) { Text(tr("CANCEL", languageChoice)) }
                         Button(onClick = {
                             if (appThemeCategory == "Images") {
                                 themeImageChoice = themeDraftImageChoice.coerceIn(0, 59)
