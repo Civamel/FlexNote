@@ -747,6 +747,20 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
         reminderAt = null
         showEditor = true
     }
+    fun continueNumberedLine(value: TextFieldValue): TextFieldValue {
+        val cursor = value.selection.end.coerceIn(0, value.text.length)
+        if (cursor == 0 || value.text.getOrNull(cursor - 1) != '\n') return value
+        val previousLine = value.text.substring(0, cursor - 1).substringAfterLast('\n')
+        val match = Regex("^(\\s*)(\\d+)\\.\\s*(.*)$").matchEntire(previousLine) ?: return value
+        val nextPrefix = match.groupValues[1] + ((match.groupValues[2].toIntOrNull() ?: 0) + 1) + ". "
+        val updated = buildAnnotatedString {
+            append(value.annotatedString.subSequence(0, cursor))
+            append(nextPrefix)
+            append(value.annotatedString.subSequence(cursor, value.text.length))
+        }
+        return value.copy(annotatedString = updated, selection = TextRange(cursor + nextPrefix.length))
+    }
+
     fun saveNoteNow() {
         if (isSavingNote) return
         isSavingNote = true
@@ -2331,8 +2345,8 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                             Icon(Icons.Default.ArrowBack, contentDescription = tr("Back", languageChoice), tint = Color(readableTextColor(checklistHeaderColor)))
                         }
                         Spacer(modifier = Modifier.weight(1f))
-                        TextButton(enabled = !isSavingChecklist, onClick = {
-                            if (isSavingChecklist) return@TextButton
+                        IconButton(onClick = {
+                            if (isSavingChecklist) return@IconButton
                             isSavingChecklist = true
                             val lines = checklistItems.lines().map { it.trim() }.filter { it.isNotEmpty() }.joinToString("\n") { line ->
                                 when {
@@ -2345,22 +2359,22 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                             scope.launch {
                                 try {
                                     val existing = editingChecklist
-                                    if (existing == null) {
-                                        checklistDao.insert(ChecklistEntity(title = checklistTitle.trim(), items = lines, backgroundColor = checklistColor, themeId = checklistThemeId, headerColor = checklistHeaderColor, lineColor = checklistLineColor, textColor = checklistTextColor))
-                                    } else {
-                                        checklistDao.update(existing.copy(title = checklistTitle.trim(), items = lines, backgroundColor = checklistColor, themeId = checklistThemeId, headerColor = checklistHeaderColor, lineColor = checklistLineColor, textColor = checklistTextColor, updatedAt = System.currentTimeMillis()))
-                                    }
-                                    // After a successful save, show the saved card in the Checklist section.
+                                    if (existing == null) checklistDao.insert(ChecklistEntity(title = checklistTitle.trim(), items = lines, backgroundColor = checklistColor, themeId = checklistThemeId, headerColor = checklistHeaderColor, lineColor = checklistLineColor, textColor = checklistTextColor))
+                                    else checklistDao.update(existing.copy(title = checklistTitle.trim(), items = lines, backgroundColor = checklistColor, themeId = checklistThemeId, headerColor = checklistHeaderColor, lineColor = checklistLineColor, textColor = checklistTextColor, updatedAt = System.currentTimeMillis()))
                                     selected = 1
                                     editingChecklist = null
                                     showChecklistEditor = false
                                 } catch (error: Exception) {
                                     drawerNotice = "Gagal menyimpan checklist: ${error.message ?: "kesalahan database"}"
-                                } finally {
-                                    isSavingChecklist = false
-                                }
+                                } finally { isSavingChecklist = false }
                             }
-                        }) { Text(if (isSavingChecklist) "Menyimpan…" else tr("Save", languageChoice), color = Color(readableTextColor(checklistHeaderColor)), style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Medium)) }
+                        }, enabled = !isSavingChecklist, modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(Color.White.copy(alpha = 0.22f)).padding(horizontal = 8.dp, vertical = 4.dp)) {
+                            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                Icon(Icons.Default.Save, contentDescription = "Simpan checklist", tint = Color(readableTextColor(checklistHeaderColor)), modifier = Modifier.size(20.dp))
+                                Spacer(Modifier.width(5.dp))
+                                Text(if (isSavingChecklist) "Menyimpan…" else "Simpan", color = Color(readableTextColor(checklistHeaderColor)), fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                            }
+                        }
                         Box {
                             IconButton(onClick = { checklistEditorMenuExpanded = true }, modifier = Modifier.size(36.dp)) { Icon(Icons.Default.MoreVert, contentDescription = "More options", tint = Color(readableTextColor(checklistHeaderColor))) }
                             DropdownMenu(expanded = checklistEditorMenuExpanded, onDismissRequest = { checklistEditorMenuExpanded = false }) {
@@ -2671,7 +2685,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     HorizontalDivider(color = Color(noteHeaderColor), thickness = 2.dp)
                     androidx.compose.foundation.text.BasicTextField(
                         value = bodyField,
-                        onValueChange = { bodyField = it; body = it.text },
+                        onValueChange = { val continued = continueNumberedLine(it); bodyField = continued; body = continued.text },
                         modifier = Modifier.fillMaxWidth().weight(1f).padding(horizontal = 16.dp, vertical = 4.dp)
                             .drawBehind {
                                 val step = 47.dp.toPx()
@@ -2716,7 +2730,13 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                             }
                         }
                         IconButton(onClick = { insertAtBodyCursor("\n• ") }, modifier = Modifier.size(36.dp)) { Image(painter = painterResource(R.drawable.fly_text_bullet), contentDescription = "Bulleted list", modifier = Modifier.size(22.dp)) }
-                        IconButton(onClick = { insertAtBodyCursor("\n1. ") }, modifier = Modifier.size(36.dp)) { Image(painter = painterResource(R.drawable.fly_text_numbered), contentDescription = "Numbered list", modifier = Modifier.size(22.dp)) }
+                        IconButton(onClick = {
+                            val cursor = bodyField.selection.end.coerceIn(0, bodyField.text.length)
+                            val before = bodyField.text.substring(0, cursor)
+                            val previousLine = before.substringAfterLast('\n')
+                            val number = (Regex("^\\s*(\\d+)\\.").find(previousLine)?.groupValues?.get(1)?.toIntOrNull() ?: 0) + 1
+                            insertAtBodyCursor(if (before.isEmpty() || before.endsWith('\n')) "$number. " else "\n$number. ")
+                        }, modifier = Modifier.size(36.dp)) { Image(painter = painterResource(R.drawable.fly_text_numbered), contentDescription = "Numbered list", modifier = Modifier.size(22.dp)) }
                         IconButton(onClick = { launchVoiceInput() }, modifier = Modifier.size(36.dp)) {
                             Icon(Icons.Default.Mic, contentDescription = tr("AI Voice Note", languageChoice), tint = Color(0xFF676F91))
                         }
