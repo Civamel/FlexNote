@@ -3230,12 +3230,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
         val previewText = readableTextColor(previewBackground)
         val previewLine = themeRuleColor(previewBackground, draftTheme.header)
         val headerText = readableTextColor(draftTheme.header)
-        val placeholderLabel = when (themeCategory) {
-            "Ramadan" -> "☾  ✦  Ramadan  ✦"
-            "Other Events" -> "✦  Event Themes  ✦"
-            "Latar Belakang" -> "▧  Pemandangan  ▧"
-            else -> "Pratinjau tema"
-        }
+        val placeholderLabel = "✦  " + localizedThemeCategory(themeCategory, languageChoice) + "  ✦"
         Dialog(onDismissRequest = { showNoteColorPicker = false }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
             Column(
                 modifier = Modifier.fillMaxWidth().fillMaxHeight(0.86f)
@@ -3263,12 +3258,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         }
                     }
                 }
-                Text(when (themeCategory) {
-                    "Ramadan" -> "Ramadan Theme • placeholder image"
-                    "Other Events" -> "Event theme • placeholder image"
-                    "Latar Belakang" -> "Latar foto • gambar sementara"
-                    else -> "Select tampilan untuk catatan atau ceklis ini"
-                }, modifier = Modifier.padding(start = 18.dp, top = 10.dp, bottom = 8.dp), fontSize = 12.sp, color = Color(0xFF737B85))
+                Text(tr("Select design", languageChoice), modifier = Modifier.padding(start = 18.dp, top = 10.dp, bottom = 8.dp), fontSize = 12.sp, color = Color(0xFF737B85))
                 Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).height(142.dp)
                     .clip(RoundedCornerShape(12.dp)).background(Color(previewBackground))) {
                     Column(modifier = Modifier.fillMaxWidth()) {
