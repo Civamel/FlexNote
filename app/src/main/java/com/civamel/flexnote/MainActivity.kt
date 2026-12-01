@@ -2723,13 +2723,13 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         IconButton(onClick = { applyTextSize(2f) }, modifier = Modifier.size(38.dp)) {
                             Box(contentAlignment = androidx.compose.ui.Alignment.Center, modifier = Modifier.size(28.dp)) {
                                 Text("A", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Color(0xFF16834A))
-                                Icon(Icons.Default.ArrowUpward, contentDescription = null, tint = Color(0xFF16834A), modifier = Modifier.size(13.dp).align(androidx.compose.ui.Alignment.TopEnd))
+                                Icon(Icons.Default.KeyboardArrowUp, contentDescription = null, tint = Color(0xFF16834A), modifier = Modifier.size(13.dp).align(androidx.compose.ui.Alignment.TopEnd))
                             }
                         }
                         IconButton(onClick = { applyTextSize(-2f) }, modifier = Modifier.size(38.dp)) {
                             Box(contentAlignment = androidx.compose.ui.Alignment.Center, modifier = Modifier.size(28.dp)) {
                                 Text("A", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Color(0xFF2874C8))
-                                Icon(Icons.Default.ArrowDownward, contentDescription = null, tint = Color(0xFF2874C8), modifier = Modifier.size(13.dp).align(androidx.compose.ui.Alignment.BottomEnd))
+                                Icon(Icons.Default.KeyboardArrowDown, contentDescription = null, tint = Color(0xFF2874C8), modifier = Modifier.size(13.dp).align(androidx.compose.ui.Alignment.BottomEnd))
                             }
                         }
                         IconButton(onClick = { showTextColorPicker = true }, modifier = Modifier.size(38.dp)) {
