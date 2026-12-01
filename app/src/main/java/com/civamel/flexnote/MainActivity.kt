@@ -2410,25 +2410,68 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
     }
 
     if (showLanguagePicker) {
-        AlertDialog(
+        Dialog(
             onDismissRequest = { showLanguagePicker = false },
-            title = { Text(tr("Choose language", languageChoice)) },
-            text = {
-                LazyColumn {
-                    items(languages) { language ->
-                        TextButton(
-                            onClick = {
-                                languageChoice = languages.indexOf(language)
-                                context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE).edit().putInt("language_choice", languageChoice).apply()
-                                showLanguagePicker = false
-                            },
-                            modifier = Modifier.fillMaxWidth()
-                        ) { Text(if (languages.indexOf(language) == languageChoice) "✓ $language" else language) }
+            properties = DialogProperties(usePlatformDefaultWidth = false)
+        ) {
+            Box(
+                modifier = Modifier.fillMaxSize()
+                    .background(Color.Black.copy(alpha = 0.38f))
+                    .clickable { showLanguagePicker = false }
+            ) {
+                androidx.compose.animation.AnimatedVisibility(
+                    visible = true,
+                    modifier = Modifier.align(androidx.compose.ui.Alignment.CenterEnd),
+                    enter = androidx.compose.animation.slideInHorizontally(initialOffsetX = { it }) +
+                        androidx.compose.animation.fadeIn(),
+                    exit = androidx.compose.animation.slideOutHorizontally(targetOffsetX = { it }) +
+                        androidx.compose.animation.fadeOut()
+                ) {
+                    Column(
+                        modifier = Modifier.fillMaxHeight()
+                            .fillMaxWidth(0.5f)
+                            .background(themeColors[themeChoice])
+                            .clickable(enabled = false) {}
+                            .padding(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().height(44.dp),
+                            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                        ) {
+                            Text(tr("Choose language", languageChoice), modifier = Modifier.weight(1f),
+                                style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                            IconButton(onClick = { showLanguagePicker = false }) {
+                                Icon(Icons.Default.Close, contentDescription = tr("Close", languageChoice))
+                            }
+                        }
+                        HorizontalDivider()
+                        LazyColumn(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(2.dp)
+                        ) {
+                            items(languages) { language ->
+                                TextButton(
+                                    onClick = {
+                                        languageChoice = languages.indexOf(language)
+                                        context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE)
+                                            .edit().putInt("language_choice", languageChoice).apply()
+                                        showLanguagePicker = false
+                                    },
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Text(
+                                        if (languages.indexOf(language) == languageChoice) "✓ $language" else language,
+                                        modifier = Modifier.fillMaxWidth(),
+                                        textAlign = androidx.compose.ui.text.style.TextAlign.Start
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
-            },
-            confirmButton = { TextButton(onClick = { showLanguagePicker = false }) { Text(tr("Close", languageChoice)) } }
-        )
+            }
+        }
     }
 
     if (pendingDeleteNote != null) {
