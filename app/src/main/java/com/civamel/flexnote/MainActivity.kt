@@ -2222,7 +2222,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                     verticalAlignment = androidx.compose.ui.Alignment.Top
                                 ) {
                                     Icon(icon, contentDescription = null, modifier = Modifier.padding(top = 2.dp).size(20.dp),
-                                        tint = Color(readableTextColor(themeColors[themeChoice].toInt())))
+                                        tint = Color(readableTextColor(themeColors[themeChoice].toArgb())))
                                     Spacer(Modifier.width(10.dp))
                                     Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                         Text(title, fontSize = 14.sp, fontWeight = FontWeight.Medium,
@@ -2233,7 +2233,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                 }
                             }
                             SettingsEntry(
-                                Icons.Default.Language,
+                                Icons.Default.Settings,
                                 tr("Language", languageChoice),
                                 "${tr("Current language", languageChoice)}: ${languages[languageChoice]}"
                             ) { showLanguagePicker = true }
@@ -2247,7 +2247,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                 selected = 2
                             }
                             SettingsEntry(
-                                Icons.Default.Info,
+                                Icons.Default.Description,
                                 tr("About Flex Note", languageChoice),
                                 tr("Organize everyday thoughts with notes, categories, archives, and checklists.", languageChoice) + "  •  Version 1.0"
                             ) { }
