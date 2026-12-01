@@ -1927,38 +1927,61 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     }
                 }
                 2 -> {
-                    Text("Pilih tampilan untuk seluruh aplikasi", style = MaterialTheme.typography.bodyMedium)
-                    LazyColumn(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                        items(themeNames.size) { index ->
-                            val selectedTheme = themeDraftChoice == index
-                            Card(
-                                modifier = Modifier.fillMaxWidth().clickable { themeDraftChoice = index; themeChoice = index },
-                                shape = RoundedCornerShape(12.dp),
-                                colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = themeColors[index])
-                            ) {
-                                Column(modifier = Modifier.fillMaxWidth()) {
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth().background(Color(appHeaderColors[index].toLong())).padding(horizontal = 14.dp, vertical = 10.dp),
-                                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
-                                    ) {
-                                        Text("Flex Note", modifier = Modifier.weight(1f), color = Color(readableTextColor(appHeaderColors[index].toInt())), fontWeight = FontWeight.Bold, fontFamily = pacificoFontFamily)
-                                        if (selectedTheme) Text("✓", color = Color(readableTextColor(appHeaderColors[index].toInt())), fontWeight = FontWeight.Bold)
-                                    }
-                                    Row(modifier = Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                                        Text(themeNames[index], modifier = Modifier.weight(1f), color = themeTextColors[index], fontWeight = FontWeight.SemiBold)
-                                        Surface(color = Color(appAccentColors[index].toLong()), shape = RoundedCornerShape(18.dp)) {
-                                            Text(if (selectedTheme) "Pratinjau aktif" else "Pilih", modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp), color = Color(readableTextColor(appAccentColors[index].toInt())), fontSize = 11.sp)
+                    Text("Pilih Tema Aplikasi", style = MaterialTheme.typography.titleMedium)
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Surface(modifier = Modifier.weight(1f).clickable { themeDraftImageChoice = -1 }, shape = RoundedCornerShape(10.dp), color = if (themeDraftImageChoice < 0) Color(0xFF477A55) else Color(0xFFE9EDF2)) {
+                            Text("Warna", modifier = Modifier.padding(12.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center, color = if (themeDraftImageChoice < 0) Color.White else Color.DarkGray)
+                        }
+                        Surface(modifier = Modifier.weight(1f).clickable { if (themeDraftImageChoice < 0) themeDraftImageChoice = if (themeImageChoice >= 0) themeImageChoice else 0 }, shape = RoundedCornerShape(10.dp), color = if (themeDraftImageChoice >= 0) Color(0xFF477A55) else Color(0xFFE9EDF2)) {
+                            Text("Gambar", modifier = Modifier.padding(12.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center, color = if (themeDraftImageChoice >= 0) Color.White else Color.DarkGray)
+                        }
+                    }
+                    if (themeDraftImageChoice < 0) {
+                        LazyColumn(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                            items(themeNames.size) { index ->
+                                val selectedTheme = themeDraftChoice == index
+                                Card(modifier = Modifier.fillMaxWidth().clickable { themeDraftChoice = index }, shape = RoundedCornerShape(12.dp), colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = themeColors[index])) {
+                                    Column(modifier = Modifier.fillMaxWidth()) {
+                                        Row(modifier = Modifier.fillMaxWidth().background(Color(appHeaderColors[index].toLong())).padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                            Text("Flex Note", modifier = Modifier.weight(1f), color = Color(readableTextColor(appHeaderColors[index].toInt())), fontWeight = FontWeight.Bold, fontFamily = pacificoFontFamily)
+                                            if (selectedTheme) Text("✓", color = Color(readableTextColor(appHeaderColors[index].toInt())), fontWeight = FontWeight.Bold)
                                         }
+                                        Row(modifier = Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                            Text(themeNames[index], modifier = Modifier.weight(1f), color = themeTextColors[index], fontWeight = FontWeight.SemiBold)
+                                            Text(if (selectedTheme) "Pratinjau aktif" else "Pilih", color = Color(appAccentColors[index].toLong()), fontSize = 11.sp)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    } else {
+                        Text("59 pilihan gambar", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        LazyColumn(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            items(59) { index ->
+                                val selectedImage = themeDraftImageChoice == index
+                                val thumb = remember(index) { runCatching { context.assets.open("theme_images/theme_image_${(index + 1).toString().padStart(2, '0')}.jpg").use { BitmapFactory.decodeStream(it) } }.getOrNull() }
+                                Card(modifier = Modifier.fillMaxWidth().clickable { themeDraftImageChoice = index }, border = androidx.compose.foundation.BorderStroke(if (selectedImage) 2.dp else 1.dp, if (selectedImage) Color(0xFF2196F3) else Color(0xFFD9DEE5))) {
+                                    Row(modifier = Modifier.padding(7.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                        if (thumb != null) Image(bitmap = thumb.asImageBitmap(), contentDescription = "Tema gambar ${index + 1}", modifier = Modifier.width(96.dp).height(68.dp).clip(RoundedCornerShape(8.dp)), contentScale = ContentScale.Crop)
+                                        Spacer(Modifier.width(12.dp))
+                                        Text("Gambar ${index + 1}", modifier = Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
+                                        if (selectedImage) Text("✓", color = Color(0xFF2196F3), fontWeight = FontWeight.Bold)
                                     }
                                 }
                             }
                         }
                     }
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        OutlinedButton(onClick = { themeChoice = themeOriginalChoice; themeDraftChoice = themeOriginalChoice; selected = 0 }, modifier = Modifier.weight(1f)) { Text("BATAL") }
+                        OutlinedButton(onClick = { themeChoice = themeOriginalChoice; themeDraftChoice = themeOriginalChoice; themeDraftImageChoice = themeImageChoice; selected = 0 }, modifier = Modifier.weight(1f)) { Text("BATAL") }
                         Button(onClick = {
-                            themeChoice = themeDraftChoice
-                            context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE).edit().putInt("theme_choice", themeChoice).apply()
+                            if (themeDraftImageChoice >= 0) {
+                                themeImageChoice = themeDraftImageChoice
+                                context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE).edit().putInt("app_theme_image", themeImageChoice).apply()
+                            } else {
+                                themeImageChoice = -1
+                                themeChoice = themeDraftChoice
+                                context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE).edit().putInt("theme_choice", themeChoice).putInt("app_theme_image", -1).apply()
+                            }
                             selected = 0
                         }, modifier = Modifier.weight(1.2f)) { Icon(Icons.Default.Save, contentDescription = null, modifier = Modifier.size(18.dp)); Spacer(Modifier.width(7.dp)); Text("SIMPAN") }
                     }
