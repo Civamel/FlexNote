@@ -30,6 +30,7 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.graphics.toArgb
@@ -169,6 +170,8 @@ import com.civamel.flexnote.data.NoteDao
 import com.civamel.flexnote.data.NoteEntity
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
+
+private val pacificoFontFamily = FontFamily(Font(R.font.pacifico_regular))
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -1151,7 +1154,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text("Flex Note", color = Color(readableTextColor(appHeaderColors[themeChoice].toInt())), fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+                            Text("Flex Note", color = Color(readableTextColor(appHeaderColors[themeChoice].toInt())), fontSize = 18.sp, fontWeight = FontWeight.SemiBold, fontFamily = pacificoFontFamily)
                             Text("Catatan, ide, dan daftar dalam satu tempat", color = Color(readableTextColor(appHeaderColors[themeChoice].toInt())).copy(alpha = 0.8f), fontSize = 10.sp)
                         }
                         IconButton(onClick = { scope.launch { drawerState.close() } }, modifier = Modifier.size(34.dp)) {
@@ -1923,7 +1926,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                         modifier = Modifier.fillMaxWidth().background(Color(appHeaderColors[index].toLong())).padding(horizontal = 14.dp, vertical = 10.dp),
                                         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
                                     ) {
-                                        Text("Flex Note", modifier = Modifier.weight(1f), color = Color(readableTextColor(appHeaderColors[index].toInt())), fontWeight = FontWeight.Bold)
+                                        Text("Flex Note", modifier = Modifier.weight(1f), color = Color(readableTextColor(appHeaderColors[index].toInt())), fontWeight = FontWeight.Bold, fontFamily = pacificoFontFamily)
                                         if (selectedTheme) Text("✓", color = Color(readableTextColor(appHeaderColors[index].toInt())), fontWeight = FontWeight.Bold)
                                     }
                                     Row(modifier = Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
@@ -1946,7 +1949,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     }
                 }
                 else -> {
-                    Text("Flex Note – Smart Notepad", style = MaterialTheme.typography.titleLarge)
+                    Text("Flex Note – Smart Notepad", style = MaterialTheme.typography.titleLarge.copy(fontFamily = pacificoFontFamily))
                     Text(tr("A simple space for notes, ideas, and checklists.", languageChoice))
                     Card(modifier = Modifier.fillMaxWidth()) {
                         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1970,7 +1973,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     }
                     Card(modifier = Modifier.fillMaxWidth()) {
                         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text(tr("About Flex Note", languageChoice), style = MaterialTheme.typography.titleMedium)
+                            Text(tr("About Flex Note", languageChoice), style = MaterialTheme.typography.titleMedium.copy(fontFamily = pacificoFontFamily))
                             Text(tr("Organize everyday thoughts with notes, categories, archives, and checklists.", languageChoice))
                             Text("Version 1.0")
                         }
@@ -2032,7 +2035,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     Column(modifier = Modifier.fillMaxWidth()) {
                         Box(modifier = Modifier.fillMaxWidth().height(34.dp).background(Color(draftTheme.header)).padding(horizontal = 12.dp),
                             contentAlignment = androidx.compose.ui.Alignment.CenterStart) {
-                            Text(if (themeCategory == "Warna") "Flex Note" else placeholderLabel, color = Color(headerText), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                            Text(if (themeCategory == "Warna") "Flex Note" else placeholderLabel, color = Color(headerText), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, fontFamily = if (themeCategory == "Warna") pacificoFontFamily else FontFamily.Default)
                         }
                         Column(modifier = Modifier.fillMaxWidth().weight(1f).padding(horizontal = 13.dp, vertical = 9.dp)) {
                             Text("Judul catatan / ceklis", color = Color(draftTheme.text), fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
@@ -2059,7 +2062,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                             .border(if (selectedTheme) 2.dp else 1.dp, if (selectedTheme) Color(0xFF2196F3) else Color(0xFFD9DEE5), RoundedCornerShape(10.dp))
                             .clickable { themeDraftId = theme.id }.background(Color(paper))) {
                             Box(modifier = Modifier.fillMaxWidth().height(48.dp).background(Color(theme.header)), contentAlignment = androidx.compose.ui.Alignment.Center) {
-                                Text(topLabel, color = Color(readableTextColor(theme.header)), fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                                Text(topLabel, color = Color(readableTextColor(theme.header)), fontSize = 13.sp, fontWeight = FontWeight.Bold, fontFamily = if (topLabel == "Flex Note") pacificoFontFamily else FontFamily.Default)
                             }
                             Column(modifier = Modifier.fillMaxWidth().weight(1f).padding(8.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                                 Text("Judul catatan", color = Color(theme.text), fontSize = 10.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
@@ -2213,7 +2216,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
         AlertDialog(
             onDismissRequest = { drawerNotice = null },
             confirmButton = { TextButton(onClick = { drawerNotice = null }) { Text("OK") } },
-            title = { Text("Flex Note") },
+            title = { Text("Flex Note", fontFamily = pacificoFontFamily) },
             text = { Text(drawerNotice.orEmpty()) }
         )
     }
@@ -2512,7 +2515,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                             Icon(Icons.Default.ArrowBack, contentDescription = tr("Back", languageChoice), tint = Color(readableTextColor(noteHeaderColor)))
                         }
                         Text("Flex Note", color = Color(readableTextColor(noteHeaderColor)), fontSize = 22.sp,
-                            fontFamily = FontFamily.Cursive, fontWeight = FontWeight.ExtraBold)
+                            fontFamily = pacificoFontFamily, fontWeight = FontWeight.ExtraBold)
                         Spacer(modifier = Modifier.weight(1f))
                         IconButton(onClick = { saveNoteNow() }, enabled = !isSavingNote, modifier = Modifier.size(42.dp)) {
                             Icon(Icons.Default.Save, contentDescription = "Simpan", tint = Color(readableTextColor(noteHeaderColor)), modifier = Modifier.size(25.dp))
