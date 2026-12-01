@@ -38,13 +38,13 @@ class FlexNoteWidgetProvider : AppWidgetProvider() {
                     val views = RemoteViews(context.packageName, R.layout.widget_flex_note)
                     views.setTextViewText(R.id.widget_title, "Flex Note")
                     if (notes.isEmpty()) {
-                        views.setTextViewText(R.id.widget_note_one, "Belum ada catatan")
-                        views.setTextViewText(R.id.widget_note_two, "Ketuk untuk mulai menulis")
+                        views.setTextViewText(R.id.widget_note_one, "No notes yet")
+                        views.setTextViewText(R.id.widget_note_two, "Tap to start writing")
                         views.setTextViewText(R.id.widget_note_three, "")
                     } else {
                         val first = notes[0]
-                        views.setTextViewText(R.id.widget_note_one, first.title.ifBlank { "Catatan tanpa judul" })
-                        views.setTextViewText(R.id.widget_note_two, first.body.replace('\n', ' ').ifBlank { "Tidak ada isi catatan" }.take(90))
+                        views.setTextViewText(R.id.widget_note_one, first.title.ifBlank { "Notes tanpa judul" })
+                        views.setTextViewText(R.id.widget_note_two, first.body.replace('\n', ' ').ifBlank { "No note content" }.take(90))
                         views.setTextViewText(
                             R.id.widget_note_three,
                             if (notes.size > 1) "+ ${notes.size - 1} catatan lainnya" else "Ketuk untuk membuka"
