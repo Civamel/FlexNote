@@ -1,3 +1,5 @@
+import java.net.URL
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -48,7 +50,7 @@ val downloadPacificoFont by tasks.registering {
         val outputFile = fontFile.asFile
         if (!outputFile.exists()) {
             outputFile.parentFile.mkdirs()
-            java.net.URL("https://raw.githubusercontent.com/google/fonts/main/ofl/pacifico/Pacifico-Regular.ttf").openStream().use { input ->
+            URL("https://raw.githubusercontent.com/google/fonts/main/ofl/pacifico/Pacifico-Regular.ttf").openStream().use { input ->
                 outputFile.outputStream().use { output -> input.copyTo(output) }
             }
         }
