@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "863099930089",
+    "project_id": "flex-note-108fb",
+    "storage_bucket": "flex-note-108fb.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:863099930089:android:30aac09b5fce9bfca03778",
+        "android_client_info": {
+          "package_name": "com.civamel.flexnote"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBTtFpjBiKQdavBqIsm9zoKt1Zwf89HMKg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
