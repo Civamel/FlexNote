@@ -50,6 +50,18 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.runtime.DisposableEffect
+import com.google.android.libraries.ads.mobile.sdk.MobileAds
+import com.google.android.libraries.ads.mobile.sdk.initialization.InitializationConfig
+import com.google.android.libraries.ads.mobile.sdk.banner.AdView
+import com.google.android.libraries.ads.mobile.sdk.banner.AdSize
+import com.google.android.libraries.ads.mobile.sdk.banner.BannerAd
+import com.google.android.libraries.ads.mobile.sdk.banner.BannerAdRequest
+import com.google.android.libraries.ads.mobile.sdk.common.AdLoadCallback
+import com.google.android.libraries.ads.mobile.sdk.common.LoadAdError
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
@@ -181,6 +193,54 @@ import kotlinx.coroutines.async
 
 private val elegantFontFamily = FontFamily(Font(R.font.elegant))
 
+private const val FLEX_NOTE_ADMOB_APP_ID = "ca-app-pub-8497758897094065~7561127837"
+private const val FLEX_NOTE_PRODUCTION_BANNER_AD_UNIT_ID = "ca-app-pub-8497758897094065/1578560456"
+// Google GMA Next-Gen dedicated Android adaptive-banner test unit. Keep test ads enabled during development.
+private const val FLEX_NOTE_TEST_BANNER_AD_UNIT_ID = "/21775744923/example/adaptive-banner"
+
+@Composable
+private fun FlexNoteBannerAd(adsInitialized: Boolean) {
+    if (!adsInitialized) return
+    val context = LocalContext.current
+    BoxWithConstraints(
+        modifier = Modifier.fillMaxWidth().background(Color.White),
+        contentAlignment = androidx.compose.ui.Alignment.Center
+    ) {
+        val bannerWidthDp = maxWidth.value.toInt().coerceAtLeast(1)
+        val adSize = remember(bannerWidthDp) {
+            AdSize.getLargeAnchoredAdaptiveBannerAdSize(context, bannerWidthDp)
+        }
+        val adView = remember(context) { AdView(context) }
+
+        LaunchedEffect(adSize) {
+            val request = BannerAdRequest.Builder(
+                FLEX_NOTE_TEST_BANNER_AD_UNIT_ID,
+                adSize
+            ).build()
+            adView.loadAd(request, object : AdLoadCallback<BannerAd>() {
+                override fun onAdLoaded(ad: BannerAd) {
+                    // The SDK renders the loaded banner in this AdView.
+                }
+
+                override fun onAdFailedToLoad(adError: LoadAdError) {
+                    android.util.Log.w("FlexNoteAdMob", "Banner failed to load: $adError")
+                }
+            })
+        }
+
+        AndroidView(
+            factory = { adView },
+            modifier = Modifier.fillMaxWidth().wrapContentHeight()
+        )
+
+        DisposableEffect(adView) {
+            onDispose { adView.destroy() }
+        }
+    }
+}
+
+
+
 class MainActivity : ComponentActivity() {
     @Suppress("DEPRECATION")
     private fun applyImmersiveNavigation() {
@@ -199,6 +259,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             MaterialTheme {
                 var database by remember { mutableStateOf<FlexNoteDatabase?>(null) }
+                var adsInitialized by remember { mutableStateOf(false) }
                 LaunchedEffect(Unit) {
                     val databaseDeferred = async(Dispatchers.IO) {
                         FlexNoteDatabase.getInstance(applicationContext)
@@ -206,10 +267,19 @@ class MainActivity : ComponentActivity() {
                     delay(7000)
                     database = databaseDeferred.await()
                 }
+                LaunchedEffect(Unit) {
+                    withContext(Dispatchers.IO) {
+                        MobileAds.initialize(
+                            this@MainActivity,
+                            InitializationConfig.Builder(FLEX_NOTE_ADMOB_APP_ID).build()
+                        ) { }
+                    }
+                    adsInitialized = true
+                }
                 if (database == null) {
                     FlexNoteSplashScreen()
                 } else {
-                    FlexNoteApp(database!!.noteDao(), database!!.checklistDao())
+                    FlexNoteApp(database!!.noteDao(), database!!.checklistDao(), adsInitialized)
                 }
             }
         }
@@ -3597,7 +3667,7 @@ private fun FlexNoteSplashScreen() {
 
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
-private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
+private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized: Boolean) {
     val context = LocalContext.current
     val keyboardController = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
@@ -4118,6 +4188,11 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
         }
     ) {
     Scaffold(
+        bottomBar = {
+            if (selected == 0 && !showArchived) {
+                FlexNoteBannerAd(adsInitialized)
+            }
+        },
         topBar = {
             Box(
                 modifier = Modifier.fillMaxWidth()
