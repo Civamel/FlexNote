@@ -2599,6 +2599,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                             LaunchedEffect(checklistFocusTarget, draftRows.size) {
                                 if (checklistFocusTarget == index) {
                                     itemFocusRequester.requestFocus()
+                                    keyboardController?.show()
                                     checklistFocusTarget = -1
                                 }
                             }
@@ -2704,16 +2705,26 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
                     ) {
                         IconButton(onClick = { themeTargetChecklist = true; themeCategory = "Colors"; themeDraftId = checklistThemeId; themeDraftEditorImage = (if (checklistBackgroundImageIndex == -2) editorImageChoice else checklistBackgroundImageIndex).coerceAtLeast(0); showNoteColorPicker = true }, modifier = Modifier.size(36.dp)) { Icon(Icons.Default.Palette, contentDescription = "Editor Background", tint = Color(checklistHeaderColor)) }
-                        IconButton(onClick = { checklistItems = if (checklistItems.isBlank()) "[ ] " else checklistItems + "\n[ ] " }, modifier = Modifier.size(36.dp)) {
+                        IconButton(onClick = {
+                            val updated = if (checklistItems.isBlank()) mutableListOf("[ ] ") else checklistItems.lines().toMutableList().apply { add("[ ] ") }
+                            checklistItems = updated.joinToString("\n")
+                            checklistFocusTarget = updated.lastIndex
+                        }, modifier = Modifier.size(36.dp)) {
                             Icon(Icons.Default.CheckBox, contentDescription = "Checklist item", tint = Color(0xFF676F91))
                         }
                         IconButton(onClick = {
                             val next = (checklistItems.lines().mapNotNull { Regex("^\\s*(\\d+)\\.").find(it)?.groupValues?.get(1)?.toIntOrNull() }.maxOrNull() ?: 0) + 1
-                            checklistItems = if (checklistItems.isBlank()) "$next. " else checklistItems.trimEnd() + "\n$next. "
+                            val updated = if (checklistItems.isBlank()) mutableListOf("$next. ") else checklistItems.lines().toMutableList().apply { add("$next. ") }
+                            checklistItems = updated.joinToString("\n")
+                            checklistFocusTarget = updated.lastIndex
                         }, modifier = Modifier.size(36.dp)) {
                             Image(painter = painterResource(R.drawable.fly_text_numbered), contentDescription = "Numbered list", modifier = Modifier.size(22.dp))
                         }
-                        IconButton(onClick = { checklistItems += if (checklistItems.isBlank()) "• " else "\n• " }, modifier = Modifier.size(36.dp)) {
+                        IconButton(onClick = {
+                            val updated = if (checklistItems.isBlank()) mutableListOf("• ") else checklistItems.lines().toMutableList().apply { add("• ") }
+                            checklistItems = updated.joinToString("\n")
+                            checklistFocusTarget = updated.lastIndex
+                        }, modifier = Modifier.size(36.dp)) {
                             Image(painter = painterResource(R.drawable.fly_text_bullet), contentDescription = "Bulleted list", modifier = Modifier.size(22.dp))
                         }
                     }
