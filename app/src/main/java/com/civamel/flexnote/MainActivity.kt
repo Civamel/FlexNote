@@ -2720,10 +2720,24 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         IconButton(onClick = { applyInlineStyle("italic") }, modifier = Modifier.size(36.dp)) { Image(painter = painterResource(R.drawable.fly_text_italic), contentDescription = "Italic", modifier = Modifier.size(22.dp)) }
                         IconButton(onClick = { applyInlineStyle("underline") }, modifier = Modifier.size(36.dp)) { Image(painter = painterResource(R.drawable.fly_text_underline), contentDescription = "Underline", modifier = Modifier.size(22.dp)) }
                         IconButton(onClick = { applyInlineStyle("strikethrough") }, modifier = Modifier.size(36.dp)) { Icon(Icons.Default.FormatStrikethrough, contentDescription = "Strikethrough", tint = Color(0xFF676F91)) }
-                        IconButton(onClick = { applyTextSize(-2f) }, modifier = Modifier.size(38.dp)) { Icon(Icons.Default.TextDecrease, contentDescription = "Perkecil teks", tint = Color(0xFF2874C8), modifier = Modifier.size(25.dp)) }
-                        IconButton(onClick = { applyTextSize(2f) }, modifier = Modifier.size(38.dp)) { Icon(Icons.Default.TextIncrease, contentDescription = "Perbesar teks", tint = Color(0xFF16834A), modifier = Modifier.size(25.dp)) }
-                        IconButton(onClick = { applyInlineStyle("highlight") }, modifier = Modifier.size(38.dp)) { Icon(Icons.Default.FormatPaint, contentDescription = "Sorot teks", tint = Color(0xFFE3A000), modifier = Modifier.size(24.dp)) }
-                        IconButton(onClick = { showTextColorPicker = true }, modifier = Modifier.size(38.dp)) { Icon(Icons.Default.FormatColorText, contentDescription = "Warna teks", tint = Color(0xFFD04444), modifier = Modifier.size(24.dp)) }
+                        IconButton(onClick = { applyTextSize(2f) }, modifier = Modifier.size(38.dp)) {
+                            Box(contentAlignment = androidx.compose.ui.Alignment.Center, modifier = Modifier.size(28.dp)) {
+                                Text("A", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Color(0xFF16834A))
+                                Icon(Icons.Default.ArrowUpward, contentDescription = null, tint = Color(0xFF16834A), modifier = Modifier.size(13.dp).align(androidx.compose.ui.Alignment.TopEnd))
+                            }
+                        }
+                        IconButton(onClick = { applyTextSize(-2f) }, modifier = Modifier.size(38.dp)) {
+                            Box(contentAlignment = androidx.compose.ui.Alignment.Center, modifier = Modifier.size(28.dp)) {
+                                Text("A", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Color(0xFF2874C8))
+                                Icon(Icons.Default.ArrowDownward, contentDescription = null, tint = Color(0xFF2874C8), modifier = Modifier.size(13.dp).align(androidx.compose.ui.Alignment.BottomEnd))
+                            }
+                        }
+                        IconButton(onClick = { showTextColorPicker = true }, modifier = Modifier.size(38.dp)) {
+                            Column(horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center, modifier = Modifier.size(28.dp)) {
+                                Text("A", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Color(0xFF333333))
+                                Box(Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(2.dp)).background(Color(0xFFD04444)))
+                            }
+                        }
                     }
                     Row(
                         modifier = Modifier.fillMaxWidth().background(Color.White).padding(horizontal = 4.dp, vertical = 3.dp).height(46.dp),
