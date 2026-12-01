@@ -1088,7 +1088,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
             )
         ) {
             Box(
-                modifier = Modifier.fillMaxSize().background(Color.Black),
+                modifier = Modifier.fillMaxSize().background(Color(0xFFB9F0F5)),
                 contentAlignment = androidx.compose.ui.Alignment.Center
             ) {
                 Column(
@@ -1118,7 +1118,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                             .width(220.dp)
                             .height(9.dp)
                             .clip(RoundedCornerShape(50))
-                            .background(Color(0xFF18354A))
+                            .background(Color(0xFF83D8E8))
                     ) {
                         Box(
                             modifier = Modifier
