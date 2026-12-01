@@ -1552,6 +1552,61 @@ private val extendedTranslations = listOf(
     )
 )
 
+
+private fun localizedThemeCategory(name: String, languageIndex: Int): String {
+    val translations = listOf(
+        listOf("Colors", "Images", "Ramadan", "Other Events", "Backgrounds", "Architecture", "Art", "Nature", "Paper"),
+        listOf("Warna", "Gambar", "Ramadan", "Acara Lainnya", "Latar Belakang", "Arsitektur", "Seni", "Alam", "Kertas"),
+        listOf("Colores", "Imágenes", "Ramadán", "Otros eventos", "Fondos", "Arquitectura", "Arte", "Naturaleza", "Papel"),
+        listOf("Couleurs", "Images", "Ramadan", "Autres événements", "Arrière-plans", "Architecture", "Art", "Nature", "Papier"),
+        listOf("Farben", "Bilder", "Ramadan", "Andere Ereignisse", "Hintergründe", "Architektur", "Kunst", "Natur", "Papier"),
+        listOf("Cores", "Imagens", "Ramadã", "Outros eventos", "Planos de fundo", "Arquitetura", "Arte", "Natureza", "Papel"),
+        listOf("Colori", "Immagini", "Ramadan", "Altri eventi", "Sfondi", "Architettura", "Arte", "Natura", "Carta"),
+        listOf("色", "画像", "ラマダン", "その他のイベント", "背景", "建築", "アート", "自然", "紙"),
+        listOf("색상", "이미지", "라마단", "기타 이벤트", "배경", "건축", "예술", "자연", "종이"),
+        listOf("颜色", "图片", "斋月", "其他活动", "背景", "建筑", "艺术", "自然", "纸张"),
+        listOf("الألوان", "الصور", "رمضان", "مناسبات أخرى", "الخلفيات", "العمارة", "الفن", "الطبيعة", "الورق"),
+        listOf("रंग", "छवियाँ", "रमज़ान", "अन्य कार्यक्रम", "पृष्ठभूमि", "वास्तुकला", "कला", "प्रकृति", "कागज़"),
+        listOf("Renkler", "Görseller", "Ramazan", "Diğer etkinlikler", "Arka planlar", "Mimari", "Sanat", "Doğa", "Kâğıt"),
+        listOf("Цвета", "Изображения", "Рамадан", "Другие события", "Фоны", "Архитектура", "Искусство", "Природа", "Бумага"),
+        listOf("Kleuren", "Afbeeldingen", "Ramadan", "Andere evenementen", "Achtergronden", "Architectuur", "Kunst", "Natuur", "Papier"),
+        listOf("สี", "รูปภาพ", "รอมฎอน", "กิจกรรมอื่น ๆ", "พื้นหลัง", "สถาปัตยกรรม", "ศิลปะ", "ธรรมชาติ", "กระดาษ"),
+        listOf("Màu sắc", "Hình ảnh", "Ramadan", "Sự kiện khác", "Hình nền", "Kiến trúc", "Nghệ thuật", "Thiên nhiên", "Giấy"),
+        listOf("রং", "ছবি", "রমজান", "অন্যান্য অনুষ্ঠান", "পটভূমি", "স্থাপত্য", "শিল্প", "প্রকৃতি", "কাগজ"),
+        listOf("رنگ", "تصاویر", "رمضان", "دیگر تقریبات", "پس منظر", "فنِ تعمیر", "فن", "قدرت", "کاغذ"),
+        listOf("Kolory", "Obrazy", "Ramadan", "Inne wydarzenia", "Tła", "Architektura", "Sztuka", "Natura", "Papier")
+    )
+    val source = listOf("Colors", "Images", "Ramadan", "Acara Lainnya", "Latar Belakang", "Arsitektur", "Seni", "Alam", "Kertas")
+    val index = source.indexOf(name)
+    return if (index < 0) name else translations.getOrNull(languageIndex)?.getOrNull(index) ?: name
+}
+
+private fun localizedThemeName(index: Int, languageIndex: Int): String {
+    val names = listOf(
+        listOf("Paper", "Lavender", "Forest", "Sunset", "Midnight", "Rose", "Mint", "Sand", "Sky", "Plum"),
+        listOf("Kertas", "Lavender", "Hutan", "Senja", "Tengah Malam", "Mawar", "Mint", "Pasir", "Langit", "Plum"),
+        listOf("Papel", "Lavanda", "Bosque", "Atardecer", "Medianoche", "Rosa", "Menta", "Arena", "Cielo", "Ciruela"),
+        listOf("Papier", "Lavande", "Forêt", "Coucher de soleil", "Minuit", "Rose", "Menthe", "Sable", "Ciel", "Prune"),
+        listOf("Papier", "Lavendel", "Wald", "Sonnenuntergang", "Mitternacht", "Rose", "Minze", "Sand", "Himmel", "Pflaume"),
+        listOf("Papel", "Lavanda", "Floresta", "Pôr do sol", "Meia-noite", "Rosa", "Menta", "Areia", "Céu", "Ameixa"),
+        listOf("Carta", "Lavanda", "Foresta", "Tramonto", "Mezzanotte", "Rosa", "Menta", "Sabbia", "Cielo", "Prugna"),
+        listOf("紙", "ラベンダー", "森", "夕焼け", "真夜中", "ローズ", "ミント", "砂", "空", "プラム"),
+        listOf("종이", "라벤더", "숲", "노을", "자정", "장미", "민트", "모래", "하늘", "자두"),
+        listOf("纸张", "薰衣草", "森林", "日落", "午夜", "玫瑰", "薄荷", "沙色", "天空", "梅紫色"),
+        listOf("ورق", "لافندر", "غابة", "غروب", "منتصف الليل", "وردي", "نعناع", "رمل", "سماء", "برقوق"),
+        listOf("कागज़", "लैवेंडर", "वन", "सूर्यास्त", "आधी रात", "गुलाब", "पुदीना", "रेत", "आकाश", "बेर"),
+        listOf("Kâğıt", "Lavanta", "Orman", "Gün batımı", "Gece yarısı", "Gül", "Nane", "Kum", "Gökyüzü", "Erik"),
+        listOf("Бумага", "Лаванда", "Лес", "Закат", "Полночь", "Роза", "Мята", "Песок", "Небо", "Слива"),
+        listOf("Papier", "Lavendel", "Bos", "Zonsondergang", "Middernacht", "Roos", "Munt", "Zand", "Lucht", "Pruim"),
+        listOf("กระดาษ", "ลาเวนเดอร์", "ป่า", "พระอาทิตย์ตก", "เที่ยงคืน", "กุหลาบ", "มิ้นต์", "ทราย", "ท้องฟ้า", "พลัม"),
+        listOf("Giấy", "Oải hương", "Rừng", "Hoàng hôn", "Nửa đêm", "Hoa hồng", "Bạc hà", "Cát", "Bầu trời", "Mận"),
+        listOf("কাগজ", "ল্যাভেন্ডার", "বন", "সূর্যাস্ত", "মধ্যরাত", "গোলাপ", "পুদিনা", "বালি", "আকাশ", "বরই"),
+        listOf("کاغذ", "لیونڈر", "جنگل", "غروب آفتاب", "آدھی رات", "گلاب", "پودینہ", "ریت", "آسمان", "آلوچہ"),
+        listOf("Papier", "Lawenda", "Las", "Zachód słońca", "Północ", "Róża", "Mięta", "Piasek", "Niebo", "Śliwka")
+    )
+    return names.getOrNull(languageIndex)?.getOrNull(index) ?: listOf("Paper", "Lavender", "Forest", "Sunset", "Midnight", "Rose", "Mint", "Sand", "Sky", "Plum").getOrNull(index) ?: ""
+}
+
 internal fun tr(key: String, languageIndex: Int): String {
     val index = screenKeys.indexOf(key)
     if (index >= 0) {
@@ -3014,7 +3069,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                             if (selectedTheme) Text("✓", color = Color(readableTextColor(appHeaderColors[index].toInt())), fontWeight = FontWeight.Bold)
                                         }
                                         Row(modifier = Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                                            Text(themeNames[index], modifier = Modifier.weight(1f), color = themeTextColors[index], fontWeight = FontWeight.SemiBold)
+                                            Text(localizedThemeName(index, languageChoice), modifier = Modifier.weight(1f), color = themeTextColors[index], fontWeight = FontWeight.SemiBold)
                                             Text(if (selectedTheme) "Preview active" else "Select", color = Color(appAccentColors[index].toLong()), fontSize = 11.sp)
                                         }
                                     }
@@ -3031,7 +3086,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                     Row(modifier = Modifier.padding(7.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                                         if (thumb != null) Image(bitmap = thumb.asImageBitmap(), contentDescription = "Theme image ${index + 1}", modifier = Modifier.width(96.dp).height(68.dp).clip(RoundedCornerShape(8.dp)), contentScale = ContentScale.Crop)
                                         Spacer(Modifier.width(12.dp))
-                                        Text("Images ${index + 1}", modifier = Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
+                                        Text(tr("Images", languageChoice) + " ${index + 1}", modifier = Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
                                         if (selectedImage) Text("✓", color = Color(0xFF2196F3), fontWeight = FontWeight.Bold)
                                     }
                                 }
@@ -3066,7 +3121,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     Card(modifier = Modifier.fillMaxWidth()) {
                         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(tr("Appearance", languageChoice), style = MaterialTheme.typography.titleMedium)
-                            Text("${tr("Current theme", languageChoice)}: ${themeNames[themeChoice]}")
+                            Text("${tr("Current theme", languageChoice)}: ${localizedThemeName(themeChoice, languageChoice)}")
                             TextButton(onClick = { themeOriginalChoice = themeChoice; themeDraftChoice = themeChoice; selected = 2 }) { Text(tr("Change theme", languageChoice)) }
                         }
                     }
@@ -3149,7 +3204,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                             SettingsEntry(
                                 Icons.Default.Palette,
                                 tr("Appearance", languageChoice),
-                                "${tr("Current theme", languageChoice)}: ${themeNames[themeChoice]}"
+                                "${tr("Current theme", languageChoice)}: ${localizedThemeName(themeChoice, languageChoice)}"
                             ) {
                                 themeOriginalChoice = themeChoice
                                 themeDraftChoice = themeChoice
@@ -3202,7 +3257,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                             themeCategory = name
                             if (name != "Images") editorThemes.firstOrNull { it.category == name }?.let { themeDraftId = it.id }
                         }, shape = RoundedCornerShape(20.dp), color = if (selectedCategory) Color(0xFF2196F3) else Color(0xFFE9EDF2)) {
-                            Text(name, modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp), fontSize = 12.sp,
+                            Text(localizedThemeCategory(name, languageChoice), modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp), fontSize = 12.sp,
                                 color = if (selectedCategory) Color.White else Color(0xFF59616B),
                                 fontWeight = if (selectedCategory) FontWeight.SemiBold else FontWeight.Normal, maxLines = 1)
                         }
