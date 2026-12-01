@@ -566,7 +566,7 @@ private fun trashText(key: String, languageIndex: Int): String {
         "cancel" to "Cancel"
     )
     val indonesian = mapOf(
-        "trashTitle" to "Sampah",
+        "trashTitle" to "Trash",
         "trashEmpty" to "Sampah kosong. Notes dan checklist yang dihapus akan muncul di sini.",
         "notesHeader" to "CATATAN",
         "checklistsHeader" to "CHECKLIST",
@@ -1052,7 +1052,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
         showEditor = true
     }
     val notificationPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (!granted) drawerNotice = "Pengingat tetap tersimpan, tetapi notifikasi tidak akan terlihat sampai izin notifikasi diaktifkan."
+        if (!granted) drawerNotice = "The reminder is saved, but notifications will remain hidden until notification permission is enabled."
     }
     val unlockLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         val note = pendingUnlockNote
@@ -1074,7 +1074,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
         }
         val keyguard = context.getSystemService(android.content.Context.KEYGUARD_SERVICE) as android.app.KeyguardManager
         if (!keyguard.isDeviceSecure) {
-            drawerNotice = "Atur kunci layar perangkat (PIN, pola, atau sandi) terlebih dahulu untuk membuka catatan terkunci."
+            drawerNotice = "Set up your device screen lock (PIN, pattern, or password) before opening locked notes."
             return
         }
         val authIntent = keyguard.createConfirmDeviceCredentialIntent("Buka catatan terkunci", "Verifikasi identitas untuk melanjutkan")
@@ -1307,7 +1307,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         }
                     }
                     HorizontalDivider(color = Color(0xFFE7E7E7), modifier = Modifier.padding(horizontal = 18.dp, vertical = 8.dp))
-                    DrawerMenuRow(Icons.Default.Delete, "Sampah") {
+                    DrawerMenuRow(Icons.Default.Delete, "Trash") {
                         scope.launch { drawerState.close() }
                         showArchived = false
                         selected = 4
@@ -1315,7 +1315,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     DrawerMenuRow(Icons.Default.Sync, "Sinkronkan akun") {
                         scope.launch { drawerState.close() }
                         selected = 3
-                        drawerNotice = "Sinkronisasi akun belum tersedia. Notes saat ini tersimpan di perangkat."
+                        drawerNotice = "Account sync is not available yet. Your notes are currently stored on this device."
                     }
                     DrawerMenuRow(Icons.Default.CloudUpload, "Cadangkan Data") {
                         scope.launch { drawerState.close() }
@@ -1439,7 +1439,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                         .edit().putBoolean("note_list_view", isListView).apply()
                                     homeOverflow = false
                                 }
-                                OverflowRow(Icons.Default.Palette, "Tema Aplikasi") {
+                                OverflowRow(Icons.Default.Palette, "App Theme") {
                                     themeOriginalChoice = themeChoice
                                     themeDraftChoice = themeChoice
                                     themeDraftImageChoice = themeImageChoice
@@ -1452,7 +1452,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                     homeOverflow = false
                                 }
                                 HorizontalDivider(color = Color(0xFFD6D6D6), thickness = 1.dp, modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp))
-                                OverflowRow(Icons.Default.DeleteOutline, "Sampah") {
+                                OverflowRow(Icons.Default.DeleteOutline, "Trash") {
                                     showArchived = false
                                     selected = 4
                                     homeOverflow = false
@@ -2255,7 +2255,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
         val headerText = readableTextColor(draftTheme.header)
         val placeholderLabel = when (themeCategory) {
             "Ramadan" -> "☾  ✦  Ramadan  ✦"
-            "Acara Lainnya" -> "✦  Tema acara  ✦"
+            "Other Events" -> "✦  Event Themes  ✦"
             "Latar Belakang" -> "▧  Pemandangan  ▧"
             else -> "Pratinjau tema"
         }
@@ -2287,8 +2287,8 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     }
                 }
                 Text(when (themeCategory) {
-                    "Ramadan" -> "Tema Ramadan • gambar sementara"
-                    "Acara Lainnya" -> "Tema acara • gambar sementara"
+                    "Ramadan" -> "Ramadan Theme • placeholder image"
+                    "Other Events" -> "Event theme • placeholder image"
                     "Latar Belakang" -> "Latar foto • gambar sementara"
                     else -> "Select tampilan untuk catatan atau ceklis ini"
                 }, modifier = Modifier.padding(start = 18.dp, top = 10.dp, bottom = 8.dp), fontSize = 12.sp, color = Color(0xFF737B85))
