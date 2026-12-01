@@ -2732,37 +2732,43 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                 color = Color(readableTextColor(noteHeaderColor)), style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Bold))
                         }
                     }
-                    HorizontalDivider(color = Color(noteHeaderColor), thickness = 2.dp)
-                    androidx.compose.foundation.text.BasicTextField(
-                        value = title,
-                        onValueChange = { title = it },
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-                        textStyle = TextStyle(fontSize = 16.sp, color = Color(noteTextColor), fontWeight = FontWeight.Bold),
-                        singleLine = true,
-                        decorationBox = { inner -> if (title.isEmpty()) Text(tr("Title", languageChoice), color = Color(0xFFB4A99B), fontSize = 16.sp); inner() }
-                    )
-                    HorizontalDivider(color = Color(noteHeaderColor), thickness = 2.dp)
-                    androidx.compose.foundation.text.BasicTextField(
-                        value = bodyField,
-                        onValueChange = { val colored = applyPendingTextColor(it); val continued = continueNumberedLine(colored); bodyField = continued; body = continued.text },
-                        modifier = Modifier.fillMaxWidth().weight(1f).padding(horizontal = 16.dp, vertical = 4.dp)
-                            .drawBehind {
-                                val step = 23.5.dp.toPx()
-                                var y = step
-                                while (y < size.height) {
-                                    drawLine(Color(noteLineColor), androidx.compose.ui.geometry.Offset(0f, y), androidx.compose.ui.geometry.Offset(size.width, y), strokeWidth = 0.7.dp.toPx())
-                                    y += step
+                    Column(
+                        modifier = Modifier.fillMaxWidth().weight(1f)
+                            .padding(horizontal = 16.dp)
+                            .background(Color.White.copy(alpha = 0.88f))
+                    ) {
+                        HorizontalDivider(color = Color(noteHeaderColor), thickness = 2.dp)
+                        androidx.compose.foundation.text.BasicTextField(
+                            value = title,
+                            onValueChange = { title = it },
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 0.dp, vertical = 8.dp),
+                            textStyle = TextStyle(fontSize = 16.sp, color = Color(noteTextColor), fontWeight = FontWeight.Bold),
+                            singleLine = true,
+                            decorationBox = { inner -> if (title.isEmpty()) Text(tr("Title", languageChoice), color = Color(0xFF8A8178), fontSize = 16.sp); inner() }
+                        )
+                        HorizontalDivider(color = Color(noteHeaderColor), thickness = 2.dp)
+                        androidx.compose.foundation.text.BasicTextField(
+                            value = bodyField,
+                            onValueChange = { val colored = applyPendingTextColor(it); val continued = continueNumberedLine(colored); bodyField = continued; body = continued.text },
+                            modifier = Modifier.fillMaxWidth().weight(1f).padding(horizontal = 0.dp, vertical = 4.dp)
+                                .drawBehind {
+                                    val step = 23.5.dp.toPx()
+                                    var y = step
+                                    while (y < size.height) {
+                                        drawLine(Color(noteLineColor), androidx.compose.ui.geometry.Offset(0f, y), androidx.compose.ui.geometry.Offset(size.width, y), strokeWidth = 0.7.dp.toPx())
+                                        y += step
+                                    }
+                                }.verticalScroll(rememberScrollState()),
+                            textStyle = TextStyle(fontSize = bodyFontSize.sp, color = Color(noteTextColor), lineHeight = (bodyFontSize * 1.75f).sp),
+                            decorationBox = { inner ->
+                                Column {
+                                    if (body.isEmpty()) Text(tr("Write a note…", languageChoice), color = Color(0xFF8A8178), fontSize = 16.sp)
+                                    inner()
                                 }
-                            }.verticalScroll(rememberScrollState()),
-                        textStyle = TextStyle(fontSize = bodyFontSize.sp, color = Color(noteTextColor), lineHeight = (bodyFontSize * 1.75f).sp),
-                        decorationBox = { inner ->
-                            Column {
-                                if (body.isEmpty()) Text(tr("Write a note…", languageChoice), color = Color(0xFFB4A99B), fontSize = 16.sp)
-                                inner()
                             }
-                        }
-                    )
-                    HorizontalDivider(color = Color(0xFFE8DCCB), thickness = 0.7.dp)
+                        )
+                        HorizontalDivider(color = Color(0xFFE8DCCB), thickness = 0.7.dp)
+                    }
                     Row(
                         modifier = Modifier.fillMaxWidth().background(Color.White).padding(horizontal = 4.dp, vertical = 3.dp).height(46.dp),
                         horizontalArrangement = Arrangement.SpaceEvenly,
