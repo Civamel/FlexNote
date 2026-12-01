@@ -1136,25 +1136,26 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     Image(
                         painter = painterResource(id = R.drawable.flex_note_logo),
                         contentDescription = "Flex Note",
-                        modifier = Modifier.size(210.dp),
+                        modifier = Modifier.size(82.dp),
                         contentScale = androidx.compose.ui.layout.ContentScale.Fit
                     )
-                    Spacer(modifier = Modifier.height(22.dp))
+                    Spacer(modifier = Modifier.height(18.dp))
                     Text(
-                        text = "Flexible Note",
+                        text = "Fleksible Note",
                         modifier = Modifier.alpha(startupTextAlpha),
-                        color = Color.White,
+                        color = Color(0xFF174C5A),
+                        fontFamily = elegantFontFamily,
                         style = TextStyle(
-                            fontSize = 25.sp,
+                            fontSize = 23.sp,
                             fontWeight = FontWeight.Bold,
-                            letterSpacing = 1.2.sp
+                            letterSpacing = 0.8.sp
                         )
                     )
-                    Spacer(modifier = Modifier.height(28.dp))
+                    Spacer(modifier = Modifier.height(24.dp))
                     Box(
                         modifier = Modifier
-                            .width(220.dp)
-                            .height(9.dp)
+                            .width(190.dp)
+                            .height(7.dp)
                             .clip(RoundedCornerShape(50))
                             .background(Color(0xFF83D8E8))
                     ) {
