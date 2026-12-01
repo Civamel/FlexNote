@@ -9,7 +9,7 @@
         </intent>
     </queries>
     <application
-        android:icon="@drawable/flex_note_logo"
+        android:icon="@drawable/flex_note_uploaded_logo"
         android:allowBackup="true"
         android:label="Flex Note – Smart Notepad"
         android:supportsRtl="true"

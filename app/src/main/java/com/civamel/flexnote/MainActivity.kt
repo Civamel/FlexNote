@@ -1115,7 +1115,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     verticalArrangement = Arrangement.Center
                 ) {
                     Image(
-                        painter = painterResource(id = R.drawable.flex_note_logo),
+                        painter = painterResource(id = R.drawable.flex_note_uploaded_logo),
                         contentDescription = "Flex Note",
                         modifier = Modifier.size(82.dp),
                         contentScale = androidx.compose.ui.layout.ContentScale.Fit
@@ -1266,7 +1266,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     ) {
                         if (selected == 0 && !showArchived) {
                             Image(
-                                painter = painterResource(id = R.drawable.flex_note_logo),
+                                painter = painterResource(id = R.drawable.flex_note_uploaded_logo),
                                 contentDescription = "Logo Flex Note",
                                 modifier = Modifier.size(36.dp).background(Color.Transparent),
                                 contentScale = androidx.compose.ui.layout.ContentScale.Fit
