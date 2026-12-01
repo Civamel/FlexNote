@@ -1098,6 +1098,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     items.forEachIndexed { index, item ->
                         DrawerMenuRow(item.icon, item.label, selected = selected == index) {
                             scope.launch { drawerState.close() }
+                            if (index == 2) { themeOriginalChoice = themeChoice; themeDraftChoice = themeChoice }
                             selected = index
                             showArchived = false
                             searchExpanded = false
@@ -1938,7 +1939,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(tr("Appearance", languageChoice), style = MaterialTheme.typography.titleMedium)
                             Text("${tr("Current theme", languageChoice)}: ${themeNames[themeChoice]}")
-                            TextButton(onClick = { selected = 2 }) { Text(tr("Change theme", languageChoice)) }
+                            TextButton(onClick = { themeOriginalChoice = themeChoice; themeDraftChoice = themeChoice; selected = 2 }) { Text(tr("Change theme", languageChoice)) }
                         }
                     }
                     Card(modifier = Modifier.fillMaxWidth()) {
