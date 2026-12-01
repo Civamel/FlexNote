@@ -2445,12 +2445,20 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     }
                     Column(modifier = Modifier.fillMaxWidth()) {
                     Row(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 5.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
                     ) {
-                        Text("CHECKLIST", color = Color(checklistTextColor), fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                        Text(java.text.SimpleDateFormat("dd.MM.yyyy", java.util.Locale.getDefault()).format(java.util.Date()), color = Color(checklistTextColor), style = TextStyle(fontSize = 12.sp))
+                        Box(
+                            modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(Color(checklistHeaderColor)).border(2.dp, Color(checklistHeaderColor), RoundedCornerShape(12.dp)).padding(horizontal = 13.dp, vertical = 9.dp)
+                        ) {
+                            Text("CHECKLIST", color = Color(readableTextColor(checklistHeaderColor)), fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        }
+                        Box(
+                            modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(Color(checklistHeaderColor)).border(2.dp, Color(checklistHeaderColor), RoundedCornerShape(12.dp)).padding(horizontal = 13.dp, vertical = 9.dp)
+                        ) {
+                            Text(java.text.SimpleDateFormat("dd.MM.yyyy", java.util.Locale.getDefault()).format(java.util.Date()), color = Color(readableTextColor(checklistHeaderColor)), style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Bold))
+                        }
                     }
                     HorizontalDivider(color = Color(checklistHeaderColor), thickness = 2.dp)
                     androidx.compose.foundation.text.BasicTextField(
@@ -2675,30 +2683,46 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                             }
                         }
                     }
-                    TextButton(onClick = {
-                        val now = java.util.Calendar.getInstance()
-                        android.app.DatePickerDialog(context, { _, year, month, day ->
-                            val chosen = java.util.Calendar.getInstance().apply { set(year, month, day) }
-                            android.app.TimePickerDialog(context, { _, hour, minute ->
-                                chosen.set(java.util.Calendar.HOUR_OF_DAY, hour); chosen.set(java.util.Calendar.MINUTE, minute); chosen.set(java.util.Calendar.SECOND, 0)
-                                reminderAt = chosen.timeInMillis
-                                if (android.os.Build.VERSION.SDK_INT >= 33 &&
-                                    androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED
-                                ) {
-                                    notificationPermissionLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
-                                }
-                            }, now.get(java.util.Calendar.HOUR_OF_DAY), now.get(java.util.Calendar.MINUTE), true).show()
-                        }, now.get(java.util.Calendar.YEAR), now.get(java.util.Calendar.MONTH), now.get(java.util.Calendar.DAY_OF_MONTH)).show()
-                    }, modifier = Modifier.padding(horizontal = 12.dp).height(32.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 0.dp)) {
-                        Text(reminderAt?.let { "⏰ " + java.text.SimpleDateFormat("dd MMM yyyy, HH:mm", java.util.Locale.getDefault()).format(java.util.Date(it)) } ?: "⏰ Atur pengingat")
-                    }
-                    if (reminderAt != null) TextButton(onClick = { reminderAt = null }, modifier = Modifier.height(30.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 0.dp)) { Text("Hapus pengingat", fontSize = 12.sp) }
                     Row(
-                        modifier = Modifier.fillMaxWidth().height(32.dp).padding(horizontal = 16.dp),
-                        horizontalArrangement = Arrangement.End,
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 5.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
                     ) {
-                        Text(java.text.SimpleDateFormat("dd.MM.yyyy", java.util.Locale.getDefault()).format(java.util.Date()), color = Color(noteTextColor), style = TextStyle(fontSize = 12.sp))
+                        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            TextButton(
+                                onClick = {
+                                    val now = java.util.Calendar.getInstance()
+                                    android.app.DatePickerDialog(context, { _, year, month, day ->
+                                        val chosen = java.util.Calendar.getInstance().apply { set(year, month, day) }
+                                        android.app.TimePickerDialog(context, { _, hour, minute ->
+                                            chosen.set(java.util.Calendar.HOUR_OF_DAY, hour); chosen.set(java.util.Calendar.MINUTE, minute); chosen.set(java.util.Calendar.SECOND, 0)
+                                            reminderAt = chosen.timeInMillis
+                                            if (android.os.Build.VERSION.SDK_INT >= 33 &&
+                                                androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED
+                                            ) {
+                                                notificationPermissionLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+                                            }
+                                        }, now.get(java.util.Calendar.HOUR_OF_DAY), now.get(java.util.Calendar.MINUTE), true).show()
+                                    }, now.get(java.util.Calendar.YEAR), now.get(java.util.Calendar.MONTH), now.get(java.util.Calendar.DAY_OF_MONTH)).show()
+                                },
+                                modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(Color(noteHeaderColor)).border(2.dp, Color(noteHeaderColor), RoundedCornerShape(12.dp)).height(38.dp),
+                                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 0.dp)
+                            ) {
+                                Text(reminderAt?.let { "⏰  " + java.text.SimpleDateFormat("dd MMM yyyy, HH:mm", java.util.Locale.getDefault()).format(java.util.Date(it)) } ?: "⏰  Atur pengingat",
+                                    color = Color(readableTextColor(noteHeaderColor)), fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                            }
+                            if (reminderAt != null) {
+                                TextButton(onClick = { reminderAt = null }, contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 0.dp)) {
+                                    Text("Hapus pengingat", fontSize = 11.sp, color = Color(noteTextColor))
+                                }
+                            }
+                        }
+                        Box(
+                            modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(Color(noteHeaderColor)).border(2.dp, Color(noteHeaderColor), RoundedCornerShape(12.dp)).padding(horizontal = 13.dp, vertical = 10.dp)
+                        ) {
+                            Text(java.text.SimpleDateFormat("dd.MM.yyyy", java.util.Locale.getDefault()).format(java.util.Date()),
+                                color = Color(readableTextColor(noteHeaderColor)), style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Bold))
+                        }
                     }
                     HorizontalDivider(color = Color(noteHeaderColor), thickness = 2.dp)
                     androidx.compose.foundation.text.BasicTextField(
