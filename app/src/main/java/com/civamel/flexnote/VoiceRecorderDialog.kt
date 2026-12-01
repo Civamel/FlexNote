@@ -174,7 +174,7 @@ internal fun VoiceRecorderDialog(onDismiss: () -> Unit) {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
                         when {
-                            recording && paused -> "Rekaman dijeda"
+                            recording && paused -> "Recording paused"
                             recording -> "Sedang merekam suara…"
                             else -> "Rekam memo suara dan simpan di perangkat ini."
                         }
@@ -186,7 +186,7 @@ internal fun VoiceRecorderDialog(onDismiss: () -> Unit) {
                             color = MaterialTheme.colorScheme.primary
                         )
                         Text(
-                            if (paused) "Tekan Resume untuk meneruskan rekaman." else "Tekan Pause untuk berhenti sementara.",
+                            if (paused) "Tap Resume to continue recording." else "Tap Pause to pause recording.",
                             style = MaterialTheme.typography.bodySmall
                         )
                     }
