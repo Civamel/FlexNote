@@ -775,6 +775,14 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
     val notes by dao.observeAll().collectAsState(initial = emptyList())
     LaunchedEffect(notes) { FlexNoteWidgetProvider.refreshAll(context) }
     val checklists by checklistDao.observeAll().collectAsState(initial = emptyList())
+    LaunchedEffect(Unit) {
+        while (true) {
+            val expiryCutoff = System.currentTimeMillis() - 60L * 24L * 60L * 60L * 1000L
+            dao.permanentlyDeleteExpired(expiryCutoff)
+            checklistDao.permanentlyDeleteExpired(expiryCutoff)
+            kotlinx.coroutines.delay(60L * 60L * 1000L)
+        }
+    }
     var showChecklistEditor by remember { mutableStateOf(false) }
     var isSavingChecklist by remember { mutableStateOf(false) }
     var isSavingNote by remember { mutableStateOf(false) }
@@ -1286,14 +1294,16 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     }
                     HorizontalDivider(color = Color(0xFFE7E7E7), modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp))
                     items.forEachIndexed { index, item ->
-                        DrawerMenuRow(item.icon, item.label, selected = selected == index) {
-                            scope.launch { drawerState.close() }
-                            if (index == 2) { themeOriginalChoice = themeChoice; themeDraftChoice = themeChoice }
-                            selected = index
-                            showArchived = false
-                            searchExpanded = false
-                            noteSearch = ""
-                            showCreateMenu = false
+                        if (index >= 2) {
+                            DrawerMenuRow(item.icon, item.label, selected = selected == index) {
+                                scope.launch { drawerState.close() }
+                                if (index == 2) { themeOriginalChoice = themeChoice; themeDraftChoice = themeChoice }
+                                selected = index
+                                showArchived = false
+                                searchExpanded = false
+                                noteSearch = ""
+                                showCreateMenu = false
+                            }
                         }
                     }
                     HorizontalDivider(color = Color(0xFFE7E7E7), modifier = Modifier.padding(horizontal = 18.dp, vertical = 8.dp))
@@ -1331,10 +1341,6 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         } else {
                             drawerNotice = "Buka daftar Widget pada layar utama perangkat, lalu pilih Flex Note untuk menambahkannya."
                         }
-                    }
-                    DrawerMenuRow(Icons.Default.OpenInNew, "Jalan pintas") {
-                        scope.launch { drawerState.close() }
-                        drawerNotice = "Jalan pintas Flex Note belum tersedia."
                     }
                     HorizontalDivider(color = Color(0xFFE7E7E7), modifier = Modifier.padding(top = 14.dp, bottom = 18.dp))
                     DrawerMenuRow(Icons.Default.Help, "Pusat Bantuan") {
