@@ -323,7 +323,7 @@ EditorTheme(71,"Latar Belakang",0xFF477B9B.toInt(),0xFFEAF4FA.toInt(),0xFFC6DFEC
 EditorTheme(72,"Latar Belakang",0xFF557A58.toInt(),0xFFEDF5EC.toInt(),0xFFC9DEC8.toInt(),0xFF243D26.toInt()),
 EditorTheme(73,"Latar Belakang",0xFF826D58.toInt(),0xFFF5EEE6.toInt(),0xFFE2D1BE.toInt(),0xFF433426.toInt())
 )
-private val editorThemeCategories = listOf("Warna", "Ramadan", "Acara Lainnya", "Latar Belakang", "Arsitektur", "Seni", "Alam", "Kertas")
+private val editorThemeCategories = listOf("Warna", "Gambar", "Ramadan", "Acara Lainnya", "Latar Belakang", "Arsitektur", "Seni", "Alam", "Kertas")
 
 private fun restoreBodyField(text: String, encodedSpans: String): TextFieldValue {
     val builder = AnnotatedString.Builder(text)
