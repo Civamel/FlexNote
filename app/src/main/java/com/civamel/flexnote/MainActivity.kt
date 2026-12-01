@@ -1476,15 +1476,6 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                 Icon(if (showArchived) Icons.Default.Unarchive else Icons.Default.Archive, contentDescription = if (showArchived) "Notes" else "Archive", tint = homeIconTint, modifier = Modifier.size(22.dp))
                             }
                         }
-                        androidx.compose.material3.Surface(
-                            modifier = Modifier.size(48.dp).clickable { sortAlphabetically = !sortAlphabetically },
-                            shape = RoundedCornerShape(12.dp),
-                            color = homeIconPanelColor
-                        ) {
-                            Box(contentAlignment = androidx.compose.ui.Alignment.Center) {
-                                Icon(Icons.Default.Sort, contentDescription = if (sortAlphabetically) "Sort A–Z" else "Newest", tint = homeIconTint, modifier = Modifier.size(23.dp))
-                            }
-                        }
                         Spacer(Modifier.weight(1f))
                         androidx.compose.material3.Surface(
                             modifier = Modifier.size(48.dp).clickable {
@@ -1657,10 +1648,12 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                                             }
                                                         )
                                                         DropdownMenuItem(
-                                                            text = { Text(tr("Archive", languageChoice)) },
-                                                            leadingIcon = { Icon(Icons.Default.Archive, contentDescription = null) },
+                                                            text = { Text(if (showArchived) "Keluarkan dari Archive" else tr("Archive", languageChoice)) },
+                                                            leadingIcon = { Icon(if (showArchived) Icons.Default.Unarchive else Icons.Default.Archive, contentDescription = null) },
                                                             onClick = {
-                                                                scope.launch { dao.update(item.copy(isArchived = true, updatedAt = System.currentTimeMillis())) }
+                                                                scope.launch {
+                                                                    dao.update(item.copy(isArchived = !showArchived, updatedAt = System.currentTimeMillis()))
+                                                                }
                                                                 showHomeItemMenu = false
                                                             }
                                                         )
