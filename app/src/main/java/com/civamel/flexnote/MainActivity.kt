@@ -666,6 +666,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
     var showNoteColorPicker by remember { mutableStateOf(false) }
     var themeTargetChecklist by remember { mutableStateOf(false) }
     var themeCategory by remember { mutableStateOf("Warna") }
+    var themeDraftEditorImage by remember { mutableIntStateOf(editorImageChoice.coerceAtLeast(0)) }
     var themeDraftId by remember { mutableIntStateOf(2) }
     var noteThemeId by remember { mutableIntStateOf(2) }
     var noteHeaderColor by remember { mutableIntStateOf(0xFFFBAC47.toInt()) }
