@@ -96,7 +96,7 @@ internal fun VoiceRecorderDialog(languageIndex: Int, onDismiss: () -> Unit) {
             recorder?.let { runCatching { it.reset(); it.release() } }
             recorder = null
             recording = false
-            errorMessage = "Unable to start recording: ${error.localizedMessage ?: "microphone permission or device unavailable"}"
+            errorMessage = tr("Unable to start recording.", languageIndex)
         }
     }
 
@@ -127,7 +127,7 @@ internal fun VoiceRecorderDialog(languageIndex: Int, onDismiss: () -> Unit) {
             recorder?.pause()
             paused = true
         }.onFailure {
-            errorMessage = "Unable to pause recording: ${it.localizedMessage ?: "device error"}"
+            errorMessage = tr("Unable to pause recording.", languageIndex)
         }
     }
 
@@ -137,7 +137,7 @@ internal fun VoiceRecorderDialog(languageIndex: Int, onDismiss: () -> Unit) {
             recorder?.resume()
             paused = false
         }.onFailure {
-            errorMessage = "Unable to resume recording: ${it.localizedMessage ?: "device error"}"
+            errorMessage = tr("Unable to resume recording.", languageIndex)
         }
     }
 
@@ -258,7 +258,7 @@ internal fun VoiceRecorderDialog(languageIndex: Int, onDismiss: () -> Unit) {
                                 }) {
                                     Icon(
                                         if (playingName == file.name) Icons.Default.Stop else Icons.Default.PlayArrow,
-                                        contentDescription = if (playingName == file.name) "Stop playback" else "Play recording"
+                                        contentDescription = if (playingName == file.name) tr("Stop playback", languageIndex) else tr("Play recording", languageIndex)
                                     )
                                 }
                                 IconButton(onClick = {
@@ -274,7 +274,7 @@ internal fun VoiceRecorderDialog(languageIndex: Int, onDismiss: () -> Unit) {
                                         refreshRecordings()
                                     }
                                 }) {
-                                    Icon(Icons.Default.Delete, contentDescription = "Delete recording")
+                                    Icon(Icons.Default.Delete, contentDescription = tr("Delete recording", languageIndex))
                                 }
                             }
                         }
