@@ -29,6 +29,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.graphics.toArgb
@@ -73,6 +74,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.rememberDrawerState
@@ -159,6 +161,7 @@ import com.civamel.flexnote.data.FlexNoteDatabase
 import com.civamel.flexnote.data.NoteDao
 import com.civamel.flexnote.data.NoteEntity
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -636,6 +639,9 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
     var checklistLineColor by remember { mutableIntStateOf(0xFFFFD369.toInt()) }
     var checklistTextColor by remember { mutableIntStateOf(0xFF000000.toInt()) }
     var showTextColorPicker by remember { mutableStateOf(false) }
+    var bodyTypingColor by remember { mutableIntStateOf(noteTextColor) }
+    var showSavedOverlay by remember { mutableStateOf(false) }
+    var lastBackPress by remember { mutableStateOf(0L) }
     var showCategoryPicker by remember { mutableStateOf(false) }
     var showCategoryManager by remember { mutableStateOf(false) }
     var newCategoryName by remember { mutableStateOf("") }
@@ -663,6 +669,25 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
     var sortAlphabetically by remember { mutableStateOf(false) }
     val categories = listOf("All") + (notes.filter { !it.isDeleted }.map { it.category } + savedCategories)
         .filter { it.isNotBlank() }.distinct().sorted()
+    BackHandler(enabled = !showEditor && !showChecklistEditor) {
+        if (drawerState.isOpen) {
+            scope.launch { drawerState.close() }
+        } else {
+            val now = System.currentTimeMillis()
+            if (now - lastBackPress < 2000L) {
+                (context as? android.app.Activity)?.finish()
+            } else {
+                lastBackPress = now
+                android.widget.Toast.makeText(context, "Tekan kembali sekali lagi untuk keluar", android.widget.Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+    LaunchedEffect(showSavedOverlay) {
+        if (showSavedOverlay) {
+            delay(1400)
+            showSavedOverlay = false
+        }
+    }
     val filteredNotes = notes.filter { !it.isDeleted && it.isArchived == showArchived && (selectedCategory == "All" || it.category == selectedCategory) && (noteSearch.isBlank() || (!it.isLocked && (it.title.contains(noteSearch, ignoreCase = true) || it.body.contains(noteSearch, ignoreCase = true)))) }.let { filtered -> if (sortAlphabetically) filtered.sortedBy { it.title.lowercase() } else filtered.sortedWith(compareByDescending<NoteEntity> { it.isPinned }.thenByDescending { it.updatedAt }) }
 
     fun insertAtBodyCursor(inserted: String) {
@@ -706,13 +731,31 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
     }
 
     fun applyTextColor(colorValue: Int) {
+        bodyTypingColor = colorValue
         val selection = bodyField.selection
         val start = minOf(selection.start, selection.end).coerceIn(0, bodyField.text.length)
         val end = maxOf(selection.start, selection.end).coerceIn(0, bodyField.text.length)
-        if (start == end) { drawerNotice = "Pilih teks terlebih dahulu untuk mengubah warna."; return }
+        if (start == end) return
         val styled = buildAnnotatedString { append(bodyField.annotatedString); addStyle(SpanStyle(color = Color(colorValue)), start, end) }
         bodyField = bodyField.copy(annotatedString = styled)
         body = bodyField.text
+    }
+
+    fun applyPendingTextColor(value: TextFieldValue): TextFieldValue {
+        if (value.text == bodyField.text || bodyTypingColor == noteTextColor) return value
+        val oldText = bodyField.text
+        val newText = value.text
+        var prefix = 0
+        while (prefix < oldText.length && prefix < newText.length && oldText[prefix] == newText[prefix]) prefix++
+        var suffix = 0
+        while (suffix < oldText.length - prefix && suffix < newText.length - prefix && oldText[oldText.length - 1 - suffix] == newText[newText.length - 1 - suffix]) suffix++
+        val end = newText.length - suffix
+        if (end <= prefix) return value
+        val styled = buildAnnotatedString {
+            append(value.annotatedString)
+            addStyle(SpanStyle(color = Color(bodyTypingColor)), prefix, end)
+        }
+        return value.copy(annotatedString = styled)
     }
 
     fun applyTextSize(delta: Float) {
@@ -742,6 +785,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
         bodyField = TextFieldValue("")
         category = "Umum"
         noteColor = 0xFFFFEDDE.toInt()
+        bodyTypingColor = noteTextColor
         noteThemeId = 2; noteHeaderColor = 0xFFFBAC47.toInt(); noteLineColor = 0xFFFFD369.toInt(); noteTextColor = 0xFF000000.toInt()
         bodyBold = false; bodyItalic = false; bodyUnderline = false; bodyFontSize = 18f; bodyHighlightColor = 0
         reminderAt = null
@@ -782,6 +826,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                 keyboardController?.hide()
                 focusManager.clearFocus()
                 showEditor = false
+                showSavedOverlay = true
             } catch (error: Exception) {
                 drawerNotice = "Gagal menyimpan catatan: " + (error.localizedMessage ?: "kesalahan database")
             } finally { isSavingNote = false }
@@ -795,6 +840,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
         bodyField = restoreBodyField(note.body, note.bodySpans)
         category = note.category
         noteColor = note.backgroundColor
+        bodyTypingColor = note.textColor
         noteThemeId = note.themeId; noteHeaderColor = note.headerColor; noteLineColor = note.lineColor; noteTextColor = note.textColor
         bodyBold = note.bodyBold; bodyItalic = note.bodyItalic; bodyUnderline = note.bodyUnderline
         bodyFontSize = note.bodyFontSize.coerceIn(12f, 32f); bodyHighlightColor = note.bodyHighlightColor
@@ -2571,9 +2617,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
     if (showEditor) {
         Dialog(
             onDismissRequest = {
-                keyboardController?.hide()
-                focusManager.clearFocus()
-                showEditor = false
+                if (!isSavingNote) saveNoteNow()
             },
             properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
         ) {
@@ -2583,13 +2627,15 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     focusManager.clearFocus()
                 } else {
                     focusManager.clearFocus()
-                    showEditor = false
+                    saveNoteNow()
                 }
             }
             Surface(modifier = Modifier.fillMaxSize(), color = Color(noteColor)) {
                 Column(modifier = Modifier.fillMaxSize().imePadding()) {
                     Row(
-                        modifier = Modifier.fillMaxWidth().height(40.dp).background(Color(noteHeaderColor)).padding(horizontal = 4.dp),
+                        modifier = Modifier.fillMaxWidth().background(Color(noteHeaderColor))
+                            .padding(top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding())
+                            .height(48.dp).padding(horizontal = 4.dp),
                         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
                     ) {
                         IconButton(onClick = {
@@ -2598,18 +2644,16 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                 focusManager.clearFocus()
                             } else {
                                 focusManager.clearFocus()
-                                showEditor = false
+                                saveNoteNow()
                             }
-                        }, modifier = Modifier.size(36.dp)) {
+                        }, modifier = Modifier.size(40.dp)) {
                             Icon(Icons.Default.ArrowBack, contentDescription = tr("Back", languageChoice), tint = Color(readableTextColor(noteHeaderColor)))
                         }
+                        Text("Flex Note", color = Color(readableTextColor(noteHeaderColor)), fontSize = 22.sp,
+                            fontFamily = FontFamily.Cursive, fontWeight = FontWeight.ExtraBold)
                         Spacer(modifier = Modifier.weight(1f))
-                        IconButton(onClick = { saveNoteNow() }, enabled = !isSavingNote, modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(Color.White.copy(alpha = 0.22f)).padding(horizontal = 8.dp, vertical = 4.dp)) {
-                            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                                Icon(Icons.Default.Save, contentDescription = "Simpan", tint = Color(readableTextColor(noteHeaderColor)), modifier = Modifier.size(20.dp))
-                                Spacer(Modifier.width(5.dp))
-                                Text(if (isSavingNote) "Menyimpan…" else "Simpan", color = Color(readableTextColor(noteHeaderColor)), fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                            }
+                        IconButton(onClick = { saveNoteNow() }, enabled = !isSavingNote, modifier = Modifier.size(42.dp)) {
+                            Icon(Icons.Default.Save, contentDescription = "Simpan", tint = Color(readableTextColor(noteHeaderColor)), modifier = Modifier.size(25.dp))
                         }
                         Box {
                             IconButton(onClick = { noteEditorMenuExpanded = true }, modifier = Modifier.size(36.dp)) { Icon(Icons.Default.MoreVert, contentDescription = "More options", tint = Color(readableTextColor(noteHeaderColor))) }
@@ -2685,14 +2729,14 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         value = title,
                         onValueChange = { title = it },
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-                        textStyle = TextStyle(fontSize = 16.sp, color = Color(noteTextColor), fontWeight = androidx.compose.ui.text.font.FontWeight.Medium),
+                        textStyle = TextStyle(fontSize = 16.sp, color = Color(noteTextColor), fontWeight = FontWeight.Bold),
                         singleLine = true,
                         decorationBox = { inner -> if (title.isEmpty()) Text(tr("Title", languageChoice), color = Color(0xFFB4A99B), fontSize = 16.sp); inner() }
                     )
                     HorizontalDivider(color = Color(noteHeaderColor), thickness = 2.dp)
                     androidx.compose.foundation.text.BasicTextField(
                         value = bodyField,
-                        onValueChange = { val continued = continueNumberedLine(it); bodyField = continued; body = continued.text },
+                        onValueChange = { val colored = applyPendingTextColor(it); val continued = continueNumberedLine(colored); bodyField = continued; body = continued.text },
                         modifier = Modifier.fillMaxWidth().weight(1f).padding(horizontal = 16.dp, vertical = 4.dp)
                             .drawBehind {
                                 val step = 47.dp.toPx()
@@ -2762,6 +2806,21 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                             Icon(Icons.Default.Mic, contentDescription = tr("AI Voice Note", languageChoice), tint = Color(0xFF676F91))
                         }
                     }
+                }
+            }
+        }
+    }
+
+    if (showSavedOverlay) {
+        Dialog(onDismissRequest = { showSavedOverlay = false }) {
+            Surface(shape = RoundedCornerShape(18.dp), color = Color(0xFF263238), shadowElevation = 12.dp) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 18.dp),
+                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Icon(Icons.Default.CloudDone, contentDescription = null, tint = Color(0xFF8BE0A2), modifier = Modifier.size(24.dp))
+                    Text("Catatan Tersimpan", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }
