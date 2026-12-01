@@ -4857,10 +4857,12 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         Surface(modifier = Modifier.weight(1f).clickable { appThemeCategory = "Colors" }, shape = RoundedCornerShape(10.dp), color = if (appThemeCategory == "Colors") Color(0xFF477A55) else Color(0xFFE9EDF2)) {
                             Text(tr("Colors", languageChoice), modifier = Modifier.padding(12.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center, color = if (appThemeCategory == "Colors") Color.White else Color.DarkGray)
                         }
+                            }
                             if (appThemeCategory == "Images") {
                                 Text("60 image options", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
+                    }
                     }
                     if (appThemeCategory == "Colors") {
                         LazyColumn(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(9.dp)) {
