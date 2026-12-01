@@ -630,7 +630,7 @@ private val extendedTranslations = listOf(
         "Backup file format is not recognized." to "Backup file format is not recognized.",
         "Restore completed: {notes} notes and {checklists} checklists processed." to "Restore completed: {notes} notes and {checklists} checklists processed.",
         "Could not restore data." to "Could not restore data.",
-        "Account sync is not available yet. Your notes are currently stored on this device." to "Account sync is not available yet. Your notes are currently stored on this device.",
+        tr("Account sync is not available yet. Your notes are currently stored on this device.", languageChoice) to tr("Account sync is not available yet. Your notes are currently stored on this device.", languageChoice),
         "Could not add widget. Add Flex Note from your home screen widget list." to "Could not add widget. Add Flex Note from your home screen widget list.",
         "Open the Widgets list on your home screen, then choose Flex Note to add it." to "Open the Widgets list on your home screen, then choose Flex Note to add it.",
         "Use the + button to create a note, voice note, or checklist." to "Use the + button to create a note, voice note, or checklist.",
@@ -727,23 +727,23 @@ private val extendedTranslations = listOf(
         "Reminder saved but notifications are disabled until permission is granted." to "Pengingat tersimpan, tetapi notifikasi tidak akan muncul sebelum izin notifikasi diberikan.",
         "Authentication cancelled. Notes remain locked." to "Autentikasi dibatalkan. Catatan tetap terkunci.",
         "Set up a device screen lock before opening locked notes." to "Atur kunci layar perangkat sebelum membuka catatan terkunci.",
-        "Device authentication is unavailable." to "Autentikasi perangkat tidak tersedia.",
+        "Device authentication is unavailable." to tr("Device authentication is unavailable.", languageChoice),
         "Speech recognition is unavailable on this device. Enable Android speech recognition first." to "Pengenalan suara tidak tersedia di perangkat ini. Aktifkan layanan pengenalan suara Android terlebih dahulu.",
         "Could not open speech recognition." to "Tidak dapat membuka pengenalan suara.",
         "PDF saved." to "PDF berhasil disimpan.",
         "Could not create PDF." to "PDF tidak dapat dibuat.",
-        "Flex Note backup created." to "Cadangan Flex Note berhasil dibuat.",
+        "Flex Note backup created." to tr("Flex Note backup created.", languageChoice),
         "Could not create backup." to "Cadangan tidak dapat dibuat.",
         "Backup file could not be opened." to "File cadangan tidak dapat dibuka.",
         "Backup file could not be read." to "File cadangan tidak dapat dibaca.",
         "Backup file format is not recognized." to "Format file cadangan tidak dikenali.",
         "Restore completed: {notes} notes and {checklists} checklists processed." to "Pemulihan selesai: {notes} catatan dan {checklists} daftar cek diproses.",
         "Could not restore data." to "Data tidak dapat dipulihkan.",
-        "Account sync is not available yet. Your notes are currently stored on this device." to "Sinkronisasi akun belum tersedia. Catatan Anda saat ini tersimpan di perangkat ini.",
+        tr("Account sync is not available yet. Your notes are currently stored on this device.", languageChoice) to "Sinkronisasi akun belum tersedia. Catatan Anda saat ini tersimpan di perangkat ini.",
         "Could not add widget. Add Flex Note from your home screen widget list." to "Widget tidak dapat ditambahkan. Tambahkan Flex Note dari daftar widget layar utama.",
         "Open the Widgets list on your home screen, then choose Flex Note to add it." to "Buka daftar Widget di layar utama, lalu pilih Flex Note untuk menambahkannya.",
         "Use the + button to create a note, voice note, or checklist." to "Gunakan tombol + untuk membuat catatan, catatan suara, atau daftar cek.",
-        "More apps will be available later." to "Aplikasi lainnya akan tersedia nanti.",
+        "More apps will be available later." to tr("More apps will be available later.", languageChoice),
         "Checklist could not be saved." to "Daftar cek tidak dapat disimpan.",
         "Unlock note" to "Buka catatan",
         "Verify your identity to continue." to "Verifikasi identitas Anda untuk melanjutkan.",
@@ -848,7 +848,7 @@ private val extendedTranslations = listOf(
         "Backup file format is not recognized." to "El formato del archivo de copia de seguridad no es válido.",
         "Restore completed: {notes} notes and {checklists} checklists processed." to "Restauración completada: {notes} notas y {checklists} listas procesadas.",
         "Could not restore data." to "No se pudieron restaurar los datos.",
-        "Account sync is not available yet. Your notes are currently stored on this device." to "La sincronización de cuenta aún no está disponible. Tus notas se guardan en este dispositivo.",
+        tr("Account sync is not available yet. Your notes are currently stored on this device.", languageChoice) to "La sincronización de cuenta aún no está disponible. Tus notas se guardan en este dispositivo.",
         "Could not add widget. Add Flex Note from your home screen widget list." to "No se pudo añadir el widget. Añade Flex Note desde la lista de widgets de la pantalla de inicio.",
         "Open the Widgets list on your home screen, then choose Flex Note to add it." to "Abre la lista de widgets de la pantalla de inicio y selecciona Flex Note para añadirlo.",
         "Use the + button to create a note, voice note, or checklist." to "Usa el botón + para crear una nota, una nota de voz o una lista.",
@@ -957,7 +957,7 @@ private val extendedTranslations = listOf(
         "Backup file format is not recognized." to "Le format du fichier de sauvegarde est inconnu.",
         "Restore completed: {notes} notes and {checklists} checklists processed." to "Restauration terminée : {notes} notes et {checklists} listes traitées.",
         "Could not restore data." to "Impossible de restaurer les données.",
-        "Account sync is not available yet. Your notes are currently stored on this device." to "La synchronisation du compte n’est pas encore disponible. Vos notes sont stockées sur cet appareil.",
+        tr("Account sync is not available yet. Your notes are currently stored on this device.", languageChoice) to "La synchronisation du compte n’est pas encore disponible. Vos notes sont stockées sur cet appareil.",
         "Could not add widget. Add Flex Note from your home screen widget list." to "Impossible d’ajouter le widget. Ajoutez Flex Note depuis la liste des widgets de l’écran d’accueil.",
         "Open the Widgets list on your home screen, then choose Flex Note to add it." to "Ouvrez la liste des widgets de l’écran d’accueil, puis choisissez Flex Note pour l’ajouter.",
         "Use the + button to create a note, voice note, or checklist." to "Utilisez le bouton + pour créer une note, une note vocale ou une liste.",
@@ -1066,7 +1066,7 @@ private val extendedTranslations = listOf(
         "Backup file format is not recognized." to "Das Sicherungsdateiformat ist unbekannt.",
         "Restore completed: {notes} notes and {checklists} checklists processed." to "Wiederherstellung abgeschlossen: {notes} Notizen und {checklists} Checklisten verarbeitet.",
         "Could not restore data." to "Daten konnten nicht wiederhergestellt werden.",
-        "Account sync is not available yet. Your notes are currently stored on this device." to "Kontosynchronisierung ist noch nicht verfügbar. Deine Notizen werden derzeit auf diesem Gerät gespeichert.",
+        tr("Account sync is not available yet. Your notes are currently stored on this device.", languageChoice) to "Kontosynchronisierung ist noch nicht verfügbar. Deine Notizen werden derzeit auf diesem Gerät gespeichert.",
         "Could not add widget. Add Flex Note from your home screen widget list." to "Widget konnte nicht hinzugefügt werden. Füge Flex Note über die Widget-Liste des Startbildschirms hinzu.",
         "Open the Widgets list on your home screen, then choose Flex Note to add it." to "Öffne die Widget-Liste auf dem Startbildschirm und wähle Flex Note aus.",
         "Use the + button to create a note, voice note, or checklist." to "Verwende die Schaltfläche +, um eine Notiz, Sprachnotiz oder Checkliste zu erstellen.",
@@ -1175,7 +1175,7 @@ private val extendedTranslations = listOf(
         "Backup file format is not recognized." to "O formato do arquivo de backup não é reconhecido.",
         "Restore completed: {notes} notes and {checklists} checklists processed." to "Restauração concluída: {notes} notas e {checklists} listas processadas.",
         "Could not restore data." to "Não foi possível restaurar os dados.",
-        "Account sync is not available yet. Your notes are currently stored on this device." to "A sincronização da conta ainda não está disponível. Suas notas estão armazenadas neste dispositivo.",
+        tr("Account sync is not available yet. Your notes are currently stored on this device.", languageChoice) to "A sincronização da conta ainda não está disponível. Suas notas estão armazenadas neste dispositivo.",
         "Could not add widget. Add Flex Note from your home screen widget list." to "Não foi possível adicionar o widget. Adicione o Flex Note pela lista de widgets da tela inicial.",
         "Open the Widgets list on your home screen, then choose Flex Note to add it." to "Abra a lista de widgets na tela inicial e escolha Flex Note para adicioná-lo.",
         "Use the + button to create a note, voice note, or checklist." to "Use o botão + para criar uma nota, nota de voz ou lista.",
@@ -1284,7 +1284,7 @@ private val extendedTranslations = listOf(
         "Backup file format is not recognized." to "Formato del file di backup non riconosciuto.",
         "Restore completed: {notes} notes and {checklists} checklists processed." to "Ripristino completato: elaborate {notes} note e {checklists} liste.",
         "Could not restore data." to "Impossibile ripristinare i dati.",
-        "Account sync is not available yet. Your notes are currently stored on this device." to "La sincronizzazione dell’account non è ancora disponibile. Le note sono archiviate su questo dispositivo.",
+        tr("Account sync is not available yet. Your notes are currently stored on this device.", languageChoice) to "La sincronizzazione dell’account non è ancora disponibile. Le note sono archiviate su questo dispositivo.",
         "Could not add widget. Add Flex Note from your home screen widget list." to "Impossibile aggiungere il widget. Aggiungi Flex Note dall’elenco dei widget della schermata iniziale.",
         "Open the Widgets list on your home screen, then choose Flex Note to add it." to "Apri l’elenco dei widget nella schermata iniziale e scegli Flex Note per aggiungerlo.",
         "Use the + button to create a note, voice note, or checklist." to "Usa il pulsante + per creare una nota, una nota vocale o un elenco.",
@@ -1393,7 +1393,7 @@ private val extendedTranslations = listOf(
         "Backup file format is not recognized." to "バックアップファイルの形式が認識されません。",
         "Restore completed: {notes} notes and {checklists} checklists processed." to "復元完了：ノート {notes} 件、リスト {checklists} 件を処理しました。",
         "Could not restore data." to "データを復元できませんでした。",
-        "Account sync is not available yet. Your notes are currently stored on this device." to "アカウント同期はまだ利用できません。ノートは現在この端末に保存されています。",
+        tr("Account sync is not available yet. Your notes are currently stored on this device.", languageChoice) to "アカウント同期はまだ利用できません。ノートは現在この端末に保存されています。",
         "Could not add widget. Add Flex Note from your home screen widget list." to "ウィジェットを追加できません。ホーム画面のウィジェット一覧から Flex Note を追加してください。",
         "Open the Widgets list on your home screen, then choose Flex Note to add it." to "ホーム画面のウィジェット一覧を開き、Flex Note を選択して追加してください。",
         "Use the + button to create a note, voice note, or checklist." to "+ ボタンからノート、音声メモ、またはリストを作成できます。",
@@ -1502,7 +1502,7 @@ private val extendedTranslations = listOf(
         "Backup file format is not recognized." to "백업 파일 형식을 인식할 수 없습니다.",
         "Restore completed: {notes} notes and {checklists} checklists processed." to "복원 완료: 메모 {notes}개와 체크리스트 {checklists}개를 처리했습니다.",
         "Could not restore data." to "데이터를 복원할 수 없습니다.",
-        "Account sync is not available yet. Your notes are currently stored on this device." to "계정 동기화는 아직 사용할 수 없습니다. 메모는 현재 이 기기에 저장되어 있습니다.",
+        tr("Account sync is not available yet. Your notes are currently stored on this device.", languageChoice) to "계정 동기화는 아직 사용할 수 없습니다. 메모는 현재 이 기기에 저장되어 있습니다.",
         "Could not add widget. Add Flex Note from your home screen widget list." to "위젯을 추가할 수 없습니다. 홈 화면의 위젯 목록에서 Flex Note를 추가하세요.",
         "Open the Widgets list on your home screen, then choose Flex Note to add it." to "홈 화면에서 위젯 목록을 열고 Flex Note를 선택하여 추가하세요.",
         "Use the + button to create a note, voice note, or checklist." to "+ 버튼을 사용해 메모, 음성 메모 또는 체크리스트를 만드세요.",
@@ -1611,7 +1611,7 @@ private val extendedTranslations = listOf(
         "Backup file format is not recognized." to "无法识别备份文件格式。",
         "Restore completed: {notes} notes and {checklists} checklists processed." to "恢复完成：已处理 {notes} 条笔记和 {checklists} 个清单。",
         "Could not restore data." to "无法恢复数据。",
-        "Account sync is not available yet. Your notes are currently stored on this device." to "账户同步功能尚未提供。您的笔记目前保存在此设备上。",
+        tr("Account sync is not available yet. Your notes are currently stored on this device.", languageChoice) to "账户同步功能尚未提供。您的笔记目前保存在此设备上。",
         "Could not add widget. Add Flex Note from your home screen widget list." to "无法添加小组件。请从主屏幕的小组件列表添加 Flex Note。",
         "Open the Widgets list on your home screen, then choose Flex Note to add it." to "打开主屏幕的小组件列表，然后选择 Flex Note 进行添加。",
         "Use the + button to create a note, voice note, or checklist." to "点击 + 按钮创建笔记、语音笔记或清单。",
@@ -1720,7 +1720,7 @@ private val extendedTranslations = listOf(
         "Backup file format is not recognized." to "تنسيق ملف النسخة الاحتياطية غير معروف.",
         "Restore completed: {notes} notes and {checklists} checklists processed." to "اكتملت الاستعادة: تمت معالجة {notes} ملاحظات و{checklists} قوائم.",
         "Could not restore data." to "تعذرت استعادة البيانات.",
-        "Account sync is not available yet. Your notes are currently stored on this device." to "مزامنة الحساب غير متاحة بعد. ملاحظاتك محفوظة حاليًا على هذا الجهاز.",
+        tr("Account sync is not available yet. Your notes are currently stored on this device.", languageChoice) to "مزامنة الحساب غير متاحة بعد. ملاحظاتك محفوظة حاليًا على هذا الجهاز.",
         "Could not add widget. Add Flex Note from your home screen widget list." to "تعذرت إضافة الأداة. أضف Flex Note من قائمة الأدوات في الشاشة الرئيسية.",
         "Open the Widgets list on your home screen, then choose Flex Note to add it." to "افتح قائمة الأدوات في الشاشة الرئيسية واختر Flex Note لإضافته.",
         "Use the + button to create a note, voice note, or checklist." to "استخدم زر + لإنشاء ملاحظة أو ملاحظة صوتية أو قائمة تحقق.",
@@ -1829,7 +1829,7 @@ private val extendedTranslations = listOf(
         "Backup file format is not recognized." to "बैकअप फ़ाइल का प्रारूप पहचाना नहीं गया।",
         "Restore completed: {notes} notes and {checklists} checklists processed." to "पुनर्स्थापना पूरी: {notes} नोट और {checklists} सूचियाँ संसाधित की गईं।",
         "Could not restore data." to "डेटा पुनर्स्थापित नहीं किया जा सका।",
-        "Account sync is not available yet. Your notes are currently stored on this device." to "खाता सिंक अभी उपलब्ध नहीं है। आपके नोट अभी इस डिवाइस पर सहेजे गए हैं।",
+        tr("Account sync is not available yet. Your notes are currently stored on this device.", languageChoice) to "खाता सिंक अभी उपलब्ध नहीं है। आपके नोट अभी इस डिवाइस पर सहेजे गए हैं।",
         "Could not add widget. Add Flex Note from your home screen widget list." to "विजेट नहीं जोड़ा जा सका। होम स्क्रीन की विजेट सूची से Flex Note जोड़ें।",
         "Open the Widgets list on your home screen, then choose Flex Note to add it." to "होम स्क्रीन पर विजेट सूची खोलें और Flex Note चुनकर जोड़ें।",
         "Use the + button to create a note, voice note, or checklist." to "+ बटन से नोट, वॉइस नोट या चेकलिस्ट बनाएँ।",
@@ -1938,7 +1938,7 @@ private val extendedTranslations = listOf(
         "Backup file format is not recognized." to "Yedek dosyası biçimi tanınmıyor.",
         "Restore completed: {notes} notes and {checklists} checklists processed." to "Geri yükleme tamamlandı: {notes} not ve {checklists} liste işlendi.",
         "Could not restore data." to "Veriler geri yüklenemedi.",
-        "Account sync is not available yet. Your notes are currently stored on this device." to "Hesap eşitleme henüz kullanılamıyor. Notlarınız şu anda bu cihazda saklanıyor.",
+        tr("Account sync is not available yet. Your notes are currently stored on this device.", languageChoice) to "Hesap eşitleme henüz kullanılamıyor. Notlarınız şu anda bu cihazda saklanıyor.",
         "Could not add widget. Add Flex Note from your home screen widget list." to "Widget eklenemedi. Flex Note'u ana ekran widget listesinden ekleyin.",
         "Open the Widgets list on your home screen, then choose Flex Note to add it." to "Ana ekrandaki Widget listesini açın ve eklemek için Flex Note'u seçin.",
         "Use the + button to create a note, voice note, or checklist." to "Not, sesli not veya kontrol listesi oluşturmak için + düğmesini kullanın.",
@@ -2047,7 +2047,7 @@ private val extendedTranslations = listOf(
         "Backup file format is not recognized." to "Неизвестный формат файла резервной копии.",
         "Restore completed: {notes} notes and {checklists} checklists processed." to "Восстановление завершено: обработано заметок — {notes}, списков — {checklists}.",
         "Could not restore data." to "Не удалось восстановить данные.",
-        "Account sync is not available yet. Your notes are currently stored on this device." to "Синхронизация аккаунта пока недоступна. Заметки хранятся на этом устройстве.",
+        tr("Account sync is not available yet. Your notes are currently stored on this device.", languageChoice) to "Синхронизация аккаунта пока недоступна. Заметки хранятся на этом устройстве.",
         "Could not add widget. Add Flex Note from your home screen widget list." to "Не удалось добавить виджет. Добавьте Flex Note из списка виджетов на главном экране.",
         "Open the Widgets list on your home screen, then choose Flex Note to add it." to "Откройте список виджетов на главном экране и выберите Flex Note.",
         "Use the + button to create a note, voice note, or checklist." to "Нажмите +, чтобы создать заметку, голосовую заметку или список.",
@@ -2156,7 +2156,7 @@ private val extendedTranslations = listOf(
         "Backup file format is not recognized." to "Back-upbestandsindeling wordt niet herkend.",
         "Restore completed: {notes} notes and {checklists} checklists processed." to "Herstel voltooid: {notes} notities en {checklists} checklists verwerkt.",
         "Could not restore data." to "Gegevens konden niet worden hersteld.",
-        "Account sync is not available yet. Your notes are currently stored on this device." to "Accountsynchronisatie is nog niet beschikbaar. Je notities worden momenteel op dit apparaat opgeslagen.",
+        tr("Account sync is not available yet. Your notes are currently stored on this device.", languageChoice) to "Accountsynchronisatie is nog niet beschikbaar. Je notities worden momenteel op dit apparaat opgeslagen.",
         "Could not add widget. Add Flex Note from your home screen widget list." to "Widget toevoegen mislukt. Voeg Flex Note toe via de widgetlijst op je startscherm.",
         "Open the Widgets list on your home screen, then choose Flex Note to add it." to "Open de widgetlijst op je startscherm en kies Flex Note om deze toe te voegen.",
         "Use the + button to create a note, voice note, or checklist." to "Gebruik de knop + om een notitie, spraaknotitie of checklist te maken.",
@@ -2265,7 +2265,7 @@ private val extendedTranslations = listOf(
         "Backup file format is not recognized." to "ไม่รู้จักรูปแบบไฟล์สำรอง",
         "Restore completed: {notes} notes and {checklists} checklists processed." to "กู้คืนเสร็จสิ้น: ประมวลผลโน้ต {notes} รายการและรายการ {checklists} รายการ",
         "Could not restore data." to "ไม่สามารถกู้คืนข้อมูลได้",
-        "Account sync is not available yet. Your notes are currently stored on this device." to "ยังไม่รองรับการซิงค์บัญชี ขณะนี้โน้ตของคุณจัดเก็บอยู่ในอุปกรณ์นี้",
+        tr("Account sync is not available yet. Your notes are currently stored on this device.", languageChoice) to "ยังไม่รองรับการซิงค์บัญชี ขณะนี้โน้ตของคุณจัดเก็บอยู่ในอุปกรณ์นี้",
         "Could not add widget. Add Flex Note from your home screen widget list." to "ไม่สามารถเพิ่มวิดเจ็ตได้ โปรดเพิ่ม Flex Note จากรายการวิดเจ็ตบนหน้าจอหลัก",
         "Open the Widgets list on your home screen, then choose Flex Note to add it." to "เปิดรายการวิดเจ็ตบนหน้าจอหลัก แล้วเลือก Flex Note เพื่อเพิ่ม",
         "Use the + button to create a note, voice note, or checklist." to "ใช้ปุ่ม + เพื่อสร้างโน้ต โน้ตเสียง หรือรายการตรวจสอบ",
@@ -2374,7 +2374,7 @@ private val extendedTranslations = listOf(
         "Backup file format is not recognized." to "Không nhận dạng được định dạng tệp sao lưu.",
         "Restore completed: {notes} notes and {checklists} checklists processed." to "Đã khôi phục: xử lý {notes} ghi chú và {checklists} danh sách.",
         "Could not restore data." to "Không thể khôi phục dữ liệu.",
-        "Account sync is not available yet. Your notes are currently stored on this device." to "Đồng bộ tài khoản chưa khả dụng. Ghi chú hiện được lưu trên thiết bị này.",
+        tr("Account sync is not available yet. Your notes are currently stored on this device.", languageChoice) to "Đồng bộ tài khoản chưa khả dụng. Ghi chú hiện được lưu trên thiết bị này.",
         "Could not add widget. Add Flex Note from your home screen widget list." to "Không thể thêm widget. Hãy thêm Flex Note từ danh sách widget trên màn hình chính.",
         "Open the Widgets list on your home screen, then choose Flex Note to add it." to "Mở danh sách Widget trên màn hình chính rồi chọn Flex Note để thêm.",
         "Use the + button to create a note, voice note, or checklist." to "Dùng nút + để tạo ghi chú, ghi chú thoại hoặc danh sách kiểm tra.",
@@ -2483,7 +2483,7 @@ private val extendedTranslations = listOf(
         "Backup file format is not recognized." to "ব্যাকআপ ফাইলের ফরম্যাট চেনা যায়নি।",
         "Restore completed: {notes} notes and {checklists} checklists processed." to "পুনরুদ্ধার সম্পন্ন: {notes}টি নোট এবং {checklists}টি তালিকা প্রক্রিয়া করা হয়েছে।",
         "Could not restore data." to "ডেটা পুনরুদ্ধার করা যায়নি।",
-        "Account sync is not available yet. Your notes are currently stored on this device." to "অ্যাকাউন্ট সিঙ্ক এখনো উপলব্ধ নয়। আপনার নোট বর্তমানে এই ডিভাইসে সংরক্ষিত।",
+        tr("Account sync is not available yet. Your notes are currently stored on this device.", languageChoice) to "অ্যাকাউন্ট সিঙ্ক এখনো উপলব্ধ নয়। আপনার নোট বর্তমানে এই ডিভাইসে সংরক্ষিত।",
         "Could not add widget. Add Flex Note from your home screen widget list." to "উইজেট যোগ করা যায়নি। হোম স্ক্রিনের উইজেট তালিকা থেকে Flex Note যোগ করুন।",
         "Open the Widgets list on your home screen, then choose Flex Note to add it." to "হোম স্ক্রিনের উইজেট তালিকা খুলুন এবং যোগ করতে Flex Note বেছে নিন।",
         "Use the + button to create a note, voice note, or checklist." to "+ বোতাম ব্যবহার করে নোট, ভয়েস নোট বা চেকলিস্ট তৈরি করুন।",
@@ -2592,7 +2592,7 @@ private val extendedTranslations = listOf(
         "Backup file format is not recognized." to "بیک اپ فائل کی قسم پہچانی نہیں گئی۔",
         "Restore completed: {notes} notes and {checklists} checklists processed." to "بحالی مکمل: {notes} نوٹس اور {checklists} فہرستیں پراسیس ہوئیں۔",
         "Could not restore data." to "ڈیٹا بحال نہیں ہو سکا۔",
-        "Account sync is not available yet. Your notes are currently stored on this device." to "اکاؤنٹ کی ہم وقت سازی ابھی دستیاب نہیں۔ آپ کے نوٹس فی الحال اس ڈیوائس پر محفوظ ہیں۔",
+        tr("Account sync is not available yet. Your notes are currently stored on this device.", languageChoice) to "اکاؤنٹ کی ہم وقت سازی ابھی دستیاب نہیں۔ آپ کے نوٹس فی الحال اس ڈیوائس پر محفوظ ہیں۔",
         "Could not add widget. Add Flex Note from your home screen widget list." to "ویجیٹ شامل نہیں ہو سکا۔ ہوم اسکرین کی ویجیٹ فہرست سے Flex Note شامل کریں۔",
         "Open the Widgets list on your home screen, then choose Flex Note to add it." to "ہوم اسکرین پر ویجیٹ فہرست کھولیں اور Flex Note منتخب کریں۔",
         "Use the + button to create a note, voice note, or checklist." to "+ بٹن سے نوٹ، صوتی نوٹ یا چیک لسٹ بنائیں۔",
@@ -2701,7 +2701,7 @@ private val extendedTranslations = listOf(
         "Backup file format is not recognized." to "Nie rozpoznano formatu pliku kopii zapasowej.",
         "Restore completed: {notes} notes and {checklists} checklists processed." to "Przywracanie zakończone: przetworzono {notes} notatek i {checklists} list.",
         "Could not restore data." to "Nie udało się przywrócić danych.",
-        "Account sync is not available yet. Your notes are currently stored on this device." to "Synchronizacja konta nie jest jeszcze dostępna. Notatki są obecnie przechowywane na tym urządzeniu.",
+        tr("Account sync is not available yet. Your notes are currently stored on this device.", languageChoice) to "Synchronizacja konta nie jest jeszcze dostępna. Notatki są obecnie przechowywane na tym urządzeniu.",
         "Could not add widget. Add Flex Note from your home screen widget list." to "Nie udało się dodać widżetu. Dodaj Flex Note z listy widżetów ekranu głównego.",
         "Open the Widgets list on your home screen, then choose Flex Note to add it." to "Otwórz listę widżetów na ekranie głównym i wybierz Flex Note, aby go dodać.",
         "Use the + button to create a note, voice note, or checklist." to "Użyj przycisku +, aby utworzyć notatkę, notatkę głosową lub listę.",
@@ -3508,7 +3508,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                 showEditor = false
                 showSavedOverlay = true
             } catch (error: Exception) {
-                drawerNotice = "Gagal menyimpan catatan: " + (error.localizedMessage ?: "kesalahan database")
+                drawerNotice = tr("Note could not be saved.", languageChoice)
             } finally { isSavingNote = false }
         }
     }
@@ -3528,7 +3528,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
         showEditor = true
     }
     val notificationPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (!granted) drawerNotice = "The reminder is saved, but notifications will remain hidden until notification permission is enabled."
+        if (!granted) drawerNotice = tr("Reminder saved but notifications are disabled until permission is granted.", languageChoice)
     }
     val unlockLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         val note = pendingUnlockNote
@@ -3540,7 +3540,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                 startEdit(unlocked)
             }
         } else if (note != null) {
-            drawerNotice = "Autentikasi dibatalkan. Notes tetap terkunci."
+            drawerNotice = tr("Authentication cancelled. Notes remain locked.", languageChoice)
         }
     }
     fun openNote(note: NoteEntity) {
@@ -3550,12 +3550,12 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
         }
         val keyguard = context.getSystemService(android.content.Context.KEYGUARD_SERVICE) as android.app.KeyguardManager
         if (!keyguard.isDeviceSecure) {
-            drawerNotice = "Set up your device screen lock (PIN, pattern, or password) before opening locked notes."
+            drawerNotice = tr("Set up a device screen lock before opening locked notes.", languageChoice)
             return
         }
-        val authIntent = keyguard.createConfirmDeviceCredentialIntent("Buka catatan terkunci", "Verifikasi identitas untuk melanjutkan")
+        val authIntent = keyguard.createConfirmDeviceCredentialIntent(tr("Unlock note", languageChoice), tr("Verify your identity to continue.", languageChoice))
         if (authIntent == null) {
-            drawerNotice = "Autentikasi perangkat tidak tersedia."
+            drawerNotice = tr("Device authentication is unavailable.", languageChoice)
         } else {
             pendingUnlockNote = note
             unlockLauncher.launch(authIntent)
@@ -3573,7 +3573,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
 
     fun launchVoiceInput() {
         if (!SpeechRecognizer.isRecognitionAvailable(context)) {
-            drawerNotice = "Layanan pengenalan suara tidak tersedia di perangkat ini. Aktifkan layanan pengenalan suara Android terlebih dahulu."
+            drawerNotice = tr("Speech recognition is unavailable on this device. Enable Android speech recognition first.", languageChoice)
             return
         }
         val selectedLanguage = when (languageChoice) {
@@ -3589,7 +3589,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
             putExtra(RecognizerIntent.EXTRA_PROMPT, tr("Speak now", languageChoice))
         }
         runCatching { voiceInputLauncher.launch(voiceIntent) }
-            .onFailure { drawerNotice = "Tidak dapat membuka pengenalan suara: ${it.localizedMessage ?: "layanan tidak tersedia"}" }
+            .onFailure { drawerNotice = tr("Could not open speech recognition.", languageChoice) }
     }
 
     val pdfExportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { uri ->
@@ -3599,7 +3599,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
             scope.launch(Dispatchers.IO) {
                 val result = runCatching { writeNotePdf(context, uri, exportData.first, exportData.second) }
                 withContext(Dispatchers.Main) {
-                    drawerNotice = if (result.isSuccess) "PDF berhasil disimpan." else "Gagal membuat PDF: ${result.exceptionOrNull()?.localizedMessage ?: "kesalahan file"}"
+                    drawerNotice = if (result.isSuccess) tr("PDF saved.", languageChoice) else tr("Could not create PDF.", languageChoice)
                 }
             }
         }
@@ -3646,13 +3646,13 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                             }
                         })
                     }
-                    val output = context.contentResolver.openOutputStream(uri) ?: error("File tujuan tidak dapat dibuka.")
+                    val output = context.contentResolver.openOutputStream(uri) ?: error(tr("Backup file could not be opened.", languageChoice))
                     output.bufferedWriter().use { it.write(backup.toString(2)) }
                 }
                 drawerNotice = if (outcome.isSuccess) {
-                    "Cadangan Flex Note berhasil dibuat."
+                    tr("Flex Note backup created.", languageChoice)
                 } else {
-                    "Gagal membuat cadangan: ${outcome.exceptionOrNull()?.message ?: "kesalahan tidak diketahui"}"
+                    tr("Could not create backup.", languageChoice)
                 }
             }
         }
@@ -3663,11 +3663,11 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
             scope.launch {
                 val outcome = runCatching {
                     val raw = context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
-                        ?: error("File cadangan tidak dapat dibaca.")
+                        ?: error(tr("Backup file could not be read.", languageChoice))
                     val backup = org.json.JSONObject(raw)
                     val noteArray = backup.optJSONArray("notes") ?: org.json.JSONArray()
                     val checklistArray = backup.optJSONArray("checklists") ?: org.json.JSONArray()
-                    if (!backup.has("notes") && !backup.has("checklists")) error("Format file cadangan tidak dikenali.")
+                    if (!backup.has("notes") && !backup.has("checklists")) error(tr("Backup file format is not recognized.", languageChoice))
 
                     val importedNotes = buildList {
                         for (index in 0 until noteArray.length()) {
@@ -3707,10 +3707,10 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     }
                     if (importedNotes.isNotEmpty()) { dao.insertAll(importedNotes); importedNotes.filterNot { it.isDeleted }.forEach { ReminderScheduler.schedule(context, it.id, it.title, it.body, it.reminderAt) } }
                     if (importedChecklists.isNotEmpty()) checklistDao.insertAll(importedChecklists)
-                    "Pemulihan selesai: ${importedNotes.size} catatan dan ${importedChecklists.size} checklist diproses."
+                    tr("Restore completed: {notes} notes and {checklists} checklists processed.", languageChoice).replace("{notes}", importedNotes.size.toString()).replace("{checklists}", importedChecklists.size.toString())
                 }
                 drawerNotice = outcome.getOrElse {
-                    "Gagal memulihkan data: ${it.message ?: "format file tidak valid"}"
+                    tr("Could not restore data.", languageChoice)
                 }
             }
         }
@@ -3783,26 +3783,26 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         }
                     }
                     HorizontalDivider(color = Color(0xFFE7E7E7), modifier = Modifier.padding(horizontal = 18.dp, vertical = 8.dp))
-                    DrawerMenuRow(Icons.Default.Delete, "Trash") {
+                    DrawerMenuRow(Icons.Default.Delete, tr("Trash", languageChoice)) {
                         scope.launch { drawerState.close() }
                         showArchived = false
                         selected = 4
                     }
-                    DrawerMenuRow(Icons.Default.Sync, "Sinkronkan akun") {
+                    DrawerMenuRow(Icons.Default.Sync, tr("Sync account", languageChoice)) {
                         scope.launch { drawerState.close() }
                         selected = 3
-                        drawerNotice = "Account sync is not available yet. Your notes are currently stored on this device."
+                        drawerNotice = tr("Account sync is not available yet. Your notes are currently stored on this device.", languageChoice)
                     }
-                    DrawerMenuRow(Icons.Default.CloudUpload, "Cadangkan Data") {
+                    DrawerMenuRow(Icons.Default.CloudUpload, tr("Back up data", languageChoice)) {
                         scope.launch { drawerState.close() }
                         val stamp = java.text.SimpleDateFormat("yyyyMMdd-HHmm", java.util.Locale.getDefault()).format(java.util.Date())
                         backupLauncher.launch("FlexNote-backup-$stamp.json")
                     }
-                    DrawerMenuRow(Icons.Default.CloudDownload, "Pulihkan Data") {
+                    DrawerMenuRow(Icons.Default.CloudDownload, tr("Restore data", languageChoice)) {
                         scope.launch { drawerState.close() }
                         restoreLauncher.launch(arrayOf("application/json", "text/plain"))
                     }
-                    DrawerMenuRow(Icons.Default.Widgets, "Widget") {
+                    DrawerMenuRow(Icons.Default.Widgets, tr("Widget", languageChoice)) {
                         scope.launch { drawerState.close() }
                         val widgetManager = android.appwidget.AppWidgetManager.getInstance(context)
                         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O &&
@@ -3813,16 +3813,16 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                 null,
                                 null
                             )
-                            if (!requested) drawerNotice = "Tidak dapat menambahkan widget. Coba tambahkan Flex Note dari daftar widget layar utama."
+                            if (!requested) drawerNotice = tr("Could not add widget. Add Flex Note from your home screen widget list.", languageChoice)
                         } else {
-                            drawerNotice = "Buka daftar Widget pada layar utama perangkat, lalu pilih Flex Note untuk menambahkannya."
+                            drawerNotice = tr("Open the Widgets list on your home screen, then choose Flex Note to add it.", languageChoice)
                         }
                     }
                     HorizontalDivider(color = Color(0xFFE7E7E7), modifier = Modifier.padding(top = 14.dp, bottom = 18.dp))
-                    DrawerMenuRow(Icons.Default.Help, "Pusat Bantuan") {
+                    DrawerMenuRow(Icons.Default.Help, tr("Help center", languageChoice)) {
                         scope.launch { drawerState.close() }
                         selected = 3
-                        drawerNotice = "Gunakan tombol + untuk membuat catatan, catatan suara, atau checklist."
+                        drawerNotice = tr("Use the + button to create a note, voice note, or checklist.", languageChoice)
                     }
                 }
             }
@@ -3928,7 +3928,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                     homeOverflow = false
                                 }
                                 HorizontalDivider(color = Color(0xFFD6D6D6), thickness = 1.dp, modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp))
-                                OverflowRow(Icons.Default.DeleteOutline, "Trash") {
+                                OverflowRow(Icons.Default.DeleteOutline, tr("Trash", languageChoice)) {
                                     showArchived = false
                                     selected = 4
                                     homeOverflow = false
@@ -3937,13 +3937,13 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                     selected = 3
                                     homeOverflow = false
                                 }
-                                OverflowRow(Icons.Default.Help, "Pusat Bantuan") {
+                                OverflowRow(Icons.Default.Help, tr("Help center", languageChoice)) {
                                     selected = 3
-                                    drawerNotice = "Gunakan tombol + untuk membuat catatan, catatan suara, atau checklist."
+                                    drawerNotice = tr("Use the + button to create a note, voice note, or checklist.", languageChoice)
                                     homeOverflow = false
                                 }
-                                OverflowRow(Icons.Default.GridView, "Aplikasi Lainnya") {
-                                    drawerNotice = "Aplikasi lainnya akan tersedia nanti."
+                                OverflowRow(Icons.Default.GridView, tr("Other apps", languageChoice)) {
+                                    drawerNotice = tr("More apps will be available later.", languageChoice)
                                     homeOverflow = false
                                 }
                             }
@@ -4614,7 +4614,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     }
                 }
                 else -> {
-                    Text("Flex Note – Smart Notepad", style = MaterialTheme.typography.titleLarge)
+                    Text("Flex Note – " + tr("Smart Notepad", languageChoice), style = MaterialTheme.typography.titleLarge)
                     Text(tr("A simple space for notes, ideas, and checklists.", languageChoice))
                     Card(modifier = Modifier.fillMaxWidth()) {
                         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -5064,7 +5064,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                     editingChecklist = null
                                     showChecklistEditor = false
                                 } catch (error: Exception) {
-                                    drawerNotice = "Gagal menyimpan checklist: ${error.message ?: "kesalahan database"}"
+                                    drawerNotice = tr("Checklist could not be saved.", languageChoice)
                                 } finally { isSavingChecklist = false }
                             }
                         }, enabled = !isSavingChecklist, modifier = Modifier.size(42.dp)) {
