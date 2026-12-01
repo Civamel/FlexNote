@@ -177,31 +177,12 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 
 private val elegantFontFamily = FontFamily(Font(R.font.elegant))
-private val elegantTypography = Typography().let { base ->
-    base.copy(
-        displayLarge = base.displayLarge.copy(fontFamily = elegantFontFamily),
-        displayMedium = base.displayMedium.copy(fontFamily = elegantFontFamily),
-        displaySmall = base.displaySmall.copy(fontFamily = elegantFontFamily),
-        headlineLarge = base.headlineLarge.copy(fontFamily = elegantFontFamily),
-        headlineMedium = base.headlineMedium.copy(fontFamily = elegantFontFamily),
-        headlineSmall = base.headlineSmall.copy(fontFamily = elegantFontFamily),
-        titleLarge = base.titleLarge.copy(fontFamily = elegantFontFamily),
-        titleMedium = base.titleMedium.copy(fontFamily = elegantFontFamily),
-        titleSmall = base.titleSmall.copy(fontFamily = elegantFontFamily),
-        bodyLarge = base.bodyLarge.copy(fontFamily = elegantFontFamily),
-        bodyMedium = base.bodyMedium.copy(fontFamily = elegantFontFamily),
-        bodySmall = base.bodySmall.copy(fontFamily = elegantFontFamily),
-        labelLarge = base.labelLarge.copy(fontFamily = elegantFontFamily),
-        labelMedium = base.labelMedium.copy(fontFamily = elegantFontFamily),
-        labelSmall = base.labelSmall.copy(fontFamily = elegantFontFamily)
-    )
-}
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val database = FlexNoteDatabase.getInstance(applicationContext)
-        setContent { MaterialTheme(typography = elegantTypography) { FlexNoteApp(database.noteDao(), database.checklistDao()) } }
+        setContent { MaterialTheme { FlexNoteApp(database.noteDao(), database.checklistDao()) } }
     }
 }
 
@@ -2031,7 +2012,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     }
                 }
                 else -> {
-                    Text("Flex Note – Smart Notepad", style = MaterialTheme.typography.titleLarge.copy(fontFamily = elegantFontFamily))
+                    Text("Flex Note – Smart Notepad", style = MaterialTheme.typography.titleLarge)
                     Text(tr("A simple space for notes, ideas, and checklists.", languageChoice))
                     Card(modifier = Modifier.fillMaxWidth()) {
                         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -2055,7 +2036,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     }
                     Card(modifier = Modifier.fillMaxWidth()) {
                         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text(tr("About Flex Note", languageChoice), style = MaterialTheme.typography.titleMedium.copy(fontFamily = elegantFontFamily))
+                            Text(tr("About Flex Note", languageChoice), style = MaterialTheme.typography.titleMedium)
                             Text(tr("Organize everyday thoughts with notes, categories, archives, and checklists.", languageChoice))
                             Text("Version 1.0")
                         }
