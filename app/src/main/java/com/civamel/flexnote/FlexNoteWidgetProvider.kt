@@ -27,6 +27,7 @@ class FlexNoteWidgetProvider : AppWidgetProvider() {
         private fun refresh(context: Context, manager: AppWidgetManager, ids: IntArray) {
             if (ids.isEmpty()) return
             CoroutineScope(Dispatchers.IO).launch {
+                val languageIndex = context.getSharedPreferences("flexnote_settings", Context.MODE_PRIVATE).getInt("language_choice", 0).coerceIn(0, 19)
                 val notes = runCatching {
                     FlexNoteDatabase.getInstance(context).noteDao().getAll()
                         .filter { !it.isDeleted && !it.isArchived }
@@ -38,16 +39,16 @@ class FlexNoteWidgetProvider : AppWidgetProvider() {
                     val views = RemoteViews(context.packageName, R.layout.widget_flex_note)
                     views.setTextViewText(R.id.widget_title, "Flex Note")
                     if (notes.isEmpty()) {
-                        views.setTextViewText(R.id.widget_note_one, "No notes yet")
-                        views.setTextViewText(R.id.widget_note_two, "Tap to start writing")
+                        views.setTextViewText(R.id.widget_note_one, tr("No notes yet", languageIndex))
+                        views.setTextViewText(R.id.widget_note_two, tr("Tap to start writing", languageIndex))
                         views.setTextViewText(R.id.widget_note_three, "")
                     } else {
                         val first = notes[0]
-                        views.setTextViewText(R.id.widget_note_one, first.title.ifBlank { "Notes tanpa judul" })
-                        views.setTextViewText(R.id.widget_note_two, first.body.replace('\n', ' ').ifBlank { "No note content" }.take(90))
+                        views.setTextViewText(R.id.widget_note_one, first.title.ifBlank { tr("Notes without a title", languageIndex) })
+                        views.setTextViewText(R.id.widget_note_two, first.body.replace('\n', ' ').ifBlank { tr("No note content", languageIndex) }.take(90))
                         views.setTextViewText(
                             R.id.widget_note_three,
-                            if (notes.size > 1) "+ ${notes.size - 1} catatan lainnya" else "Tap to open"
+                            if (notes.size > 1) tr("{count} more notes", languageIndex).replace("{count}", (notes.size - 1).toString()) else tr("Tap to open", languageIndex)
                         )
                     }
                     val intent = Intent(context, MainActivity::class.java).apply {
