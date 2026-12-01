@@ -2055,7 +2055,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         val selectedCategory = themeCategory == name
                         Surface(modifier = Modifier.clickable {
                             themeCategory = name
-                            editorThemes.firstOrNull { it.category == name }?.let { themeDraftId = it.id }
+                            if (name == "Gambar") themeDraftEditorImage = editorImageChoice.coerceAtLeast(0) else editorThemes.firstOrNull { it.category == name }?.let { themeDraftId = it.id }
                         }, shape = RoundedCornerShape(20.dp), color = if (selectedCategory) Color(0xFF2196F3) else Color(0xFFE9EDF2)) {
                             Text(name, modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp), fontSize = 12.sp,
                                 color = if (selectedCategory) Color.White else Color(0xFF59616B),
