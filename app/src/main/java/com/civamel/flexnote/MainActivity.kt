@@ -138,6 +138,7 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Typography
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExtendedFloatingActionButton
@@ -175,13 +176,32 @@ import com.civamel.flexnote.data.NoteEntity
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 
-private val pacificoFontFamily = FontFamily(Font(R.font.pacifico_regular))
+private val elegantFontFamily = FontFamily(Font(R.font.elegant))
+private val elegantTypography = Typography().let { base ->
+    base.copy(
+        displayLarge = base.displayLarge.copy(fontFamily = elegantFontFamily),
+        displayMedium = base.displayMedium.copy(fontFamily = elegantFontFamily),
+        displaySmall = base.displaySmall.copy(fontFamily = elegantFontFamily),
+        headlineLarge = base.headlineLarge.copy(fontFamily = elegantFontFamily),
+        headlineMedium = base.headlineMedium.copy(fontFamily = elegantFontFamily),
+        headlineSmall = base.headlineSmall.copy(fontFamily = elegantFontFamily),
+        titleLarge = base.titleLarge.copy(fontFamily = elegantFontFamily),
+        titleMedium = base.titleMedium.copy(fontFamily = elegantFontFamily),
+        titleSmall = base.titleSmall.copy(fontFamily = elegantFontFamily),
+        bodyLarge = base.bodyLarge.copy(fontFamily = elegantFontFamily),
+        bodyMedium = base.bodyMedium.copy(fontFamily = elegantFontFamily),
+        bodySmall = base.bodySmall.copy(fontFamily = elegantFontFamily),
+        labelLarge = base.labelLarge.copy(fontFamily = elegantFontFamily),
+        labelMedium = base.labelMedium.copy(fontFamily = elegantFontFamily),
+        labelSmall = base.labelSmall.copy(fontFamily = elegantFontFamily)
+    )
+}
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val database = FlexNoteDatabase.getInstance(applicationContext)
-        setContent { MaterialTheme { FlexNoteApp(database.noteDao(), database.checklistDao()) } }
+        setContent { MaterialTheme(typography = elegantTypography) { FlexNoteApp(database.noteDao(), database.checklistDao()) } }
     }
 }
 
@@ -1169,7 +1189,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text("Flex Note", color = Color(readableTextColor(appHeaderColors[themeChoice].toInt())), fontSize = 18.sp, fontWeight = FontWeight.SemiBold, fontFamily = pacificoFontFamily)
+                            Text("Flex Note", color = Color(readableTextColor(appHeaderColors[themeChoice].toInt())), fontSize = 18.sp, fontWeight = FontWeight.SemiBold, fontFamily = elegantFontFamily)
                             Text("Catatan, ide, dan daftar dalam satu tempat", color = Color(readableTextColor(appHeaderColors[themeChoice].toInt())).copy(alpha = 0.8f), fontSize = 10.sp)
                         }
                         IconButton(onClick = { scope.launch { drawerState.close() } }, modifier = Modifier.size(34.dp)) {
