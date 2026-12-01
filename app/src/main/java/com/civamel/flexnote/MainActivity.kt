@@ -3624,9 +3624,9 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
     var themeChoice by remember { mutableIntStateOf(context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE).getInt("theme_choice", 8).coerceIn(0, 9)) }
     var themeDraftChoice by remember { mutableIntStateOf(themeChoice) }
     var themeOriginalChoice by remember { mutableIntStateOf(themeChoice) }
-    var themeImageChoice by remember { mutableIntStateOf(context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE).getInt("app_theme_image", -1).coerceIn(-1, 58)) }
+    var themeImageChoice by remember { mutableIntStateOf(context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE).getInt("app_theme_image", -1).coerceIn(-1, 59)) }
     var themeDraftImageChoice by remember { mutableIntStateOf(themeImageChoice) }
-    var editorImageChoice by remember { mutableIntStateOf(context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE).getInt("editor_theme_image", -1).coerceIn(-1, 58)) }
+    var editorImageChoice by remember { mutableIntStateOf(context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE).getInt("editor_theme_image", -1).coerceIn(-1, 59)) }
     var noteBackgroundImageIndex by remember { mutableIntStateOf(-2) }
     var checklistBackgroundImageIndex by remember { mutableIntStateOf(-2) }
     val themeNames = listOf("Paper", "Lavender", "Forest", "Sunset", "Midnight", "Rose", "Mint", "Sand", "Sky", "Plum")
@@ -4871,7 +4871,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     } else {
                         Text(tr("59 image options", languageChoice), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         LazyColumn(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            items(59) { index ->
+                            items(60) { index ->
                                 val selectedImage = themeDraftImageChoice == index
                                 val thumb = remember(index) { runCatching { context.assets.open("theme_images/theme_image_${(index + 1).toString().padStart(2, '0')}.jpg").use { BitmapFactory.decodeStream(it) } }.getOrNull() }
                                 Card(modifier = Modifier.fillMaxWidth().clickable { themeDraftImageChoice = index }, border = androidx.compose.foundation.BorderStroke(if (selectedImage) 2.dp else 1.dp, if (selectedImage) Color(0xFF2196F3) else Color(0xFFD9DEE5))) {
@@ -5070,7 +5070,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
 
                 if (themeCategory == "Images") {
                     LazyColumn(modifier = Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        items(59) { index ->
+                        items(60) { index ->
                             val selectedImage = themeDraftEditorImage == index
                             val thumb = remember(index) {
                                 runCatching {
@@ -5120,8 +5120,8 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     Button(onClick = { themeDraftEditorImage = editorImageChoice.coerceAtLeast(0); showNoteColorPicker = false }, modifier = Modifier.weight(1f).height(46.dp)) { Text(tr("CANCEL", languageChoice)) }
                     Button(onClick = {
                         if (themeCategory == "Images") {
-                            if (themeTargetChecklist) checklistBackgroundImageIndex = themeDraftEditorImage.coerceIn(0, 58)
-                            else noteBackgroundImageIndex = themeDraftEditorImage.coerceIn(0, 58)
+                            if (themeTargetChecklist) checklistBackgroundImageIndex = themeDraftEditorImage.coerceIn(0, 59)
+                            else noteBackgroundImageIndex = themeDraftEditorImage.coerceIn(0, 59)
                         } else {
                             if (themeTargetChecklist) checklistBackgroundImageIndex = -1 else noteBackgroundImageIndex = -1
                             val chosen = editorThemes.firstOrNull { it.id == themeDraftId } ?: draftTheme
