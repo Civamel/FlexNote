@@ -47,7 +47,7 @@ class FlexNoteWidgetProvider : AppWidgetProvider() {
                         views.setTextViewText(R.id.widget_note_two, first.body.replace('\n', ' ').ifBlank { "No note content" }.take(90))
                         views.setTextViewText(
                             R.id.widget_note_three,
-                            if (notes.size > 1) "+ ${notes.size - 1} catatan lainnya" else "Ketuk untuk membuka"
+                            if (notes.size > 1) "+ ${notes.size - 1} catatan lainnya" else "Tap to open"
                         )
                     }
                     val intent = Intent(context, MainActivity::class.java).apply {
