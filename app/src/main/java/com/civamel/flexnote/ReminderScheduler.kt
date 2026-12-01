@@ -41,9 +41,9 @@ object ReminderScheduler {
 class ReminderReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        if (Build.VERSION.SDK_INT >= 26) manager.createNotificationChannel(NotificationChannel("note_reminders", "Note reminders", NotificationManager.IMPORTANCE_HIGH))
-        val title = intent.getStringExtra("title").orEmpty().ifBlank { "Flex Note Reminder" }
-        val body = intent.getStringExtra("body").orEmpty().ifBlank { "Saatnya melihat catatan Anda." }
+        if (Build.VERSION.SDK_INT >= 26) manager.createNotificationChannel(NotificationChannel("note_reminders", tr("Note reminders", context.getSharedPreferences("flexnote_settings", Context.MODE_PRIVATE).getInt("language_choice", 0).coerceIn(0, 19)), NotificationManager.IMPORTANCE_HIGH))
+        val title = intent.getStringExtra("title").orEmpty().ifBlank { tr("Flex Note Reminder", context.getSharedPreferences("flexnote_settings", Context.MODE_PRIVATE).getInt("language_choice", 0).coerceIn(0, 19)) }
+        val body = intent.getStringExtra("body").orEmpty().ifBlank { tr("It's time to check your note.", context.getSharedPreferences("flexnote_settings", Context.MODE_PRIVATE).getInt("language_choice", 0).coerceIn(0, 19)) }
         val open = PendingIntent.getActivity(context, 0, Intent(context, MainActivity::class.java), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val notification = NotificationCompat.Builder(context, "note_reminders")
             .setSmallIcon(android.R.drawable.ic_popup_reminder)
