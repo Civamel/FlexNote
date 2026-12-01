@@ -179,8 +179,20 @@ import kotlinx.coroutines.delay
 private val elegantFontFamily = FontFamily(Font(R.font.elegant))
 
 class MainActivity : ComponentActivity() {
+    @Suppress("DEPRECATION")
+    private fun applyImmersiveNavigation() {
+        window.navigationBarColor = android.graphics.Color.TRANSPARENT
+        window.decorView.systemUiVisibility = (
+            android.view.View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or
+                android.view.View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or
+                android.view.View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION or
+                android.view.View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+            )
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        applyImmersiveNavigation()
         val database = FlexNoteDatabase.getInstance(applicationContext)
         setContent {
             MaterialTheme {
@@ -192,6 +204,11 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) applyImmersiveNavigation()
     }
 }
 
