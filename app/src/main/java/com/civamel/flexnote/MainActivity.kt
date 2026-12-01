@@ -597,6 +597,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
     )
     var themeChoice by remember { mutableIntStateOf(context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE).getInt("theme_choice", 0).coerceIn(0, 9)) }
     var themeDraftChoice by remember { mutableIntStateOf(themeChoice) }
+    var themeOriginalChoice by remember { mutableIntStateOf(themeChoice) }
     val themeNames = listOf("Paper", "Lavender", "Forest", "Sunset", "Midnight", "Rose", "Mint", "Sand", "Sky", "Plum")
     val appHeaderColors = listOf(0xFFFBAC47L,0xFF8064B5L,0xFF477A55L,0xFFD87942L,0xFF292D35L,0xFFC45D78L,0xFF3C9B83L,0xFF9A7954L,0xFF3988C9L,0xFF7653A2L)
     val appAccentColors = listOf(0xFF9A6A45L,0xFF6650A4L,0xFF376B45L,0xFFB85B2EL,0xFF454B58L,0xFFA84360L,0xFF287B68L,0xFF80613FL,0xFF276FA8L,0xFF63428FL)
@@ -1223,6 +1224,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                     homeOverflow = false
                                 }
                                 OverflowRow(Icons.Default.Palette, "Tema Aplikasi") {
+                                    themeOriginalChoice = themeChoice
                                     themeDraftChoice = themeChoice
                                     selected = 2
                                     showArchived = false
@@ -1885,7 +1887,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         items(themeNames.size) { index ->
                             val selectedTheme = themeDraftChoice == index
                             Card(
-                                modifier = Modifier.fillMaxWidth().clickable { themeDraftChoice = index },
+                                modifier = Modifier.fillMaxWidth().clickable { themeDraftChoice = index; themeChoice = index },
                                 shape = RoundedCornerShape(12.dp),
                                 colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = themeColors[index])
                             ) {
@@ -1908,7 +1910,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         }
                     }
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        OutlinedButton(onClick = { themeDraftChoice = themeChoice; selected = 0 }, modifier = Modifier.weight(1f)) { Text("BATAL") }
+                        OutlinedButton(onClick = { themeChoice = themeOriginalChoice; themeDraftChoice = themeOriginalChoice; selected = 0 }, modifier = Modifier.weight(1f)) { Text("BATAL") }
                         Button(onClick = {
                             themeChoice = themeDraftChoice
                             context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE).edit().putInt("theme_choice", themeChoice).apply()
