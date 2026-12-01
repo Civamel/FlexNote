@@ -5010,14 +5010,17 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
                             verticalArrangement = Arrangement.spacedBy(2.dp)
                         ) {
                             @Composable
-                            fun SettingsEntry(icon: ImageVector, title: String, description: String, onClick: () -> Unit) {
+                            fun SettingsEntry(icon: ImageVector?, title: String, description: String, onClick: () -> Unit, customIcon: (@Composable () -> Unit)? = null) {
                                 Row(
                                     modifier = Modifier.fillMaxWidth().clickable(onClick = onClick)
                                         .padding(horizontal = 8.dp, vertical = 8.dp),
                                     verticalAlignment = androidx.compose.ui.Alignment.Top
                                 ) {
-                                    Icon(icon, contentDescription = null, modifier = Modifier.padding(top = 2.dp).size(20.dp),
-                                        tint = Color(readableTextColor(themeColors[themeChoice].toArgb())))
+                                    Box(modifier = Modifier.padding(top = 2.dp).size(24.dp), contentAlignment = Alignment.Center) {
+                                        if (customIcon != null) customIcon()
+                                        else if (icon != null) Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp),
+                                            tint = Color(readableTextColor(themeColors[themeChoice].toArgb())))
+                                    }
                                     Spacer(Modifier.width(10.dp))
                                     Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                         Text(title, fontSize = 14.sp, fontWeight = FontWeight.Medium,
@@ -5028,10 +5031,27 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
                                 }
                             }
                             SettingsEntry(
-                                Icons.Default.Settings,
+                                null,
                                 tr("Language", languageChoice),
-                                "${tr("Current language", languageChoice)}: ${languages[languageChoice]}"
-                            ) { showLanguagePicker = true }
+                                "${tr("Current language", languageChoice)}: ${languages[languageChoice]}",
+                                onClick = { showLanguagePicker = true },
+                                customIcon = {
+                                    val iconTint = Color(readableTextColor(themeColors[themeChoice].toArgb()))
+                                    Box(modifier = Modifier.size(24.dp), contentAlignment = Alignment.Center) {
+                                        Box(modifier = Modifier.align(Alignment.Center).padding(start = 5.dp, top = 3.dp)
+                                            .size(width = 16.dp, height = 19.dp)
+                                            .border(1.5.dp, iconTint, RoundedCornerShape(3.dp)))
+                                        Box(modifier = Modifier.align(Alignment.Center).padding(end = 5.dp, bottom = 3.dp)
+                                            .size(width = 16.dp, height = 19.dp)
+                                            .background(iconTint, RoundedCornerShape(3.dp)),
+                                            contentAlignment = Alignment.Center) {
+                                            Text("G", color = themeColors[themeChoice], fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                                        }
+                                        Text("文", modifier = Modifier.align(Alignment.BottomEnd).padding(end = 1.dp, bottom = 1.dp),
+                                            color = iconTint, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                                    }
+                                }
+                            )
                             SettingsEntry(
                                 Icons.Default.Palette,
                                 tr("Appearance", languageChoice),
