@@ -4975,7 +4975,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
         ) {
             Box(
                 modifier = Modifier.fillMaxSize()
-                    .background(Color.Black.copy(alpha = 0.38f))
+                    .background(themeColors[themeChoice])
                     .clickable { selected = 0 }
             ) {
                 ModalDrawerSheet(
@@ -5474,20 +5474,26 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
                         }
                     }
                     HorizontalDivider(color = Color(checklistHeaderColor), thickness = 2.dp)
-                    androidx.compose.foundation.text.BasicTextField(
-                        value = checklistTitle,
-                        onValueChange = { checklistTitle = it },
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-                        textStyle = TextStyle(fontSize = 16.sp, color = Color(checklistTextColor), fontWeight = FontWeight.Bold),
-                        singleLine = true,
-                        decorationBox = { inner -> if (checklistTitle.isEmpty()) Text(tr("Title", languageChoice), color = Color(noteTextColor).copy(alpha = 0.48f), fontSize = 16.sp); inner() }
-                    )
-                    HorizontalDivider(color = Color(checklistHeaderColor), thickness = 2.dp)
                     }
                     Column(
-                        modifier = Modifier.fillMaxWidth().weight(1f).padding(horizontal = 12.dp, vertical = 4.dp).verticalScroll(rememberScrollState()),
-                        verticalArrangement = Arrangement.spacedBy(1.dp)
+                        modifier = Modifier.fillMaxWidth().weight(1f)
+                            .padding(horizontal = 16.dp)
+                            .background(Color.White.copy(alpha = 0.88f))
                     ) {
+                        HorizontalDivider(color = Color(checklistHeaderColor), thickness = 2.dp)
+                        androidx.compose.foundation.text.BasicTextField(
+                            value = checklistTitle,
+                            onValueChange = { checklistTitle = it },
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp),
+                            textStyle = TextStyle(fontSize = 16.sp, color = Color(checklistTextColor), fontWeight = FontWeight.Bold),
+                            singleLine = true,
+                            decorationBox = { inner -> if (checklistTitle.isEmpty()) Text(tr("Title", languageChoice), color = Color(0xFF8A8178), fontSize = 16.sp); inner() }
+                        )
+                        HorizontalDivider(color = Color(checklistHeaderColor), thickness = 2.dp)
+                        Column(
+                            modifier = Modifier.fillMaxWidth().weight(1f).padding(horizontal = 0.dp, vertical = 4.dp).verticalScroll(rememberScrollState()),
+                            verticalArrangement = Arrangement.spacedBy(1.dp)
+                        ) {
                         val draftRows = checklistItems.lines()
                         draftRows.forEachIndexed { index, rawLine ->
                             val itemFocusRequester = remember(index) { FocusRequester() }
@@ -5592,8 +5598,8 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
                             Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                             Text("  " + tr("Add item", languageChoice))
                         }
+                        HorizontalDivider(color = Color(0xFFE8DCCB), thickness = 0.7.dp)
                     }
-                    HorizontalDivider(color = Color(0xFFE8DCCB), thickness = 0.7.dp)
                     Row(
                         modifier = Modifier.fillMaxWidth().background(Color.White).padding(horizontal = 4.dp, vertical = 3.dp).height(46.dp),
                         horizontalArrangement = Arrangement.SpaceEvenly,
