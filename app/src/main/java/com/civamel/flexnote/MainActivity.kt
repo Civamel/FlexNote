@@ -1590,7 +1590,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                     is ChecklistEntity -> item.headerColor
                                     else -> 0xFFFBAC47.toInt()
                                 }
-                                val cardTextColor = readableTextColor(cardColor.value.toLong().toInt())
+                                val cardTextColor = 0xFF111111.toInt()
                                 val cardHeaderTextColor = readableTextColor(cardHeaderColor)
                                 Card(
                                     modifier = Modifier.fillMaxWidth().height(121.dp).clickable {
@@ -1613,7 +1613,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                     },
                                     shape = androidx.compose.foundation.shape.RoundedCornerShape(9.dp),
                                     elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 3.dp),
-                                    colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = cardColor)
+                                    colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = Color.White)
                                 ) {
                                     Column(modifier = Modifier.fillMaxSize()) {
                                         Column(modifier = Modifier.fillMaxSize()) {
@@ -1701,7 +1701,24 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                                 }
                                             }
                                         }
-                                        Column(modifier = Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 6.dp)) {
+                                        Column(
+                                            modifier = Modifier.fillMaxSize()
+                                                .background(Color.White)
+                                                .drawBehind {
+                                                    val step = 17.dp.toPx()
+                                                    var y = step
+                                                    while (y < size.height) {
+                                                        drawLine(
+                                                            Color(0xFFDCE5EC),
+                                                            androidx.compose.ui.geometry.Offset(0f, y),
+                                                            androidx.compose.ui.geometry.Offset(size.width, y),
+                                                            strokeWidth = 0.65.dp.toPx()
+                                                        )
+                                                        y += step
+                                                    }
+                                                }
+                                                .padding(horizontal = 10.dp, vertical = 6.dp)
+                                        ) {
                                         val preview = when (item) {
                                             is NoteEntity -> item.body
                                             is ChecklistEntity -> item.items.lines().filter { it.isNotBlank() }.take(2).joinToString(" • ") { it.removePrefix("✓ ") }
