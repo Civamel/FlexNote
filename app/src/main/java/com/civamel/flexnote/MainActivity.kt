@@ -36,6 +36,9 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.foundation.Image
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -579,6 +582,16 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
     val focusManager = LocalFocusManager.current
     val imeVisible = WindowInsets.ime.getBottom(LocalDensity.current) > 0
     var selected by remember { mutableIntStateOf(0) }
+    var showStartupLoading by remember { mutableStateOf(true) }
+    val loadingProgress by animateFloatAsState(
+        targetValue = if (showStartupLoading) 0f else 1f,
+        animationSpec = tween(durationMillis = 6000),
+        label = "startup_loading_progress"
+    )
+    LaunchedEffect(Unit) {
+        delay(6000)
+        showStartupLoading = false
+    }
     var showLanguagePicker by remember { mutableStateOf(false) }
     var showNavigationMenu by remember { mutableStateOf(false) }
     var drawerNotice by remember { mutableStateOf<String?>(null) }
@@ -1058,6 +1071,64 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
             }
         }
     )
+
+    if (showStartupLoading) {
+        Dialog(
+            onDismissRequest = {},
+            properties = DialogProperties(
+                dismissOnBackPress = false,
+                dismissOnClickOutside = false,
+                usePlatformDefaultWidth = false
+            )
+        ) {
+            Box(
+                modifier = Modifier.fillMaxSize().background(Color.Black),
+                contentAlignment = androidx.compose.ui.Alignment.Center
+            ) {
+                Column(
+                    horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Image(
+                        painter = painterResource(id = R.drawable.flex_note_logo),
+                        contentDescription = "Flex Note",
+                        modifier = Modifier.size(210.dp),
+                        contentScale = androidx.compose.ui.layout.ContentScale.Fit
+                    )
+                    Spacer(modifier = Modifier.height(22.dp))
+                    Text(
+                        text = "Flexible Note",
+                        color = Color.White,
+                        style = TextStyle(
+                            fontSize = 25.sp,
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 1.2.sp
+                        )
+                    )
+                    Spacer(modifier = Modifier.height(28.dp))
+                    Box(
+                        modifier = Modifier
+                            .width(220.dp)
+                            .height(9.dp)
+                            .clip(RoundedCornerShape(50))
+                            .background(Color(0xFF18354A))
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth(loadingProgress)
+                                .fillMaxHeight()
+                                .clip(RoundedCornerShape(50))
+                                .background(
+                                    Brush.horizontalGradient(
+                                        listOf(Color(0xFF168BCE), Color(0xFF42C9F5), Color(0xFF8BE7FF))
+                                    )
+                                )
+                        )
+                    }
+                }
+            }
+        }
+    }
 
     ModalNavigationDrawer(
         drawerState = drawerState,
