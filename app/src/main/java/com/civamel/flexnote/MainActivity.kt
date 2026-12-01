@@ -1422,6 +1422,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                     checklistTitle = ""
                                     checklistItems = ""
                                     checklistColor = 0xFFFFEDDE.toInt(); checklistThemeId = 2; checklistHeaderColor = 0xFFFBAC47.toInt(); checklistLineColor = 0xFFFFD369.toInt(); checklistTextColor = 0xFF000000.toInt()
+                                    checklistBackgroundImageIndex = editorImageChoice
                                     showChecklistEditor = true
                                 },
                                 modifier = Modifier.fillMaxWidth().height(44.dp),
