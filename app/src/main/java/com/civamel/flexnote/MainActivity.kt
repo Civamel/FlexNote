@@ -589,6 +589,58 @@ private fun trashText(key: String, languageIndex: Int): String {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
+private fun NoteCardTypeIcon(
+    isNote: Boolean,
+    tint: Color,
+    modifier: Modifier = Modifier
+) {
+    androidx.compose.foundation.Canvas(modifier = modifier) {
+        val sx = size.width / 24f
+        val sy = size.height / 24f
+        fun pt(x: Float, y: Float) = androidx.compose.ui.geometry.Offset(x * sx, y * sy)
+        val lineWidth = 1.8f * sx
+        val outline = androidx.compose.ui.graphics.drawscope.Stroke(width = lineWidth)
+        // Lembar kertas dengan sudut kanan atas terlipat.
+        val paper = androidx.compose.ui.graphics.Path().apply {
+            moveTo(4f * sx, 2f * sy)
+            lineTo(15f * sx, 2f * sy)
+            lineTo(20f * sx, 7f * sy)
+            lineTo(20f * sx, 21f * sy)
+            lineTo(4f * sx, 21f * sy)
+            close()
+        }
+        drawPath(paper, tint, style = outline)
+        drawLine(tint, pt(15f, 2.5f), pt(15f, 7f), lineWidth)
+        drawLine(tint, pt(15f, 7f), pt(19.5f, 7f), lineWidth)
+        if (isNote) {
+            // Garis tulisan dan bolpoin diagonal.
+            drawLine(tint, pt(7f, 10f), pt(16f, 10f), lineWidth)
+            drawLine(tint, pt(7f, 13.5f), pt(13f, 13.5f), lineWidth)
+            drawLine(tint, pt(7f, 17f), pt(11f, 17f), lineWidth)
+            drawLine(tint, pt(13f, 19f), pt(20.5f, 11.5f), 2.4f * sx)
+            drawLine(tint, pt(18.8f, 11.2f), pt(20.8f, 13.2f), 2.4f * sx)
+            drawLine(tint, pt(12.5f, 19.5f), pt(13f, 17.8f), 1.6f * sx)
+        } else {
+            // Tiga kotak ceklis dengan tanda centang dan garis teks.
+            for (y in listOf(9f, 13f, 17f)) {
+                drawRoundRect(
+                    color = tint,
+                    topLeft = pt(6f, y - 1.2f),
+                    size = androidx.compose.ui.geometry.Size(2.5f * sx, 2.5f * sy),
+                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(0.45f * sx),
+                    style = outline
+                )
+                drawLine(tint, pt(10f, y), pt(17.5f, y), lineWidth)
+            }
+            drawLine(tint, pt(6.3f, 9f), pt(7.1f, 9.8f), 1.1f * sx)
+            drawLine(tint, pt(7.1f, 9.8f), pt(8.4f, 8.2f), 1.1f * sx)
+            drawLine(tint, pt(6.3f, 17f), pt(7.1f, 17.8f), 1.1f * sx)
+            drawLine(tint, pt(7.1f, 17.8f), pt(8.4f, 16.2f), 1.1f * sx)
+        }
+    }
+}
+
+@Composable
 private fun DrawerMenuRow(
     icon: ImageVector,
     label: String,
@@ -1679,11 +1731,10 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                                     .padding(start = 10.dp, end = 4.dp),
                                                 verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
                                             ) {
-                                            Icon(
-                                                if (isNote) Icons.Default.NoteAdd else Icons.Default.CheckBox,
-                                                contentDescription = if (isNote) tr("Note", languageChoice) else tr("Checklist", languageChoice),
-                                                modifier = Modifier.size(22.dp),
-                                                tint = Color(cardHeaderTextColor)
+                                            NoteCardTypeIcon(
+                                                isNote = isNote,
+                                                tint = Color(cardHeaderTextColor),
+                                                modifier = Modifier.size(24.dp)
                                             )
                                             Text(
                                                 cardTitle,
