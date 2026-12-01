@@ -182,7 +182,16 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val database = FlexNoteDatabase.getInstance(applicationContext)
-        setContent { MaterialTheme { FlexNoteApp(database.noteDao(), database.checklistDao()) } }
+        setContent {
+            MaterialTheme {
+                var showSplashScreen by remember { mutableStateOf(true) }
+                if (showSplashScreen) {
+                    FlexNoteSplashScreen(onFinished = { showSplashScreen = false })
+                } else {
+                    FlexNoteApp(database.noteDao(), database.checklistDao())
+                }
+            }
+        }
     }
 }
 
@@ -583,6 +592,66 @@ private fun DrawerMenuRow(
     }
 }
 
+@Composable
+private fun FlexNoteSplashScreen(onFinished: () -> Unit) {
+    val loadingProgress by animateFloatAsState(
+        targetValue = 1f,
+        animationSpec = tween(durationMillis = 6000),
+        label = "splash_loading_progress"
+    )
+    LaunchedEffect(Unit) {
+        delay(6000)
+        onFinished()
+    }
+    Box(
+        modifier = Modifier.fillMaxSize().background(Color(0xFFB9F0F5)),
+        contentAlignment = androidx.compose.ui.Alignment.Center
+    ) {
+        Column(
+            horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Image(
+                painter = painterResource(id = R.drawable.flex_note_uploaded_logo),
+                contentDescription = "Flex Note",
+                modifier = Modifier.size(82.dp),
+                contentScale = ContentScale.Fit
+            )
+            Spacer(modifier = Modifier.height(18.dp))
+            Text(
+                text = "Fleksible Note",
+                color = Color(0xFF174C5A),
+                fontFamily = elegantFontFamily,
+                style = TextStyle(
+                    fontSize = 23.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 0.8.sp
+                )
+            )
+            Spacer(modifier = Modifier.height(24.dp))
+            Box(
+                modifier = Modifier
+                    .width(190.dp)
+                    .height(7.dp)
+                    .clip(RoundedCornerShape(50))
+                    .background(Color(0xFF83D8E8))
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth(loadingProgress)
+                        .fillMaxHeight()
+                        .clip(RoundedCornerShape(50))
+                        .background(
+                            Brush.horizontalGradient(
+                                listOf(Color(0xFF168BCE), Color(0xFF42C9F5), Color(0xFF8BE7FF))
+                            )
+                        )
+                )
+            }
+        }
+    }
+}
+
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
@@ -591,21 +660,6 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
     val focusManager = LocalFocusManager.current
     val imeVisible = WindowInsets.ime.getBottom(LocalDensity.current) > 0
     var selected by remember { mutableIntStateOf(0) }
-    var showStartupLoading by remember { mutableStateOf(true) }
-    val loadingProgress by animateFloatAsState(
-        targetValue = 1f,
-        animationSpec = tween(durationMillis = 6000),
-        label = "startup_loading_progress"
-    )
-    val startupTextAlpha by animateFloatAsState(
-        targetValue = 1f,
-        animationSpec = tween(durationMillis = 1500),
-        label = "startup_text_alpha"
-    )
-    LaunchedEffect(Unit) {
-        delay(6000)
-        showStartupLoading = false
-    }
     var showLanguagePicker by remember { mutableStateOf(false) }
     var showNavigationMenu by remember { mutableStateOf(false) }
     var drawerNotice by remember { mutableStateOf<String?>(null) }
@@ -1096,66 +1150,6 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
             }
         }
     )
-
-    if (showStartupLoading) {
-        Dialog(
-            onDismissRequest = {},
-            properties = DialogProperties(
-                dismissOnBackPress = false,
-                dismissOnClickOutside = false,
-                usePlatformDefaultWidth = false
-            )
-        ) {
-            Box(
-                modifier = Modifier.fillMaxSize().background(Color(0xFFB9F0F5)),
-                contentAlignment = androidx.compose.ui.Alignment.Center
-            ) {
-                Column(
-                    horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center
-                ) {
-                    Image(
-                        painter = painterResource(id = R.drawable.flex_note_uploaded_logo),
-                        contentDescription = "Flex Note",
-                        modifier = Modifier.size(82.dp),
-                        contentScale = androidx.compose.ui.layout.ContentScale.Fit
-                    )
-                    Spacer(modifier = Modifier.height(18.dp))
-                    Text(
-                        text = "Fleksible Note",
-                        modifier = Modifier.alpha(startupTextAlpha),
-                        color = Color(0xFF174C5A),
-                        fontFamily = elegantFontFamily,
-                        style = TextStyle(
-                            fontSize = 23.sp,
-                            fontWeight = FontWeight.Bold,
-                            letterSpacing = 0.8.sp
-                        )
-                    )
-                    Spacer(modifier = Modifier.height(24.dp))
-                    Box(
-                        modifier = Modifier
-                            .width(190.dp)
-                            .height(7.dp)
-                            .clip(RoundedCornerShape(50))
-                            .background(Color(0xFF83D8E8))
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth(loadingProgress)
-                                .fillMaxHeight()
-                                .clip(RoundedCornerShape(50))
-                                .background(
-                                    Brush.horizontalGradient(
-                                        listOf(Color(0xFF168BCE), Color(0xFF42C9F5), Color(0xFF8BE7FF))
-                                    )
-                                )
-                        )
-                    }
-                }
-            }
-        }
-    }
 
     ModalNavigationDrawer(
         drawerState = drawerState,
