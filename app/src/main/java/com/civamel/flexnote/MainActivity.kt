@@ -217,7 +217,7 @@ private fun FlexNoteBannerAd(adsInitialized: Boolean) {
                 FLEX_NOTE_TEST_BANNER_AD_UNIT_ID,
                 adSize
             ).build()
-            adView.loadAd(request, object : AdLoadCallback<BannerAd>() {
+            adView.loadAd(request, object : AdLoadCallback<BannerAd> {
                 override fun onAdLoaded(ad: BannerAd) {
                     // The SDK renders the loaded banner in this AdView.
                 }
