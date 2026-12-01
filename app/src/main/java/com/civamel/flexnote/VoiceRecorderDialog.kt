@@ -51,7 +51,7 @@ import java.util.Locale
 import kotlinx.coroutines.delay
 
 @Composable
-internal fun VoiceRecorderDialog(onDismiss: () -> Unit) {
+internal fun VoiceRecorderDialog(languageIndex: Int, onDismiss: () -> Unit) {
     val context = LocalContext.current
     val recordings = remember { mutableStateListOf<File>() }
     var recorder by remember { mutableStateOf<MediaRecorder?>(null) }
@@ -168,15 +168,15 @@ internal fun VoiceRecorderDialog(onDismiss: () -> Unit) {
             player = null
             onDismiss()
         },
-        title = { Text("Voice recording") },
+        title = { Text(tr("Voice recording", languageIndex)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
                         when {
-                            recording && paused -> "Recording paused"
-                            recording -> "Sedang merekam suara…"
-                            else -> "Rekam memo suara dan simpan di perangkat ini."
+                            recording && paused -> tr("Recording paused", languageIndex)
+                            recording -> tr("Recording audio…", languageIndex)
+                            else -> tr("Record a voice memo and save it on this device.", languageIndex)
                         }
                     )
                     if (recording) {
@@ -186,7 +186,7 @@ internal fun VoiceRecorderDialog(onDismiss: () -> Unit) {
                             color = MaterialTheme.colorScheme.primary
                         )
                         Text(
-                            if (paused) "Tap Resume to continue recording." else "Tap Pause to pause recording.",
+                            if (paused) tr("Tap Resume to continue recording.", languageIndex) else tr("Tap Pause to pause recording.", languageIndex),
                             style = MaterialTheme.typography.bodySmall
                         )
                     }
@@ -199,12 +199,12 @@ internal fun VoiceRecorderDialog(onDismiss: () -> Unit) {
                                     if (paused) Icons.Default.PlayArrow else Icons.Default.Pause,
                                     contentDescription = null
                                 )
-                                Text(if (paused) "  Resume" else "  Pause")
+                                Text(if (paused) "  " + tr("Resume", languageIndex) else "  " + tr("Pause", languageIndex))
                             }
                         }
                         Button(onClick = { stopRecording() }) {
                             Icon(Icons.Default.Stop, contentDescription = null)
-                            Text("  Stop")
+                            Text("  " + tr("Stop", languageIndex))
                         }
                     } else {
                         Button(onClick = {
@@ -212,14 +212,14 @@ internal fun VoiceRecorderDialog(onDismiss: () -> Unit) {
                             if (granted) startRecording() else permissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
                         }) {
                             Icon(Icons.Default.Mic, contentDescription = null)
-                            Text("  Start recording")
+                            Text("  " + tr("Start recording", languageIndex))
                         }
                     }
                 }
                 errorMessage?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-                Text("Saved recordings", style = MaterialTheme.typography.titleSmall)
+                Text(tr("Saved recordings", languageIndex), style = MaterialTheme.typography.titleSmall)
                 if (recordings.isEmpty()) {
-                    Text("No recordings yet.")
+                    Text(tr("No recordings yet.", languageIndex))
                 } else {
                     LazyColumn(modifier = Modifier.fillMaxWidth().height(190.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         items(recordings, key = { it.name }) { file ->
@@ -252,7 +252,7 @@ internal fun VoiceRecorderDialog(onDismiss: () -> Unit) {
                                             player?.release()
                                             player = null
                                             playingName = null
-                                            errorMessage = "Unable to play recording."
+                                            errorMessage = tr("Unable to play recording.", languageIndex)
                                         }
                                     }
                                 }) {
