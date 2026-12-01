@@ -642,6 +642,7 @@ private val extendedTranslations = listOf(
         "Switch to list view" to "Switch to list view",
         "App Theme" to "App Theme",
         "Sort" to "Sort",
+        "Account sync is not available yet. Your notes are currently stored on this device." to "Account sync is not available yet. Your notes are currently stored on this device.",
     ),
     mapOf(
         "Notes, ideas, and lists in one place" to "Catatan, ide, dan daftar dalam satu tempat",
@@ -755,6 +756,7 @@ private val extendedTranslations = listOf(
         "Switch to list view" to "Ubah ke tampilan daftar",
         "App Theme" to "Tema aplikasi",
         "Sort" to "Urutkan",
+        "Account sync is not available yet. Your notes are currently stored on this device." to "Sinkronisasi akun belum tersedia. Catatan Anda saat ini tersimpan di perangkat ini.",
     ),
     mapOf(
         "Notes, ideas, and lists in one place" to "Notas, ideas y listas en un solo lugar",
@@ -868,6 +870,7 @@ private val extendedTranslations = listOf(
         "Switch to list view" to "Cambiar a vista de lista",
         "App Theme" to "Tema de la aplicación",
         "Sort" to "Ordenar",
+        "Account sync is not available yet. Your notes are currently stored on this device." to "La sincronización de cuenta aún no está disponible. Tus notas se guardan actualmente en este dispositivo.",
     ),
     mapOf(
         "Notes, ideas, and lists in one place" to "Notes, idées et listes au même endroit",
@@ -981,6 +984,7 @@ private val extendedTranslations = listOf(
         "Switch to list view" to "Passer à la vue en liste",
         "App Theme" to "Thème de l’application",
         "Sort" to "Trier",
+        "Account sync is not available yet. Your notes are currently stored on this device." to "La synchronisation du compte n’est pas encore disponible. Vos notes sont actuellement stockées sur cet appareil.",
     ),
     mapOf(
         "Notes, ideas, and lists in one place" to "Notizen, Ideen und Listen an einem Ort",
@@ -1094,6 +1098,7 @@ private val extendedTranslations = listOf(
         "Switch to list view" to "Zur Listenansicht wechseln",
         "App Theme" to "App-Design",
         "Sort" to "Sortieren",
+        "Account sync is not available yet. Your notes are currently stored on this device." to "Die Kontosynchronisierung ist noch nicht verfügbar. Deine Notizen werden derzeit auf diesem Gerät gespeichert.",
     ),
     mapOf(
         "Notes, ideas, and lists in one place" to "Notas, ideias e listas em um só lugar",
@@ -1207,6 +1212,7 @@ private val extendedTranslations = listOf(
         "Switch to list view" to "Mudar para visualização em lista",
         "App Theme" to "Tema do aplicativo",
         "Sort" to "Ordenar",
+        "Account sync is not available yet. Your notes are currently stored on this device." to "A sincronização da conta ainda não está disponível. Suas notas estão armazenadas neste dispositivo.",
     ),
     mapOf(
         "Notes, ideas, and lists in one place" to "Note, idee ed elenchi in un unico posto",
@@ -1320,6 +1326,7 @@ private val extendedTranslations = listOf(
         "Switch to list view" to "Passa alla vista elenco",
         "App Theme" to "Tema dell’app",
         "Sort" to "Ordina",
+        "Account sync is not available yet. Your notes are currently stored on this device." to "La sincronizzazione dell’account non è ancora disponibile. Le note sono attualmente salvate su questo dispositivo.",
     ),
     mapOf(
         "Notes, ideas, and lists in one place" to "メモ、アイデア、リストをひとつに",
@@ -1433,6 +1440,7 @@ private val extendedTranslations = listOf(
         "Switch to list view" to "リスト表示に切り替え",
         "App Theme" to "アプリのテーマ",
         "Sort" to "並べ替え",
+        "Account sync is not available yet. Your notes are currently stored on this device." to "アカウント同期はまだ利用できません。ノートは現在この端末に保存されています。",
     ),
     mapOf(
         "Notes, ideas, and lists in one place" to "메모, 아이디어, 목록을 한곳에",
@@ -1546,6 +1554,7 @@ private val extendedTranslations = listOf(
         "Switch to list view" to "목록 보기로 전환",
         "App Theme" to "앱 테마",
         "Sort" to "정렬",
+        "Account sync is not available yet. Your notes are currently stored on this device." to "계정 동기화는 아직 사용할 수 없습니다. 메모는 현재 이 기기에 저장되어 있습니다.",
     ),
     mapOf(
         "Notes, ideas, and lists in one place" to "笔记、想法和清单尽在一处",
@@ -1659,6 +1668,7 @@ private val extendedTranslations = listOf(
         "Switch to list view" to "切换到列表视图",
         "App Theme" to "应用主题",
         "Sort" to "排序",
+        "Account sync is not available yet. Your notes are currently stored on this device." to "账户同步功能尚未提供。您的笔记目前保存在此设备上。",
     ),
     mapOf(
         "Notes, ideas, and lists in one place" to "ملاحظات وأفكار وقوائم في مكان واحد",
@@ -1772,6 +1782,7 @@ private val extendedTranslations = listOf(
         "Switch to list view" to "التبديل إلى عرض القائمة",
         "App Theme" to "سمة التطبيق",
         "Sort" to "ترتيب",
+        "Account sync is not available yet. Your notes are currently stored on this device." to "مزامنة الحساب غير متاحة بعد. ملاحظاتك محفوظة حاليًا على هذا الجهاز.",
     ),
     mapOf(
         "Notes, ideas, and lists in one place" to "नोट्स, विचार और सूचियाँ एक ही जगह",
@@ -1885,6 +1896,7 @@ private val extendedTranslations = listOf(
         "Switch to list view" to "सूची दृश्य पर जाएँ",
         "App Theme" to "ऐप थीम",
         "Sort" to "क्रमबद्ध करें",
+        "Account sync is not available yet. Your notes are currently stored on this device." to "खाता सिंक अभी उपलब्ध नहीं है। आपके नोट अभी इस डिवाइस पर सहेजे गए हैं।",
     ),
     mapOf(
         "Notes, ideas, and lists in one place" to "Notlar, fikirler ve listeler tek yerde",
@@ -1998,6 +2010,7 @@ private val extendedTranslations = listOf(
         "Switch to list view" to "Liste görünümüne geç",
         "App Theme" to "Uygulama teması",
         "Sort" to "Sırala",
+        "Account sync is not available yet. Your notes are currently stored on this device." to "Hesap eşitleme henüz kullanılamıyor. Notlarınız şu anda bu cihazda saklanıyor.",
     ),
     mapOf(
         "Notes, ideas, and lists in one place" to "Заметки, идеи и списки в одном месте",
@@ -2111,6 +2124,7 @@ private val extendedTranslations = listOf(
         "Switch to list view" to "Переключить на список",
         "App Theme" to "Тема приложения",
         "Sort" to "Сортировка",
+        "Account sync is not available yet. Your notes are currently stored on this device." to "Синхронизация аккаунта пока недоступна. Заметки сейчас хранятся на этом устройстве.",
     ),
     mapOf(
         "Notes, ideas, and lists in one place" to "Notities, ideeën en lijsten op één plek",
@@ -2224,6 +2238,7 @@ private val extendedTranslations = listOf(
         "Switch to list view" to "Overschakelen naar lijstweergave",
         "App Theme" to "App-thema",
         "Sort" to "Sorteren",
+        "Account sync is not available yet. Your notes are currently stored on this device." to "Accountsynchronisatie is nog niet beschikbaar. Je notities worden momenteel op dit apparaat opgeslagen.",
     ),
     mapOf(
         "Notes, ideas, and lists in one place" to "บันทึก ไอเดีย และรายการในที่เดียว",
@@ -2337,6 +2352,7 @@ private val extendedTranslations = listOf(
         "Switch to list view" to "เปลี่ยนเป็นมุมมองรายการ",
         "App Theme" to "ธีมแอป",
         "Sort" to "เรียงลำดับ",
+        "Account sync is not available yet. Your notes are currently stored on this device." to "การซิงค์บัญชียังไม่พร้อมใช้งาน ขณะนี้โน้ตของคุณจัดเก็บอยู่ในอุปกรณ์นี้",
     ),
     mapOf(
         "Notes, ideas, and lists in one place" to "Ghi chú, ý tưởng và danh sách trong một nơi",
@@ -2450,6 +2466,7 @@ private val extendedTranslations = listOf(
         "Switch to list view" to "Chuyển sang dạng danh sách",
         "App Theme" to "Giao diện ứng dụng",
         "Sort" to "Sắp xếp",
+        "Account sync is not available yet. Your notes are currently stored on this device." to "Đồng bộ tài khoản chưa khả dụng. Ghi chú hiện được lưu trên thiết bị này.",
     ),
     mapOf(
         "Notes, ideas, and lists in one place" to "নোট, ধারণা ও তালিকা এক জায়গায়",
@@ -2563,6 +2580,7 @@ private val extendedTranslations = listOf(
         "Switch to list view" to "তালিকা ভিউতে যান",
         "App Theme" to "অ্যাপের থিম",
         "Sort" to "সাজান",
+        "Account sync is not available yet. Your notes are currently stored on this device." to "অ্যাকাউন্ট সিঙ্ক এখনো উপলব্ধ নয়। আপনার নোট বর্তমানে এই ডিভাইসে সংরক্ষিত।",
     ),
     mapOf(
         "Notes, ideas, and lists in one place" to "نوٹس، خیالات اور فہرستیں ایک جگہ",
@@ -2676,6 +2694,7 @@ private val extendedTranslations = listOf(
         "Switch to list view" to "فہرست منظر پر جائیں",
         "App Theme" to "ایپ کی تھیم",
         "Sort" to "ترتیب دیں",
+        "Account sync is not available yet. Your notes are currently stored on this device." to "اکاؤنٹ کی ہم وقت سازی ابھی دستیاب نہیں۔ آپ کے نوٹس فی الحال اس ڈیوائس پر محفوظ ہیں۔",
     ),
     mapOf(
         "Notes, ideas, and lists in one place" to "Notatki, pomysły i listy w jednym miejscu",
@@ -2789,6 +2808,7 @@ private val extendedTranslations = listOf(
         "Switch to list view" to "Przełącz na widok listy",
         "App Theme" to "Motyw aplikacji",
         "Sort" to "Sortuj",
+        "Account sync is not available yet. Your notes are currently stored on this device." to "Synchronizacja konta nie jest jeszcze dostępna. Notatki są obecnie przechowywane na tym urządzeniu.",
     )
 )
 
