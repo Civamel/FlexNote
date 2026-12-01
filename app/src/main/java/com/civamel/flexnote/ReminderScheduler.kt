@@ -42,7 +42,7 @@ class ReminderReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         if (Build.VERSION.SDK_INT >= 26) manager.createNotificationChannel(NotificationChannel("note_reminders", "Pengingat catatan", NotificationManager.IMPORTANCE_HIGH))
-        val title = intent.getStringExtra("title").orEmpty().ifBlank { "Pengingat Flex Note" }
+        val title = intent.getStringExtra("title").orEmpty().ifBlank { "Flex Note Reminder" }
         val body = intent.getStringExtra("body").orEmpty().ifBlank { "Saatnya melihat catatan Anda." }
         val open = PendingIntent.getActivity(context, 0, Intent(context, MainActivity::class.java), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val notification = NotificationCompat.Builder(context, "note_reminders")
