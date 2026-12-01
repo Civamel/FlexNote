@@ -2814,7 +2814,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text(tr("About Flex Note", languageChoice), style = MaterialTheme.typography.titleMedium)
                             Text(tr("Organize everyday thoughts with notes, categories, archives, and checklists.", languageChoice))
-                            Text("Version 1.0")
+                            Text(tr("Version 1.0", languageChoice))
                         }
                     }
                 }
@@ -2931,7 +2931,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     Text(tr("Editor Background", languageChoice), fontSize = 19.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF202124))
                     Spacer(modifier = Modifier.weight(1f))
                     IconButton(onClick = { showNoteColorPicker = false }, modifier = Modifier.size(40.dp)) {
-                        Icon(Icons.Default.Close, contentDescription = "Close", tint = Color(0xFF555555))
+                        Icon(Icons.Default.Close, contentDescription = tr("Close", languageChoice), tint = Color(0xFF555555))
                     }
                 }
                 Row(modifier = Modifier.fillMaxWidth().height(48.dp).horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp),
@@ -2962,10 +2962,10 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                             Text(if (themeCategory == "Colors") "Flex Note" else placeholderLabel, color = Color(headerText), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, fontFamily = if (themeCategory == "Colors") elegantFontFamily else FontFamily.Default)
                         }
                         Column(modifier = Modifier.fillMaxWidth().weight(1f).padding(horizontal = 13.dp, vertical = 9.dp)) {
-                            Text("Note / checklist title", color = Color(draftTheme.text), fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                            Text(tr("Note / checklist title", languageChoice), color = Color(draftTheme.text), fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
                             Spacer(Modifier.height(7.dp))
                             repeat(3) { HorizontalDivider(color = Color(previewLine), thickness = 1.dp); Spacer(Modifier.height(7.dp)) }
-                            Text("Sample note content", color = Color(previewText), fontSize = 11.sp)
+                            Text(tr("Sample note content", languageChoice), color = Color(previewText), fontSize = 11.sp)
                         }
                     }
                 }
@@ -2984,7 +2984,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                 Row(modifier = Modifier.padding(7.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                                     if (thumb != null) Image(bitmap = thumb.asImageBitmap(), contentDescription = "Latar gambar " + (index + 1), modifier = Modifier.width(96.dp).height(68.dp).clip(RoundedCornerShape(8.dp)), contentScale = ContentScale.Crop)
                                     Spacer(Modifier.width(12.dp))
-                                    Text("Images " + (index + 1), modifier = Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
+                                    Text(tr("Images", languageChoice) + " " + (index + 1), modifier = Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
                                     if (selectedImage) Text("✓", color = Color(0xFF2196F3), fontWeight = FontWeight.Bold)
                                 }
                             }
@@ -3010,7 +3010,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                     Text(topLabel, color = Color(readableTextColor(theme.header)), fontSize = 13.sp, fontWeight = FontWeight.Bold, fontFamily = if (topLabel == "Flex Note") elegantFontFamily else FontFamily.Default)
                                 }
                                 Column(modifier = Modifier.fillMaxWidth().weight(1f).padding(8.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                                    Text("Note title", color = Color(theme.text), fontSize = 10.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                                    Text(tr("Note title", languageChoice), color = Color(theme.text), fontSize = 10.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                                     repeat(3) { HorizontalDivider(color = Color(themeRuleColor(paper, theme.header)), thickness = 1.dp) }
                                     Spacer(Modifier.weight(1f))
                                     Text(if (selectedTheme) "✓ Selected" else "Select", color = if (selectedTheme) Color(0xFF1976D2) else Color(ink), fontSize = 10.sp)
@@ -3185,7 +3185,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
     if (drawerNotice != null) {
         AlertDialog(
             onDismissRequest = { drawerNotice = null },
-            confirmButton = { TextButton(onClick = { drawerNotice = null }) { Text("OK") } },
+            confirmButton = { TextButton(onClick = { drawerNotice = null }) { Text(tr("OK", languageChoice)) } },
             title = { Text("Flex Note", fontFamily = elegantFontFamily) },
             text = { Text(drawerNotice.orEmpty()) }
         )
@@ -3468,7 +3468,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                             checklistItems = updated.joinToString("\n")
                             checklistFocusTarget = updated.lastIndex
                         }, modifier = Modifier.size(36.dp)) {
-                            Icon(Icons.Default.CheckBox, contentDescription = "Checklist item", tint = Color(0xFF676F91))
+                            Icon(Icons.Default.CheckBox, contentDescription = tr("Checklist item", languageChoice), tint = Color(0xFF676F91))
                         }
                         IconButton(onClick = {
                             val next = (checklistItems.lines().mapNotNull { Regex("^\\s*(\\d+)\\.").find(it)?.groupValues?.get(1)?.toIntOrNull() }.maxOrNull() ?: 0) + 1
@@ -3476,14 +3476,14 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                             checklistItems = updated.joinToString("\n")
                             checklistFocusTarget = updated.lastIndex
                         }, modifier = Modifier.size(36.dp)) {
-                            Image(painter = painterResource(R.drawable.fly_text_numbered), contentDescription = "Numbered list", modifier = Modifier.size(22.dp))
+                            Image(painter = painterResource(R.drawable.fly_text_numbered), contentDescription = tr("Numbered list", languageChoice), modifier = Modifier.size(22.dp))
                         }
                         IconButton(onClick = {
                             val updated = if (checklistItems.isBlank()) mutableListOf("• ") else checklistItems.lines().toMutableList().apply { add("• ") }
                             checklistItems = updated.joinToString("\n")
                             checklistFocusTarget = updated.lastIndex
                         }, modifier = Modifier.size(36.dp)) {
-                            Image(painter = painterResource(R.drawable.fly_text_bullet), contentDescription = "Bulleted list", modifier = Modifier.size(22.dp))
+                            Image(painter = painterResource(R.drawable.fly_text_bullet), contentDescription = tr("Bulleted list", languageChoice), modifier = Modifier.size(22.dp))
                         }
                     }
                 }
@@ -3673,14 +3673,14 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                 Icon(Icons.Default.Save, contentDescription = tr("Save", languageChoice), tint = Color(noteTextColor), modifier = Modifier.size(23.dp))
                             }
                         }
-                        IconButton(onClick = { insertAtBodyCursor("\n• ") }, modifier = Modifier.size(36.dp)) { Image(painter = painterResource(R.drawable.fly_text_bullet), contentDescription = "Bulleted list", modifier = Modifier.size(22.dp)) }
+                        IconButton(onClick = { insertAtBodyCursor("\n• ") }, modifier = Modifier.size(36.dp)) { Image(painter = painterResource(R.drawable.fly_text_bullet), contentDescription = tr("Bulleted list", languageChoice), modifier = Modifier.size(22.dp)) }
                         IconButton(onClick = {
                             val cursor = bodyField.selection.end.coerceIn(0, bodyField.text.length)
                             val before = bodyField.text.substring(0, cursor)
                             val previousLine = before.substringAfterLast('\n')
                             val number = (Regex("^\\s*(\\d+)\\.").find(previousLine)?.groupValues?.get(1)?.toIntOrNull() ?: 0) + 1
                             insertAtBodyCursor(if (before.isEmpty() || before.endsWith('\n')) "$number. " else "\n$number. ")
-                        }, modifier = Modifier.size(36.dp)) { Image(painter = painterResource(R.drawable.fly_text_numbered), contentDescription = "Numbered list", modifier = Modifier.size(22.dp)) }
+                        }, modifier = Modifier.size(36.dp)) { Image(painter = painterResource(R.drawable.fly_text_numbered), contentDescription = tr("Numbered list", languageChoice), modifier = Modifier.size(22.dp)) }
                         IconButton(onClick = { launchVoiceInput() }, modifier = Modifier.size(36.dp)) {
                             Icon(Icons.Default.Mic, contentDescription = tr("AI Voice Note", languageChoice), tint = Color(0xFF676F91))
                         }
