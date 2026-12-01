@@ -92,6 +92,7 @@ import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Archive
+import androidx.compose.material.icons.filled.Sort
 import androidx.compose.material.icons.filled.Unarchive
 import androidx.compose.material.icons.filled.CheckBox
 import androidx.compose.material.icons.filled.Delete
@@ -673,8 +674,6 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
     var showArchived by remember { mutableStateOf(false) }
     var selectedCategory by remember { mutableStateOf("All") }
     var sortAlphabetically by remember { mutableStateOf(false) }
-    val categories = listOf("All") + (notes.filter { !it.isDeleted }.map { it.category } + savedCategories)
-        .filter { it.isNotBlank() }.distinct().sorted()
     BackHandler(enabled = !showEditor && !showChecklistEditor) {
         if (drawerState.isOpen) {
             scope.launch { drawerState.close() }
@@ -694,7 +693,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
             showSavedOverlay = false
         }
     }
-    val filteredNotes = notes.filter { !it.isDeleted && it.isArchived == showArchived && (selectedCategory == "All" || it.category == selectedCategory) && (noteSearch.isBlank() || (!it.isLocked && (it.title.contains(noteSearch, ignoreCase = true) || it.body.contains(noteSearch, ignoreCase = true)))) }.let { filtered -> if (sortAlphabetically) filtered.sortedBy { it.title.lowercase() } else filtered.sortedWith(compareByDescending<NoteEntity> { it.isPinned }.thenByDescending { it.updatedAt }) }
+    val filteredNotes = notes.filter { !it.isDeleted && it.isArchived == showArchived && (noteSearch.isBlank() || (!it.isLocked && (it.title.contains(noteSearch, ignoreCase = true) || it.body.contains(noteSearch, ignoreCase = true)))) }.let { filtered -> if (sortAlphabetically) filtered.sortedBy { it.title.lowercase() } else filtered.sortedWith(compareByDescending<NoteEntity> { it.isPinned }.thenByDescending { it.updatedAt }) }
 
     fun insertAtBodyCursor(inserted: String) {
         val current = bodyField
@@ -817,7 +816,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
         val old = editing
         val savedTitle = title.trim()
         val savedBody = bodyField.text
-        val savedCategory = category.trim().ifBlank { "Umum" }
+        val savedCategory = "Umum"
         val savedReminder = reminderAt
         val savedSpans = encodeBodySpans(bodyField)
         scope.launch {
@@ -1127,11 +1126,6 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         scope.launch { drawerState.close() }
                         restoreLauncher.launch(arrayOf("application/json", "text/plain"))
                     }
-                    DrawerMenuRow(Icons.Default.Folder, "Kategori") {
-                        scope.launch { drawerState.close() }
-                        showCategoryManager = true
-                        newCategoryName = ""
-                    }
                     DrawerMenuRow(Icons.Default.Widgets, "Widget") {
                         scope.launch { drawerState.close() }
                         val widgetManager = android.appwidget.AppWidgetManager.getInstance(context)
@@ -1355,33 +1349,27 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        androidx.compose.foundation.lazy.LazyRow(
-                            modifier = Modifier.weight(1f),
-                            horizontalArrangement = Arrangement.spacedBy(7.dp),
-                            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                        androidx.compose.material3.Surface(
+                            modifier = Modifier.size(40.dp).clickable { showArchived = !showArchived },
+                            shape = RoundedCornerShape(10.dp),
+                            color = if (showArchived) Color(appAccentColors[themeChoice].toLong()) else Color(appHeaderColors[themeChoice].toLong()).copy(alpha = 0.18f)
                         ) {
-                            items(categories) { categoryName ->
-                                val active = selectedCategory == categoryName
-                                androidx.compose.material3.Surface(
-                                    modifier = Modifier.height(36.dp).clickable { selectedCategory = categoryName },
-                                    shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp),
-                                    color = if (active) Color(0xFF9A6A45) else Color(0xFFE9DED2)
-                                ) {
-                                    Text(
-                                        if (categoryName == "All") "Semua" else categoryName,
-                                        modifier = Modifier.padding(horizontal = 12.dp),
-                                        color = if (active) Color.White else Color(0xFF78685B),
-                                        style = MaterialTheme.typography.labelLarge,
-                                        maxLines = 1
-                                    )
-                                }
+                            Box(contentAlignment = androidx.compose.ui.Alignment.Center) {
+                                Icon(if (showArchived) Icons.Default.Unarchive else Icons.Default.Archive, contentDescription = if (showArchived) "Catatan" else "Arsip", tint = if (showArchived) Color(readableTextColor(appAccentColors[themeChoice].toInt())) else Color(appAccentColors[themeChoice].toLong()), modifier = Modifier.size(20.dp))
                             }
                         }
-                        IconButton(onClick = { selected = 3 }, modifier = Modifier.size(40.dp)) {
-                            Icon(Icons.Default.Edit, contentDescription = "Edit categories", tint = Color(0xFF8C9095), modifier = Modifier.size(19.dp))
+                        androidx.compose.material3.Surface(
+                            modifier = Modifier.size(40.dp).clickable { sortAlphabetically = !sortAlphabetically },
+                            shape = RoundedCornerShape(10.dp),
+                            color = if (sortAlphabetically) Color(appAccentColors[themeChoice].toLong()) else Color(appHeaderColors[themeChoice].toLong()).copy(alpha = 0.18f)
+                        ) {
+                            Box(contentAlignment = androidx.compose.ui.Alignment.Center) {
+                                Icon(Icons.Default.Sort, contentDescription = if (sortAlphabetically) "Urutkan A-Z" else "Terbaru", tint = if (sortAlphabetically) Color(readableTextColor(appAccentColors[themeChoice].toInt())) else Color(appAccentColors[themeChoice].toLong()), modifier = Modifier.size(21.dp))
+                            }
                         }
+                        Spacer(Modifier.weight(1f))
                         IconButton(
                             onClick = {
                                 isListView = !isListView
@@ -1390,12 +1378,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                             },
                             modifier = Modifier.size(40.dp)
                         ) {
-                            Icon(
-                                if (isListView) Icons.Default.GridView else Icons.Default.ViewAgenda,
-                                contentDescription = if (isListView) "Tampilan grid" else "Tampilan daftar",
-                                tint = Color(0xFF8C9095),
-                                modifier = Modifier.size(21.dp)
-                            )
+                            Icon(if (isListView) Icons.Default.GridView else Icons.Default.ViewAgenda, contentDescription = if (isListView) "Tampilan grid" else "Tampilan daftar", tint = Color(appAccentColors[themeChoice].toLong()), modifier = Modifier.size(21.dp))
                         }
                     }
                     if (searchExpanded) {
@@ -1416,47 +1399,6 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                 }
                             }
                         )
-                    }
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp, androidx.compose.ui.Alignment.End),
-                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
-                    ) {
-                        androidx.compose.material3.Surface(
-                            modifier = Modifier.height(34.dp).clickable { showArchived = !showArchived },
-                            shape = androidx.compose.foundation.shape.RoundedCornerShape(17.dp),
-                            color = if (showArchived) Color(0xFF9A6A45) else Color(0xFFE9DED2)
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 12.dp),
-                                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(5.dp)
-                            ) {
-                                Icon(
-                                    if (showArchived) Icons.Default.Unarchive else Icons.Default.Archive,
-                                    contentDescription = null,
-                                    tint = if (showArchived) Color.White else Color(0xFF78685B),
-                                    modifier = Modifier.size(16.dp)
-                                )
-                                Text(
-                                    if (showArchived) tr("Notes", languageChoice) else tr("Archive", languageChoice),
-                                    color = if (showArchived) Color.White else Color(0xFF78685B),
-                                    style = MaterialTheme.typography.labelMedium
-                                )
-                            }
-                        }
-                        androidx.compose.material3.Surface(
-                            modifier = Modifier.height(34.dp).clickable { sortAlphabetically = !sortAlphabetically },
-                            shape = androidx.compose.foundation.shape.RoundedCornerShape(17.dp),
-                            color = Color(0xFFE9DED2)
-                        ) {
-                            Text(
-                                if (sortAlphabetically) "A–Z" else "Terbaru",
-                                modifier = Modifier.padding(horizontal = 13.dp),
-                                color = Color(0xFF78685B),
-                                style = MaterialTheme.typography.labelMedium
-                            )
-                        }
                     }
                     val homeItems: List<Any> = buildList {
                         addAll(filteredNotes)
@@ -2505,11 +2447,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
                     ) {
-                        Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                            Icon(Icons.Default.Folder, contentDescription = "Kategori", tint = Color(checklistTextColor), modifier = Modifier.size(17.dp))
-                            Spacer(Modifier.width(6.dp))
-                            Text("CHECKLIST", color = Color(checklistTextColor), fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                        }
+                        Text("CHECKLIST", color = Color(checklistTextColor), fontWeight = FontWeight.Bold, fontSize = 13.sp)
                         Text(java.text.SimpleDateFormat("dd.MM.yyyy", java.util.Locale.getDefault()).format(java.util.Date()), color = Color(checklistTextColor), style = TextStyle(fontSize = 12.sp))
                     }
                     HorizontalDivider(color = Color(checklistHeaderColor), thickness = 2.dp)
@@ -2744,16 +2682,9 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     if (reminderAt != null) TextButton(onClick = { reminderAt = null }, modifier = Modifier.height(30.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 0.dp)) { Text("Hapus pengingat", fontSize = 12.sp) }
                     Row(
                         modifier = Modifier.fillMaxWidth().height(32.dp).padding(horizontal = 16.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
+                        horizontalArrangement = Arrangement.End,
                         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
                     ) {
-                        TextButton(onClick = { categoryDraft = category; showCategoryPicker = true }, modifier = Modifier.height(32.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 6.dp, vertical = 0.dp)) {
-                            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                                Icon(Icons.Default.Folder, contentDescription = "Kategori", tint = Color(noteTextColor), modifier = Modifier.size(17.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text(category.ifBlank { "Umum" }.uppercase(), color = Color(noteTextColor), fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                            }
-                        }
                         Text(java.text.SimpleDateFormat("dd.MM.yyyy", java.util.Locale.getDefault()).format(java.util.Date()), color = Color(noteTextColor), style = TextStyle(fontSize = 12.sp))
                     }
                     HorizontalDivider(color = Color(noteHeaderColor), thickness = 2.dp)
