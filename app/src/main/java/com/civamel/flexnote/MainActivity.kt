@@ -796,9 +796,9 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
         title = ""
         body = ""
         bodyField = TextFieldValue("")
-        noteColor = 0xFFFFEDDE.toInt()
+        noteColor = 0xFFE4F5F8.toInt()
+        noteThemeId = 4; noteHeaderColor = 0xFF176B8A.toInt(); noteLineColor = 0xFFB5DFE8.toInt(); noteTextColor = 0xFF204653.toInt()
         bodyTypingColor = noteTextColor
-        noteThemeId = 2; noteHeaderColor = 0xFFFBAC47.toInt(); noteLineColor = 0xFFFFD369.toInt(); noteTextColor = 0xFF000000.toInt()
         bodyBold = false; bodyItalic = false; bodyUnderline = false; bodyFontSize = 18f; bodyHighlightColor = 0
         reminderAt = null
         showEditor = true
@@ -1222,8 +1222,14 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
     ) {
     Scaffold(
         topBar = {
+            Box(
+                modifier = Modifier.fillMaxWidth()
+                    .background(Color(appHeaderColors[themeChoice].toLong()))
+                    .padding(top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding())
+            ) {
             TopAppBar(
-                modifier = Modifier.height(52.dp),
+                modifier = Modifier.fillMaxWidth().height(52.dp),
+                windowInsets = WindowInsets(0, 0, 0, 0),
                 title = {
                     val barTitle = when {
                         selected == 4 -> trashText("trashTitle", languageChoice)
@@ -1336,6 +1342,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     }
                 }
             )
+            }
         },
         floatingActionButton = {
             if (selected == 0 || selected == 1) {
