@@ -1824,27 +1824,28 @@ private fun localizedThemeCategory(name: String, languageIndex: Int): String {
 private fun localizedThemeName(index: Int, languageIndex: Int): String {
     val names = listOf(
         listOf("Paper", "Lavender", "Forest", "Sunset", "Midnight", "Rose", "Mint", "Sand", "Sky", "Plum"),
-        listOf("Kertas", "Lavender", "Hutan", "Senja", "Tengah Malam", "Mawar", "Mint", "Pasir", "Langit", "Plum"),
-        listOf("Papel", "Lavanda", "Bosque", "Atardecer", "Medianoche", "Rosa", "Menta", "Arena", "Cielo", "Ciruela"),
-        listOf("Papier", "Lavande", "Forêt", "Coucher de soleil", "Minuit", "Rose", "Menthe", "Sable", "Ciel", "Prune"),
-        listOf("Papier", "Lavendel", "Wald", "Sonnenuntergang", "Mitternacht", "Rose", "Minze", "Sand", "Himmel", "Pflaume"),
-        listOf("Papel", "Lavanda", "Floresta", "Pôr do sol", "Meia-noite", "Rosa", "Menta", "Areia", "Céu", "Ameixa"),
-        listOf("Carta", "Lavanda", "Foresta", "Tramonto", "Mezzanotte", "Rosa", "Menta", "Sabbia", "Cielo", "Prugna"),
-        listOf("紙", "ラベンダー", "森", "夕焼け", "真夜中", "ローズ", "ミント", "砂", "空", "プラム"),
-        listOf("종이", "라벤더", "숲", "노을", "자정", "장미", "민트", "모래", "하늘", "자두"),
-        listOf("纸张", "薰衣草", "森林", "日落", "午夜", "玫瑰", "薄荷", "沙色", "天空", "梅紫色"),
-        listOf("ورق", "لافندر", "غابة", "غروب", "منتصف الليل", "وردي", "نعناع", "رمل", "سماء", "برقوق"),
-        listOf("कागज़", "लैवेंडर", "वन", "सूर्यास्त", "आधी रात", "गुलाब", "पुदीना", "रेत", "आकाश", "बेर"),
-        listOf("Kâğıt", "Lavanta", "Orman", "Gün batımı", "Gece yarısı", "Gül", "Nane", "Kum", "Gökyüzü", "Erik"),
-        listOf("Бумага", "Лаванда", "Лес", "Закат", "Полночь", "Роза", "Мята", "Песок", "Небо", "Слива"),
-        listOf("Papier", "Lavendel", "Bos", "Zonsondergang", "Middernacht", "Roos", "Munt", "Zand", "Lucht", "Pruim"),
-        listOf("กระดาษ", "ลาเวนเดอร์", "ป่า", "พระอาทิตย์ตก", "เที่ยงคืน", "กุหลาบ", "มิ้นต์", "ทราย", "ท้องฟ้า", "พลัม"),
-        listOf("Giấy", "Oải hương", "Rừng", "Hoàng hôn", "Nửa đêm", "Hoa hồng", "Bạc hà", "Cát", "Bầu trời", "Mận"),
-        listOf("কাগজ", "ল্যাভেন্ডার", "বন", "সূর্যাস্ত", "মধ্যরাত", "গোলাপ", "পুদিনা", "বালি", "আকাশ", "বরই"),
-        listOf("کاغذ", "لیونڈر", "جنگل", "غروب آفتاب", "آدھی رات", "گلاب", "پودینہ", "ریت", "آسمان", "آلوچہ"),
-        listOf("Papier", "Lawenda", "Las", "Zachód słońca", "Północ", "Róża", "Mięta", "Piasek", "Niebo", "Śliwka")
+        listOf("Kertas", "Ungu Lavender", "Hutan", "Senja", "Tengah Malam", "Mawar", "Hijau Mint", "Pasir", "Langit", "Ungu Plum"),
+        listOf("Papel", "Lavanda", "Bosque", "Atardecer", "Medianoche", "Rosa", "Verde menta", "Arena", "Cielo", "Ciruela"),
+        listOf("Papier", "Lavande", "Forêt", "Coucher de soleil", "Minuit", "Rose", "Vert menthe", "Sable", "Ciel", "Prune"),
+        listOf("Papier", "Lavendel", "Wald", "Sonnenuntergang", "Mitternacht", "Rose", "Minzgrün", "Sand", "Himmel", "Pflaume"),
+        listOf("Papel", "Lavanda", "Floresta", "Pôr do sol", "Meia-noite", "Rosa", "Verde-menta", "Areia", "Céu", "Ameixa"),
+        listOf("Carta", "Lavanda", "Foresta", "Tramonto", "Mezzanotte", "Rosa", "Verde menta", "Sabbia", "Cielo", "Prugna"),
+        listOf("紙", "薄紫", "森", "夕焼け", "真夜中", "バラ", "ミントグリーン", "砂", "空", "プラム"),
+        listOf("종이", "연보라", "숲", "노을", "자정", "장미", "민트색", "모래", "하늘", "자두색"),
+        listOf("纸张", "薰衣草紫", "森林", "日落", "午夜", "玫瑰", "薄荷绿", "沙色", "天空", "梅紫色"),
+        listOf("ورق", "بنفسجي فاتح", "غابة", "غروب الشمس", "منتصف الليل", "وردي", "أخضر نعناعي", "رملي", "سماء", "برقوقي"),
+        listOf("कागज़", "हल्का बैंगनी", "वन", "सूर्यास्त", "आधी रात", "गुलाबी", "पुदीना हरा", "रेतीला", "आकाश", "जामुनी"),
+        listOf("Kâğıt", "Lavanta", "Orman", "Gün batımı", "Gece yarısı", "Gül", "Nane yeşili", "Kum", "Gökyüzü", "Erik"),
+        listOf("Бумага", "Лавандовый", "Лес", "Закат", "Полночь", "Розовый", "Мятный", "Песочный", "Небесный", "Сливовый"),
+        listOf("Papier", "Lavendel", "Bos", "Zonsondergang", "Middernacht", "Roze", "Mintgroen", "Zand", "Lucht", "Pruim"),
+        listOf("กระดาษ", "ม่วงลาเวนเดอร์", "ป่า", "พระอาทิตย์ตก", "เที่ยงคืน", "กุหลาบ", "เขียวมิ้นต์", "ทราย", "ท้องฟ้า", "สีพลัม"),
+        listOf("Giấy", "Tím oải hương", "Rừng", "Hoàng hôn", "Nửa đêm", "Hoa hồng", "Xanh bạc hà", "Cát", "Bầu trời", "Mận"),
+        listOf("কাগজ", "ল্যাভেন্ডার", "বন", "সূর্যাস্ত", "মধ্যরাত", "গোলাপি", "পুদিনা সবুজ", "বালুরঙা", "আকাশি", "বরই"),
+        listOf("کاغذ", "ہلکا جامنی", "جنگل", "غروب آفتاب", "آدھی رات", "گلابی", "پودینے کا سبز", "ریتلا", "آسمانی", "آلوچہ"),
+        listOf("Papier", "Lawenda", "Las", "Zachód słońca", "Północ", "Różowy", "Miętowy", "Piaskowy", "Błękitny", "Śliwkowy")
     )
-    return names.getOrNull(languageIndex)?.getOrNull(index) ?: listOf("Paper", "Lavender", "Forest", "Sunset", "Midnight", "Rose", "Mint", "Sand", "Sky", "Plum").getOrNull(index) ?: ""
+    return names.getOrNull(languageIndex)?.getOrNull(index)
+        ?: names.first().getOrNull(index) ?: ""
 }
 
 internal fun tr(key: String, languageIndex: Int): String {
