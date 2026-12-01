@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Theme.FlexNote" parent="android:style/Theme.Material.Light.NoActionBar">
-        <item name="android:windowBackground">@drawable/flex_note_startup</item>
+        <item name="android:windowBackground">@color/flex_note_splash_bg</item>
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:statusBarColor">#B9F0F5</item>
         <item name="android:navigationBarColor">#B9F0F5</item>
