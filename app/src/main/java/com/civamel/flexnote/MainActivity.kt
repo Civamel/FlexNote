@@ -3610,7 +3610,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
     var isListView by remember { mutableStateOf(context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE).getBoolean("note_list_view", false)) }
     var homeOverflow by remember { mutableStateOf(false) }
     var noteMenuId by remember { mutableStateOf(-1L) }
-    val languages = listOf("English", "Indonesian", "Spanish", "French", "German", "Portuguese", "Italian", "Japanese", "Korean", "Chinese", "Arabic", "Hindi", "Turkish", "Russian", "Dutch", "Thai", "Vietnamese", "Bengali", "Urdu", "Polish")
+    val languages = listOf("English", "Bahasa Indonesia", "Español", "Français", "Deutsch", "Português", "Italiano", "日本語", "한국어", "中文", "العربية", "हिन्दी", "Türkçe", "Русский", "Nederlands", "ไทย", "Tiếng Việt", "বাংলা", "اردو", "Polski")
     var languageChoice by remember { mutableIntStateOf(context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE).getInt("language_choice", 0).coerceIn(0, 19)) }
     val items = listOf(
         NavItem(tr("Notes", languageChoice), Icons.Default.Description),
