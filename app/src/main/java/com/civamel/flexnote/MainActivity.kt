@@ -2483,6 +2483,13 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                     },
                                     textStyle = TextStyle(fontSize = 14.sp, color = Color(checklistTextColor), lineHeight = 20.sp),
                                     singleLine = true,
+                                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Done),
+                                    keyboardActions = androidx.compose.foundation.text.KeyboardActions(onDone = {
+                                        val updated = draftRows.toMutableList()
+                                        val number = (Regex("^\\s*(\\d+)\\.").find(label)?.groupValues?.get(1)?.toIntOrNull() ?: 0) + 1
+                                        updated.add(index + 1, if (number > 1) "$number. " else "")
+                                        checklistItems = updated.joinToString("\n")
+                                    }),
                                     decorationBox = { inner ->
                                         if (label.isEmpty()) Text("Tulis item checklist…", color = Color(checklistTextColor).copy(alpha = 0.48f), fontSize = 14.sp)
                                         inner()
