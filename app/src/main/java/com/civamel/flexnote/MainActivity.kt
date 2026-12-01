@@ -1052,7 +1052,7 @@ private val extendedTranslations = listOf(
     )
 )
 
-private fun tr(key: String, languageIndex: Int): String {
+internal fun tr(key: String, languageIndex: Int): String {
     val index = screenKeys.indexOf(key)
     if (index >= 0) {
         val rowIndex = when {
@@ -1702,10 +1702,10 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     ) {
                         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text("Flex Note", color = Color(readableTextColor(appHeaderColors[themeChoice].toInt())), fontSize = 18.sp, fontWeight = FontWeight.SemiBold, fontFamily = elegantFontFamily)
-                            Text("Notes, ideas, and lists in one place", color = Color(readableTextColor(appHeaderColors[themeChoice].toInt())).copy(alpha = 0.8f), fontSize = 10.sp)
+                            Text(tr("Notes, ideas, and lists in one place", languageChoice), color = Color(readableTextColor(appHeaderColors[themeChoice].toInt())).copy(alpha = 0.8f), fontSize = 10.sp)
                         }
                         IconButton(onClick = { scope.launch { drawerState.close() } }, modifier = Modifier.size(34.dp)) {
-                            Icon(Icons.Default.Close, contentDescription = "Close panel", tint = Color(readableTextColor(appHeaderColors[themeChoice].toInt())))
+                            Icon(Icons.Default.Close, contentDescription = tr("Close panel", languageChoice), tint = Color(readableTextColor(appHeaderColors[themeChoice].toInt())))
                         }
                     }
                     HorizontalDivider(color = Color(0xFFE7E7E7), modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp))
@@ -1829,7 +1829,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     if (selected == 0) {
                         IconButton(onClick = { searchExpanded = !searchExpanded; if (!searchExpanded) noteSearch = "" }) { Icon(Icons.Default.Search, contentDescription = tr("Search notes", languageChoice), tint = Color.White, modifier = Modifier.size(22.dp)) }
                         androidx.compose.foundation.layout.Box {
-                            IconButton(onClick = { homeOverflow = true }) { Icon(Icons.Default.MoreVert, contentDescription = "More", tint = Color.White, modifier = Modifier.size(22.dp)) }
+                            IconButton(onClick = { homeOverflow = true }) { Icon(Icons.Default.MoreVert, contentDescription = tr("More", languageChoice), tint = Color.White, modifier = Modifier.size(22.dp)) }
                             DropdownMenu(
                                 expanded = homeOverflow,
                                 onDismissRequest = { homeOverflow = false },
@@ -1938,7 +1938,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                             ) {
                                 Icon(Icons.Default.Mic, contentDescription = null, modifier = Modifier.size(20.dp), tint = Color(0xFF9A6A45))
                                 Spacer(Modifier.width(12.dp))
-                                Text("Voice recording", modifier = Modifier.weight(1f), color = Color(0xFF65594F), style = MaterialTheme.typography.labelLarge)
+                                Text(tr("Voice recording", languageChoice), modifier = Modifier.weight(1f), color = Color(0xFF65594F), style = MaterialTheme.typography.labelLarge)
                             }
                             }
                             androidx.compose.material3.TextButton(
@@ -2029,7 +2029,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                             trailingIcon = {
                                 if (noteSearch.isNotEmpty()) {
                                     IconButton(onClick = { noteSearch = "" }) {
-                                        Icon(Icons.Default.Close, contentDescription = "Clear search")
+                                        Icon(Icons.Default.Close, contentDescription = tr("Clear search", languageChoice))
                                     }
                                 }
                             }
@@ -2160,7 +2160,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                             Box {
                                                 var showHomeItemMenu by remember(item) { mutableStateOf(false) }
                                                 IconButton(onClick = { showHomeItemMenu = true }, modifier = Modifier.size(32.dp)) {
-                                                    Icon(Icons.Default.MoreVert, contentDescription = "More", tint = Color(cardHeaderTextColor), modifier = Modifier.size(18.dp))
+                                                    Icon(Icons.Default.MoreVert, contentDescription = tr("More", languageChoice), tint = Color(cardHeaderTextColor), modifier = Modifier.size(18.dp))
                                                 }
                                                 DropdownMenu(expanded = showHomeItemMenu, onDismissRequest = { showHomeItemMenu = false }) {
                                                     if (item is NoteEntity) {
@@ -2183,7 +2183,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                                             }
                                                         )
                                                         DropdownMenuItem(
-                                                            text = { Text("Move to Trash") },
+                                                            text = { Text(tr("Move to Trash", languageChoice)) },
                                                             leadingIcon = { Icon(Icons.Default.DeleteOutline, contentDescription = null) },
                                                             onClick = { pendingDeleteNote = item; showHomeItemMenu = false }
                                                         )
@@ -2208,7 +2208,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                                             }
                                                         )
                                                         DropdownMenuItem(
-                                                            text = { Text("Move to Trash") },
+                                                            text = { Text(tr("Move to Trash", languageChoice)) },
                                                             leadingIcon = { Icon(Icons.Default.DeleteOutline, contentDescription = null) },
                                                             onClick = { pendingDeleteChecklist = item; showHomeItemMenu = false }
                                                         )
@@ -2283,7 +2283,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         trailingIcon = {
                             if (checklistSearch.isNotEmpty()) {
                                 IconButton(onClick = { checklistSearch = "" }) {
-                                    Icon(Icons.Default.Close, contentDescription = "Clear search")
+                                    Icon(Icons.Default.Close, contentDescription = tr("Clear search", languageChoice))
                                 }
                             }
                         }
@@ -2317,7 +2317,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                         )
                                         Box {
                                             IconButton(onClick = { showChecklistOptions = true }, modifier = Modifier.size(40.dp)) {
-                                                Icon(Icons.Default.MoreVert, contentDescription = "Checklist options", tint = Color(0xFF8A725F), modifier = Modifier.size(20.dp))
+                                                Icon(Icons.Default.MoreVert, contentDescription = tr("Checklist options", languageChoice), tint = Color(0xFF8A725F), modifier = Modifier.size(20.dp))
                                             }
                                             DropdownMenu(expanded = showChecklistOptions, onDismissRequest = { showChecklistOptions = false }) {
                                                 DropdownMenuItem(
@@ -2338,7 +2338,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                                     }
                                                 )
                                                 DropdownMenuItem(
-                                                    text = { Text("Export PDF") },
+                                                    text = { Text(tr("Export PDF", languageChoice)) },
                                                     onClick = {
                                                         showChecklistOptions = false
                                                         val pdfBody = list.items.lines().joinToString("\n") { if (it.startsWith("✓ ")) "[x] ${it.removePrefix("✓ ")}" else "[ ] $it" }
@@ -2360,7 +2360,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                                     }
                                                 )
                                                 DropdownMenuItem(
-                                                    text = { Text("Move to Trash") },
+                                                    text = { Text(tr("Move to Trash", languageChoice)) },
                                                     leadingIcon = { Icon(Icons.Default.DeleteOutline, contentDescription = null) },
                                                     onClick = {
                                                         showChecklistOptions = false
@@ -2494,13 +2494,13 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     }
                 }
                 2 -> {
-                    Text("Choose App Theme", style = MaterialTheme.typography.titleMedium)
+                    Text(tr("Choose App Theme", languageChoice), style = MaterialTheme.typography.titleMedium)
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Surface(modifier = Modifier.weight(1f).clickable { themeDraftImageChoice = -1 }, shape = RoundedCornerShape(10.dp), color = if (themeDraftImageChoice < 0) Color(0xFF477A55) else Color(0xFFE9EDF2)) {
-                            Text("Colors", modifier = Modifier.padding(12.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center, color = if (themeDraftImageChoice < 0) Color.White else Color.DarkGray)
+                            Text(tr("Colors", languageChoice), modifier = Modifier.padding(12.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center, color = if (themeDraftImageChoice < 0) Color.White else Color.DarkGray)
                         }
                         Surface(modifier = Modifier.weight(1f).clickable { if (themeDraftImageChoice < 0) themeDraftImageChoice = if (themeImageChoice >= 0) themeImageChoice else 0 }, shape = RoundedCornerShape(10.dp), color = if (themeDraftImageChoice >= 0) Color(0xFF477A55) else Color(0xFFE9EDF2)) {
-                            Text("Images", modifier = Modifier.padding(12.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center, color = if (themeDraftImageChoice >= 0) Color.White else Color.DarkGray)
+                            Text(tr("Images", languageChoice), modifier = Modifier.padding(12.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center, color = if (themeDraftImageChoice >= 0) Color.White else Color.DarkGray)
                         }
                     }
                     if (themeDraftImageChoice < 0) {
@@ -2522,7 +2522,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                             }
                         }
                     } else {
-                        Text("59 image options", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(tr("59 image options", languageChoice), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         LazyColumn(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             items(59) { index ->
                                 val selectedImage = themeDraftImageChoice == index
@@ -2539,7 +2539,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         }
                     }
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        OutlinedButton(onClick = { themeChoice = themeOriginalChoice; themeDraftChoice = themeOriginalChoice; themeDraftImageChoice = themeImageChoice; selected = 0 }, modifier = Modifier.weight(1f)) { Text("CANCEL") }
+                        OutlinedButton(onClick = { themeChoice = themeOriginalChoice; themeDraftChoice = themeOriginalChoice; themeDraftImageChoice = themeImageChoice; selected = 0 }, modifier = Modifier.weight(1f)) { Text(tr("CANCEL", languageChoice)) }
                         Button(onClick = {
                             if (themeDraftImageChoice >= 0) {
                                 themeImageChoice = themeDraftImageChoice
@@ -2550,7 +2550,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                 context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE).edit().putInt("theme_choice", themeChoice).putInt("app_theme_image", -1).apply()
                             }
                             selected = 0
-                        }, modifier = Modifier.weight(1.2f)) { Icon(Icons.Default.Save, contentDescription = null, modifier = Modifier.size(18.dp)); Spacer(Modifier.width(7.dp)); Text("SAVE") }
+                        }, modifier = Modifier.weight(1.2f)) { Icon(Icons.Default.Save, contentDescription = null, modifier = Modifier.size(18.dp)); Spacer(Modifier.width(7.dp)); Text(tr("SAVE", languageChoice)) }
                     }
                 }
                 else -> {
@@ -2688,7 +2688,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     .background(Color(0xFFF8F9FB)).padding(bottom = 12.dp)
             ) {
                 Row(modifier = Modifier.fillMaxWidth().height(56.dp).padding(start = 18.dp, end = 12.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                    Text("Editor Background", fontSize = 19.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF202124))
+                    Text(tr("Editor Background", languageChoice), fontSize = 19.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF202124))
                     Spacer(modifier = Modifier.weight(1f))
                     IconButton(onClick = { showNoteColorPicker = false }, modifier = Modifier.size(40.dp)) {
                         Icon(Icons.Default.Close, contentDescription = "Close", tint = Color(0xFF555555))
@@ -2729,7 +2729,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         }
                     }
                 }
-                Text("Select desain", modifier = Modifier.padding(start = 18.dp, top = 14.dp, bottom = 8.dp), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF343A40))
+                Text(tr("Select design", languageChoice), modifier = Modifier.padding(start = 18.dp, top = 14.dp, bottom = 8.dp), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF343A40))
 
                 if (themeCategory == "Images") {
                     LazyColumn(modifier = Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -2780,7 +2780,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     }
                 }
                 Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Button(onClick = { themeDraftEditorImage = editorImageChoice.coerceAtLeast(0); showNoteColorPicker = false }, modifier = Modifier.weight(1f).height(46.dp)) { Text("CANCEL") }
+                    Button(onClick = { themeDraftEditorImage = editorImageChoice.coerceAtLeast(0); showNoteColorPicker = false }, modifier = Modifier.weight(1f).height(46.dp)) { Text(tr("CANCEL", languageChoice)) }
                     Button(onClick = {
                         if (themeCategory == "Images") {
                             if (themeTargetChecklist) checklistBackgroundImageIndex = themeDraftEditorImage.coerceIn(0, 58)
@@ -2800,7 +2800,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                             }
                         }
                         showNoteColorPicker = false
-                    }, modifier = Modifier.weight(1.3f).height(46.dp)) { Text("APPLY") }
+                    }, modifier = Modifier.weight(1.3f).height(46.dp)) { Text(tr("APPLY", languageChoice)) }
                 }
             }
         }
@@ -2929,7 +2929,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
         AlertDialog(
             onDismissRequest = { pendingPermanentChecklist = null },
             title = { Text(trashText("permanentChecklistTitle", languageChoice)) },
-            text = { Text("This checklist cannot be restored after deletion.") },
+            text = { Text(tr("This checklist cannot be restored after deletion.", languageChoice)) },
             confirmButton = {
                 Button(onClick = {
                     val item = pendingPermanentChecklist
@@ -3018,13 +3018,13 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                 } finally { isSavingChecklist = false }
                             }
                         }, enabled = !isSavingChecklist, modifier = Modifier.size(42.dp)) {
-                            Icon(Icons.Default.Save, contentDescription = "Save checklist", tint = Color(readableTextColor(checklistHeaderColor)), modifier = Modifier.size(25.dp))
+                            Icon(Icons.Default.Save, contentDescription = tr("Save", languageChoice), tint = Color(readableTextColor(checklistHeaderColor)), modifier = Modifier.size(25.dp))
                         }
                         Box {
-                            IconButton(onClick = { checklistEditorMenuExpanded = true }, modifier = Modifier.size(36.dp)) { Icon(Icons.Default.MoreVert, contentDescription = "More options", tint = Color(readableTextColor(checklistHeaderColor))) }
+                            IconButton(onClick = { checklistEditorMenuExpanded = true }, modifier = Modifier.size(36.dp)) { Icon(Icons.Default.MoreVert, contentDescription = tr("More options", languageChoice), tint = Color(readableTextColor(checklistHeaderColor))) }
                             DropdownMenu(expanded = checklistEditorMenuExpanded, onDismissRequest = { checklistEditorMenuExpanded = false }) {
                                 DropdownMenuItem(
-                                    text = { Text("Background Theme") },
+                                    text = { Text(tr("Background Theme", languageChoice)) },
                                     leadingIcon = { Icon(Icons.Default.Palette, contentDescription = null, tint = Color(checklistHeaderColor)) },
                                     onClick = {
                                         checklistEditorMenuExpanded = false
@@ -3048,7 +3048,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                     }
                                 )
                                 DropdownMenuItem(
-                                    text = { Text("Export PDF") },
+                                    text = { Text(tr("Export PDF", languageChoice)) },
                                     leadingIcon = { Icon(Icons.Default.Description, contentDescription = null, tint = Color(0xFFB45D4A)) },
                                     onClick = {
                                         val pdfBody = checklistItems.lines().joinToString("\n") { line ->
@@ -3067,7 +3067,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                 )
                                 if (editingChecklist != null) {
                                     DropdownMenuItem(
-                                        text = { Text("Move to Trash") },
+                                        text = { Text(tr("Move to Trash", languageChoice)) },
                                         leadingIcon = { Icon(Icons.Default.DeleteOutline, contentDescription = null, tint = Color(0xFFB45D4A)) },
                                         onClick = {
                                             pendingDeleteChecklist = editingChecklist
@@ -3088,7 +3088,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         Box(
                             modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(Color(checklistHeaderColor)).border(2.dp, Color(checklistHeaderColor), RoundedCornerShape(12.dp)).padding(horizontal = 13.dp, vertical = 9.dp)
                         ) {
-                            Text("CHECKLIST", color = Color(readableTextColor(checklistHeaderColor)), fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                            Text(tr("CHECKLIST", languageChoice), color = Color(readableTextColor(checklistHeaderColor)), fontWeight = FontWeight.Bold, fontSize = 13.sp)
                         }
                         Box(
                             modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(Color(checklistHeaderColor)).border(2.dp, Color(checklistHeaderColor), RoundedCornerShape(12.dp)).padding(horizontal = 13.dp, vertical = 9.dp)
@@ -3162,7 +3162,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                         checklistFocusTarget = index + 1
                                     }),
                                     decorationBox = { inner ->
-                                        if (label.isEmpty()) Text("Write a checklist item…", color = Color(checklistTextColor).copy(alpha = 0.48f), fontSize = 14.sp)
+                                        if (label.isEmpty()) Text(tr("Write a checklist item…", languageChoice), color = Color(checklistTextColor).copy(alpha = 0.48f), fontSize = 14.sp)
                                         inner()
                                     }
                                 )
@@ -3177,7 +3177,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                         checklistItems = updated.joinToString("\n")
                                     }
                                 ) {
-                                    Icon(Icons.Default.KeyboardArrowUp, contentDescription = "Move item up", tint = Color(0xFF9A6A45), modifier = Modifier.size(18.dp))
+                                    Icon(Icons.Default.KeyboardArrowUp, contentDescription = tr("Move item up", languageChoice), tint = Color(0xFF9A6A45), modifier = Modifier.size(18.dp))
                                 }
                                 IconButton(
                                     modifier = Modifier.size(30.dp),
@@ -3190,14 +3190,14 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                         checklistItems = updated.joinToString("\n")
                                     }
                                 ) {
-                                    Icon(Icons.Default.KeyboardArrowDown, contentDescription = "Move item down", tint = Color(0xFF9A6A45), modifier = Modifier.size(18.dp))
+                                    Icon(Icons.Default.KeyboardArrowDown, contentDescription = tr("Move item down", languageChoice), tint = Color(0xFF9A6A45), modifier = Modifier.size(18.dp))
                                 }
                                 IconButton(onClick = {
                                     val updated = draftRows.toMutableList()
                                     updated.removeAt(index)
                                     checklistItems = updated.joinToString("\n")
                                 }) {
-                                    Icon(Icons.Default.DeleteOutline, contentDescription = "Delete item", tint = Color(0xFF9A6A45), modifier = Modifier.size(18.dp))
+                                    Icon(Icons.Default.DeleteOutline, contentDescription = tr("Delete item", languageChoice), tint = Color(0xFF9A6A45), modifier = Modifier.size(18.dp))
                                 }
                             }
                             if (index < draftRows.lastIndex) HorizontalDivider(color = Color(checklistLineColor), thickness = 0.5.dp)
@@ -3213,7 +3213,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                             modifier = Modifier.fillMaxWidth().height(36.dp)
                         ) {
                             Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Text("  Add item")
+                            Text("  " + tr("Add item", languageChoice))
                         }
                     }
                     HorizontalDivider(color = Color(0xFFE8DCCB), thickness = 0.7.dp)
@@ -3251,7 +3251,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
         }
     }
 
-    if (showAudioRecorder) { VoiceRecorderDialog { showAudioRecorder = false } }
+    if (showAudioRecorder) { VoiceRecorderDialog(languageChoice) { showAudioRecorder = false } }
 
     if (showEditor) {
         Dialog(
@@ -3292,13 +3292,13 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                             fontFamily = elegantFontFamily, fontWeight = FontWeight.ExtraBold)
                         Spacer(modifier = Modifier.weight(1f))
                         IconButton(onClick = { saveNoteNow() }, enabled = !isSavingNote, modifier = Modifier.size(42.dp)) {
-                            Icon(Icons.Default.Save, contentDescription = "Save", tint = Color(readableTextColor(noteHeaderColor)), modifier = Modifier.size(25.dp))
+                            Icon(Icons.Default.Save, contentDescription = tr("Save", languageChoice), tint = Color(readableTextColor(noteHeaderColor)), modifier = Modifier.size(25.dp))
                         }
                         Box {
-                            IconButton(onClick = { noteEditorMenuExpanded = true }, modifier = Modifier.size(36.dp)) { Icon(Icons.Default.MoreVert, contentDescription = "More options", tint = Color(readableTextColor(noteHeaderColor))) }
+                            IconButton(onClick = { noteEditorMenuExpanded = true }, modifier = Modifier.size(36.dp)) { Icon(Icons.Default.MoreVert, contentDescription = tr("More options", languageChoice), tint = Color(readableTextColor(noteHeaderColor))) }
                             DropdownMenu(expanded = noteEditorMenuExpanded, onDismissRequest = { noteEditorMenuExpanded = false }) {
                                 DropdownMenuItem(
-                                    text = { Text("Background Theme") },
+                                    text = { Text(tr("Background Theme", languageChoice)) },
                                     leadingIcon = { Icon(Icons.Default.Palette, contentDescription = null, tint = Color(noteHeaderColor)) },
                                     onClick = {
                                         noteEditorMenuExpanded = false
@@ -3322,7 +3322,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                     }
                                 )
                                 DropdownMenuItem(
-                                    text = { Text("Export PDF") },
+                                    text = { Text(tr("Export PDF", languageChoice)) },
                                     onClick = {
                                         pendingPdfExport = title to bodyField.text
                                         val fileName = (title.ifBlank { "FlexNote" }.replace(Regex("[^A-Za-z0-9 _-]"), "").take(48).ifBlank { "FlexNote" }) + ".pdf"
@@ -3332,7 +3332,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                 )
                                 if (editing != null) {
                                     DropdownMenuItem(
-                                        text = { Text("Move to Trash") },
+                                        text = { Text(tr("Move to Trash", languageChoice)) },
                                         onClick = {
                                             pendingDeleteNote = editing
                                             noteEditorMenuExpanded = false
@@ -3373,7 +3373,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                             }
                             if (reminderAt != null) {
                                 TextButton(onClick = { reminderAt = null }, contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 0.dp)) {
-                                    Text("Remove reminder", fontSize = 11.sp, color = Color(noteTextColor))
+                                    Text(tr("Remove reminder", languageChoice), fontSize = 11.sp, color = Color(noteTextColor))
                                 }
                             }
                         }
@@ -3430,7 +3430,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         IconButton(onClick = { themeTargetChecklist = false; themeCategory = "Colors"; themeDraftId = noteThemeId; themeDraftEditorImage = (if (noteBackgroundImageIndex == -2) editorImageChoice else noteBackgroundImageIndex).coerceAtLeast(0); showNoteColorPicker = true }, modifier = Modifier.size(36.dp)) { Icon(Icons.Default.Palette, contentDescription = "Theme & Color", tint = Color(noteHeaderColor)) }
                         IconButton(onClick = { saveNoteNow() }, modifier = Modifier.size(40.dp)) {
                             Box(modifier = Modifier.size(36.dp).clip(RoundedCornerShape(10.dp)).background(Color(noteHeaderColor).copy(alpha = 0.18f)), contentAlignment = androidx.compose.ui.Alignment.Center) {
-                                Icon(Icons.Default.Save, contentDescription = "Save catatan", tint = Color(noteTextColor), modifier = Modifier.size(23.dp))
+                                Icon(Icons.Default.Save, contentDescription = tr("Save", languageChoice), tint = Color(noteTextColor), modifier = Modifier.size(23.dp))
                             }
                         }
                         IconButton(onClick = { insertAtBodyCursor("\n• ") }, modifier = Modifier.size(36.dp)) { Image(painter = painterResource(R.drawable.fly_text_bullet), contentDescription = "Bulleted list", modifier = Modifier.size(22.dp)) }
@@ -3459,7 +3459,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Icon(Icons.Default.CloudDone, contentDescription = null, tint = Color(0xFF8BE0A2), modifier = Modifier.size(24.dp))
-                    Text("Notes Tersimpan", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    Text(tr("Notes Saved", languageChoice), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }
