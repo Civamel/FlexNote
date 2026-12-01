@@ -1567,7 +1567,8 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                     else -> 0xFFFBAC47.toInt()
                                 }
                                 val cardTextColor = 0xFF111111.toInt()
-                                val cardHeaderTextColor = readableTextColor(cardHeaderColor)
+                                val cardHeaderBitmap = editorThemeBitmap.takeIf { editorImageChoice >= 0 }
+                                val cardHeaderTextColor = if (cardHeaderBitmap != null) 0xFFFFFFFF.toInt() else readableTextColor(cardHeaderColor)
                                 Card(
                                     modifier = Modifier.fillMaxWidth().height(121.dp).clickable {
                                         when (item) {
@@ -1593,12 +1594,24 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                 ) {
                                     Column(modifier = Modifier.fillMaxSize()) {
                                         Column(modifier = Modifier.fillMaxSize()) {
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth().height(42.dp)
-                                                .background(Color(cardHeaderColor))
-                                                .padding(start = 10.dp, end = 4.dp),
-                                            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
-                                        ) {
+                                        Box(modifier = Modifier.fillMaxWidth().height(42.dp)) {
+                                            if (cardHeaderBitmap != null) {
+                                                Image(
+                                                    bitmap = cardHeaderBitmap.asImageBitmap(),
+                                                    contentDescription = null,
+                                                    modifier = Modifier.fillMaxSize(),
+                                                    contentScale = ContentScale.Crop
+                                                )
+                                                Box(
+                                                    modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.24f))
+                                                )
+                                            }
+                                            Row(
+                                                modifier = Modifier.fillMaxSize()
+                                                    .background(if (cardHeaderBitmap != null) Color.Transparent else Color(cardHeaderColor))
+                                                    .padding(start = 10.dp, end = 4.dp),
+                                                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                                            ) {
                                             Icon(
                                                 if (isNote) Icons.Default.NoteAdd else Icons.Default.CheckBox,
                                                 contentDescription = if (isNote) tr("Note", languageChoice) else tr("Checklist", languageChoice),
@@ -1667,6 +1680,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                                         )
                                                     }
                                                 }
+                                            }
                                             }
                                         }
                                         Column(
