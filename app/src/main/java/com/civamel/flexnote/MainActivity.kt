@@ -423,7 +423,7 @@ private val screenKeys = listOf(
     "Category",
     "A simple space for notes, ideas, and checklists.",
     "Notes and checklists are stored locally on this device. They remain available when you reopen the app.",
-    "Organize everyday thoughts with notes, categories, archives, and checklists."
+    "Organize everyday thoughts with notes, archives, and checklists."
 )
 
 private val screenTranslations = listOf(
@@ -659,7 +659,6 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
     var title by remember { mutableStateOf("") }
     var body by remember { mutableStateOf("") }
     var bodyField by remember { mutableStateOf(TextFieldValue("")) }
-    var category by remember { mutableStateOf("Umum") }
     var noteSearch by remember { mutableStateOf("") }
     var showArchived by remember { mutableStateOf(false) }
     var selectedCategory by remember { mutableStateOf("All") }
@@ -778,7 +777,6 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
         title = ""
         body = ""
         bodyField = TextFieldValue("")
-        category = "Umum"
         noteColor = 0xFFFFEDDE.toInt()
         bodyTypingColor = noteTextColor
         noteThemeId = 2; noteHeaderColor = 0xFFFBAC47.toInt(); noteLineColor = 0xFFFFD369.toInt(); noteTextColor = 0xFF000000.toInt()
@@ -833,7 +831,6 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
         title = note.title
         body = note.body
         bodyField = restoreBodyField(note.body, note.bodySpans)
-        category = note.category
         noteColor = note.backgroundColor
         bodyTypingColor = note.textColor
         noteThemeId = note.themeId; noteHeaderColor = note.headerColor; noteLineColor = note.lineColor; noteTextColor = note.textColor
@@ -1033,13 +1030,12 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
 
     BackHandler(
         enabled = !showEditor && !showChecklistEditor && !showAudioRecorder &&
-            (drawerState.isOpen || showCreateMenu || searchExpanded || showCategoryManager || showArchived || selected != 0),
+            (drawerState.isOpen || showCreateMenu || searchExpanded || showArchived || selected != 0),
         onBack = {
             when {
                 drawerState.isOpen -> scope.launch { drawerState.close() }
                 showCreateMenu -> showCreateMenu = false
                 searchExpanded -> { searchExpanded = false; noteSearch = "" }
-                showCategoryManager -> showCategoryManager = false
                 showArchived -> { showArchived = false; noteSearch = "" }
                 selected != 0 -> selected = 0
             }
@@ -1885,59 +1881,6 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                 }
             }
         }
-    }
-
-    if (showCategoryPicker) {
-        val categoryOptions = (listOf("Umum") + notes.filter { !it.isDeleted }.map { it.category } + savedCategories)
-            .filter { it.isNotBlank() }.distinct().sorted()
-        AlertDialog(
-            onDismissRequest = { showCategoryPicker = false },
-            title = { Text(if (languageChoice == 1) "Pilih kategori" else "Choose category") },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    LazyColumn(modifier = Modifier.height(144.dp)) {
-                        items(categoryOptions) { option ->
-                            TextButton(
-                                onClick = {
-                                    category = option
-                                    categoryDraft = option
-                                    showCategoryPicker = false
-                                },
-                                modifier = Modifier.fillMaxWidth().height(36.dp),
-                                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 0.dp)
-                            ) {
-                                Text(
-                                    if (category == option) "✓ $option" else option,
-                                    modifier = Modifier.fillMaxWidth()
-                                )
-                            }
-                        }
-                    }
-                    OutlinedTextField(
-                        value = categoryDraft,
-                        onValueChange = { categoryDraft = it },
-                        label = { Text(if (languageChoice == 1) "Kategori baru" else "New category") },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    val chosenCategory = categoryDraft.trim().ifBlank { "Umum" }
-                    category = chosenCategory
-                    savedCategories = savedCategories + chosenCategory
-                    context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE)
-                        .edit().putStringSet("saved_categories", savedCategories).apply()
-                    showCategoryPicker = false
-                }) { Text(if (languageChoice == 1) "Gunakan" else "Use") }
-            },
-            dismissButton = {
-                TextButton(onClick = { showCategoryPicker = false }) {
-                    Text(if (languageChoice == 1) "Batal" else "Cancel")
-                }
-            }
-        )
     }
 
     if (showNoteColorPicker) {
