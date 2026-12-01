@@ -580,7 +580,7 @@ private val extendedTranslations = listOf(
         "Pausing a recording requires Android 7.0 or later." to "Pausing a recording requires Android 7.0 or later.",
         "Microphone permission is required to record audio." to "Microphone permission is required to record audio.",
         "Recording could not be deleted." to "Recording could not be deleted.",
-        "Exit app" to "Press back again to exit",
+        "Exit app" to tr("Exit app", languageChoice),
         "Notes" to "Notes",
         "Archive" to "Archive",
         "Grid view" to "Grid view",
@@ -2511,7 +2511,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                 (context as? android.app.Activity)?.finish()
             } else {
                 lastBackPress = now
-                android.widget.Toast.makeText(context, "Press back again to exit", android.widget.Toast.LENGTH_SHORT).show()
+                android.widget.Toast.makeText(context, tr("Exit app", languageChoice), android.widget.Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -3137,7 +3137,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                             color = homeIconPanelColor
                         ) {
                             Box(contentAlignment = androidx.compose.ui.Alignment.Center) {
-                                Icon(if (showArchived) Icons.Default.Unarchive else Icons.Default.Archive, contentDescription = if (showArchived) "Notes" else "Archive", tint = homeIconTint, modifier = Modifier.size(22.dp))
+                                Icon(if (showArchived) Icons.Default.Unarchive else Icons.Default.Archive, contentDescription = if (showArchived) tr("Notes", languageChoice) else tr("Archive", languageChoice), tint = homeIconTint, modifier = Modifier.size(22.dp))
                             }
                         }
                         Spacer(Modifier.weight(1f))
@@ -3151,7 +3151,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                             color = homeIconPanelColor
                         ) {
                             Box(contentAlignment = androidx.compose.ui.Alignment.Center) {
-                                Icon(if (isListView) Icons.Default.GridView else Icons.Default.ViewAgenda, contentDescription = if (isListView) "Grid view" else "List view", tint = homeIconTint, modifier = Modifier.size(23.dp))
+                                Icon(if (isListView) Icons.Default.GridView else Icons.Default.ViewAgenda, contentDescription = if (isListView) tr("Grid view", languageChoice) else tr("List view", languageChoice), tint = homeIconTint, modifier = Modifier.size(23.dp))
                             }
                         }
                     }
@@ -3312,7 +3312,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                                             }
                                                         )
                                                         DropdownMenuItem(
-                                                            text = { Text(if (showArchived) "Keluarkan dari Archive" else tr("Archive", languageChoice)) },
+                                                            text = { Text(if (showArchived) tr("Move out of Archive", languageChoice) else tr("Archive", languageChoice)) },
                                                             leadingIcon = { Icon(if (showArchived) Icons.Default.Unarchive else Icons.Default.Archive, contentDescription = null) },
                                                             onClick = {
                                                                 scope.launch {
@@ -3654,7 +3654,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                         }
                                         Row(modifier = Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                                             Text(localizedThemeName(index, languageChoice), modifier = Modifier.weight(1f), color = themeTextColors[index], fontWeight = FontWeight.SemiBold)
-                                            Text(if (selectedTheme) "Preview active" else "Select", color = Color(appAccentColors[index].toLong()), fontSize = 11.sp)
+                                            Text(if (selectedTheme) tr("Preview active", languageChoice) else tr("Select", languageChoice), color = Color(appAccentColors[index].toLong()), fontSize = 11.sp)
                                         }
                                     }
                                 }
@@ -3668,7 +3668,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                 val thumb = remember(index) { runCatching { context.assets.open("theme_images/theme_image_${(index + 1).toString().padStart(2, '0')}.jpg").use { BitmapFactory.decodeStream(it) } }.getOrNull() }
                                 Card(modifier = Modifier.fillMaxWidth().clickable { themeDraftImageChoice = index }, border = androidx.compose.foundation.BorderStroke(if (selectedImage) 2.dp else 1.dp, if (selectedImage) Color(0xFF2196F3) else Color(0xFFD9DEE5))) {
                                     Row(modifier = Modifier.padding(7.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                                        if (thumb != null) Image(bitmap = thumb.asImageBitmap(), contentDescription = "Theme image ${index + 1}", modifier = Modifier.width(96.dp).height(68.dp).clip(RoundedCornerShape(8.dp)), contentScale = ContentScale.Crop)
+                                        if (thumb != null) Image(bitmap = thumb.asImageBitmap(), contentDescription = tr("Theme image", languageChoice) + " ${index + 1}", modifier = Modifier.width(96.dp).height(68.dp).clip(RoundedCornerShape(8.dp)), contentScale = ContentScale.Crop)
                                         Spacer(Modifier.width(12.dp))
                                         Text(tr("Images", languageChoice) + " ${index + 1}", modifier = Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
                                         if (selectedImage) Text("✓", color = Color(0xFF2196F3), fontWeight = FontWeight.Bold)
@@ -3871,7 +3871,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                             }
                             Card(modifier = Modifier.fillMaxWidth().clickable { themeDraftEditorImage = index }, border = androidx.compose.foundation.BorderStroke(if (selectedImage) 2.dp else 1.dp, if (selectedImage) Color(0xFF2196F3) else Color(0xFFD9DEE5))) {
                                 Row(modifier = Modifier.padding(7.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                                    if (thumb != null) Image(bitmap = thumb.asImageBitmap(), contentDescription = "Latar gambar " + (index + 1), modifier = Modifier.width(96.dp).height(68.dp).clip(RoundedCornerShape(8.dp)), contentScale = ContentScale.Crop)
+                                    if (thumb != null) Image(bitmap = thumb.asImageBitmap(), contentDescription = tr("Theme image", languageChoice) + " " + (index + 1), modifier = Modifier.width(96.dp).height(68.dp).clip(RoundedCornerShape(8.dp)), contentScale = ContentScale.Crop)
                                     Spacer(Modifier.width(12.dp))
                                     Text(tr("Images", languageChoice) + " " + (index + 1), modifier = Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
                                     if (selectedImage) Text("✓", color = Color(0xFF2196F3), fontWeight = FontWeight.Bold)
@@ -3902,7 +3902,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                     Text(tr("Note title", languageChoice), color = Color(theme.text), fontSize = 10.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                                     repeat(3) { HorizontalDivider(color = Color(themeRuleColor(paper, theme.header)), thickness = 1.dp) }
                                     Spacer(Modifier.weight(1f))
-                                    Text(if (selectedTheme) "✓ Selected" else "Select", color = if (selectedTheme) Color(0xFF1976D2) else Color(ink), fontSize = 10.sp)
+                                    Text(if (selectedTheme) "✓ " + tr("Selected", languageChoice) else tr("Select", languageChoice), color = if (selectedTheme) Color(0xFF1976D2) else Color(ink), fontSize = 10.sp)
                                 }
                             }
                         }
@@ -4497,7 +4497,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                 modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(Color(noteHeaderColor)).border(2.dp, Color(noteHeaderColor), RoundedCornerShape(12.dp)).height(38.dp),
                                 contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 0.dp)
                             ) {
-                                Text(reminderAt?.let { "⏰  " + java.text.SimpleDateFormat("dd MMM yyyy, HH:mm", java.util.Locale.getDefault()).format(java.util.Date(it)) } ?: "⏰  Set reminder",
+                                Text(reminderAt?.let { "⏰  " + java.text.SimpleDateFormat("dd MMM yyyy, HH:mm", java.util.Locale.getDefault()).format(java.util.Date(it)) } ?: "⏰  " + tr("Set reminder", languageChoice),
                                     color = Color(readableTextColor(noteHeaderColor)), fontWeight = FontWeight.Bold, fontSize = 13.sp)
                             }
                             if (reminderAt != null) {
