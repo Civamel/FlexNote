@@ -2226,9 +2226,9 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                     Spacer(Modifier.width(10.dp))
                                     Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                         Text(title, fontSize = 14.sp, fontWeight = FontWeight.Medium,
-                                            color = Color(readableTextColor(themeColors[themeChoice].toInt())))
+                                            color = Color(readableTextColor(themeColors[themeChoice].toArgb())))
                                         Text(description, fontSize = 11.sp, lineHeight = 14.sp,
-                                            color = Color(readableTextColor(themeColors[themeChoice].toInt())).copy(alpha = 0.68f))
+                                            color = Color(readableTextColor(themeColors[themeChoice].toArgb())).copy(alpha = 0.68f))
                                     }
                                 }
                             }
@@ -2592,7 +2592,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     Row(
                         modifier = Modifier.fillMaxWidth().background(Color(checklistHeaderColor))
                             .padding(top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding())
-                            .height(40.dp).padding(horizontal = 4.dp),
+                            .height(48.dp).padding(horizontal = 4.dp),
                         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
                     ) {
                         IconButton(onClick = {
@@ -2607,6 +2607,8 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         }, modifier = Modifier.size(36.dp)) {
                             Icon(Icons.Default.ArrowBack, contentDescription = tr("Back", languageChoice), tint = Color(readableTextColor(checklistHeaderColor)))
                         }
+                        Text("Flex Note", color = Color(readableTextColor(checklistHeaderColor)), fontSize = 22.sp,
+                            fontFamily = elegantFontFamily, fontWeight = FontWeight.ExtraBold)
                         Spacer(modifier = Modifier.weight(1f))
                         IconButton(onClick = {
                             if (isSavingChecklist) return@IconButton
@@ -2631,12 +2633,8 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                     drawerNotice = "Gagal menyimpan checklist: ${error.message ?: "kesalahan database"}"
                                 } finally { isSavingChecklist = false }
                             }
-                        }, enabled = !isSavingChecklist, modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(Color.White.copy(alpha = 0.22f)).padding(horizontal = 8.dp, vertical = 4.dp)) {
-                            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                                Icon(Icons.Default.Save, contentDescription = "Save checklist", tint = Color(readableTextColor(checklistHeaderColor)), modifier = Modifier.size(20.dp))
-                                Spacer(Modifier.width(5.dp))
-                                Text(if (isSavingChecklist) "Saving…" else "Save", color = Color(readableTextColor(checklistHeaderColor)), fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                            }
+                        }, enabled = !isSavingChecklist, modifier = Modifier.size(42.dp)) {
+                            Icon(Icons.Default.Save, contentDescription = "Save checklist", tint = Color(readableTextColor(checklistHeaderColor)), modifier = Modifier.size(25.dp))
                         }
                         Box {
                             IconButton(onClick = { checklistEditorMenuExpanded = true }, modifier = Modifier.size(36.dp)) { Icon(Icons.Default.MoreVert, contentDescription = "More options", tint = Color(readableTextColor(checklistHeaderColor))) }
@@ -2823,7 +2821,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     }
                     HorizontalDivider(color = Color(0xFFE8DCCB), thickness = 0.7.dp)
                     Row(
-                        modifier = Modifier.fillMaxWidth().background(Color(0xFFEEF8FF)).padding(horizontal = 8.dp, vertical = 1.dp),
+                        modifier = Modifier.fillMaxWidth().background(Color.White).padding(horizontal = 4.dp, vertical = 3.dp).height(46.dp),
                         horizontalArrangement = Arrangement.SpaceEvenly,
                         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
                     ) {
