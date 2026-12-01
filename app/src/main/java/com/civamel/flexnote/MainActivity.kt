@@ -638,6 +638,10 @@ private val extendedTranslations = listOf(
         "Checklist could not be saved." to "Checklist could not be saved.",
         "Unlock note" to "Unlock note",
         "Verify your identity to continue." to "Verify your identity to continue.",
+        "Switch to card view" to "Switch to card view",
+        "Switch to list view" to "Switch to list view",
+        "App Theme" to "App Theme",
+        "Sort" to "Sort",
     ),
     mapOf(
         "Notes, ideas, and lists in one place" to "Catatan, ide, dan daftar dalam satu tempat",
@@ -747,6 +751,10 @@ private val extendedTranslations = listOf(
         "Checklist could not be saved." to "Daftar cek tidak dapat disimpan.",
         "Unlock note" to "Buka catatan",
         "Verify your identity to continue." to "Verifikasi identitas Anda untuk melanjutkan.",
+        "Switch to card view" to "Ubah ke tampilan kartu",
+        "Switch to list view" to "Ubah ke tampilan daftar",
+        "App Theme" to "Tema aplikasi",
+        "Sort" to "Urutkan",
     ),
     mapOf(
         "Notes, ideas, and lists in one place" to "Notas, ideas y listas en un solo lugar",
@@ -856,6 +864,10 @@ private val extendedTranslations = listOf(
         "Checklist could not be saved." to "No se pudo guardar la lista.",
         "Unlock note" to "Abrir nota",
         "Verify your identity to continue." to "Verifica tu identidad para continuar.",
+        "Switch to card view" to "Cambiar a vista de tarjetas",
+        "Switch to list view" to "Cambiar a vista de lista",
+        "App Theme" to "Tema de la aplicación",
+        "Sort" to "Ordenar",
     ),
     mapOf(
         "Notes, ideas, and lists in one place" to "Notes, idées et listes au même endroit",
@@ -965,6 +977,10 @@ private val extendedTranslations = listOf(
         "Checklist could not be saved." to "Impossible d’enregistrer la liste.",
         "Unlock note" to "Ouvrir la note",
         "Verify your identity to continue." to "Vérifiez votre identité pour continuer.",
+        "Switch to card view" to "Passer à la vue en cartes",
+        "Switch to list view" to "Passer à la vue en liste",
+        "App Theme" to "Thème de l’application",
+        "Sort" to "Trier",
     ),
     mapOf(
         "Notes, ideas, and lists in one place" to "Notizen, Ideen und Listen an einem Ort",
@@ -1074,6 +1090,10 @@ private val extendedTranslations = listOf(
         "Checklist could not be saved." to "Checkliste konnte nicht gespeichert werden.",
         "Unlock note" to "Notiz öffnen",
         "Verify your identity to continue." to "Bestätige deine Identität, um fortzufahren.",
+        "Switch to card view" to "Zur Kartenansicht wechseln",
+        "Switch to list view" to "Zur Listenansicht wechseln",
+        "App Theme" to "App-Design",
+        "Sort" to "Sortieren",
     ),
     mapOf(
         "Notes, ideas, and lists in one place" to "Notas, ideias e listas em um só lugar",
@@ -1183,6 +1203,10 @@ private val extendedTranslations = listOf(
         "Checklist could not be saved." to "Não foi possível salvar a lista.",
         "Unlock note" to "Abrir nota",
         "Verify your identity to continue." to "Verifique sua identidade para continuar.",
+        "Switch to card view" to "Mudar para visualização em cartões",
+        "Switch to list view" to "Mudar para visualização em lista",
+        "App Theme" to "Tema do aplicativo",
+        "Sort" to "Ordenar",
     ),
     mapOf(
         "Notes, ideas, and lists in one place" to "Note, idee ed elenchi in un unico posto",
@@ -1292,6 +1316,10 @@ private val extendedTranslations = listOf(
         "Checklist could not be saved." to "Impossibile salvare l’elenco.",
         "Unlock note" to "Apri nota",
         "Verify your identity to continue." to "Verifica la tua identità per continuare.",
+        "Switch to card view" to "Passa alla vista a schede",
+        "Switch to list view" to "Passa alla vista elenco",
+        "App Theme" to "Tema dell’app",
+        "Sort" to "Ordina",
     ),
     mapOf(
         "Notes, ideas, and lists in one place" to "メモ、アイデア、リストをひとつに",
@@ -1401,6 +1429,10 @@ private val extendedTranslations = listOf(
         "Checklist could not be saved." to "リストを保存できませんでした。",
         "Unlock note" to "ノートを開く",
         "Verify your identity to continue." to "続行するには本人確認を行ってください。",
+        "Switch to card view" to "カード表示に切り替え",
+        "Switch to list view" to "リスト表示に切り替え",
+        "App Theme" to "アプリのテーマ",
+        "Sort" to "並べ替え",
     ),
     mapOf(
         "Notes, ideas, and lists in one place" to "메모, 아이디어, 목록을 한곳에",
@@ -1510,6 +1542,10 @@ private val extendedTranslations = listOf(
         "Checklist could not be saved." to "체크리스트를 저장할 수 없습니다.",
         "Unlock note" to "메모 열기",
         "Verify your identity to continue." to "계속하려면 본인 인증을 하세요.",
+        "Switch to card view" to "카드 보기로 전환",
+        "Switch to list view" to "목록 보기로 전환",
+        "App Theme" to "앱 테마",
+        "Sort" to "정렬",
     ),
     mapOf(
         "Notes, ideas, and lists in one place" to "笔记、想法和清单尽在一处",
@@ -1619,6 +1655,10 @@ private val extendedTranslations = listOf(
         "Checklist could not be saved." to "无法保存清单。",
         "Unlock note" to "打开笔记",
         "Verify your identity to continue." to "请验证身份以继续。",
+        "Switch to card view" to "切换到卡片视图",
+        "Switch to list view" to "切换到列表视图",
+        "App Theme" to "应用主题",
+        "Sort" to "排序",
     ),
     mapOf(
         "Notes, ideas, and lists in one place" to "ملاحظات وأفكار وقوائم في مكان واحد",
@@ -1728,6 +1768,10 @@ private val extendedTranslations = listOf(
         "Checklist could not be saved." to "تعذر حفظ القائمة.",
         "Unlock note" to "فتح الملاحظة",
         "Verify your identity to continue." to "تحقق من هويتك للمتابعة.",
+        "Switch to card view" to "التبديل إلى عرض البطاقات",
+        "Switch to list view" to "التبديل إلى عرض القائمة",
+        "App Theme" to "سمة التطبيق",
+        "Sort" to "ترتيب",
     ),
     mapOf(
         "Notes, ideas, and lists in one place" to "नोट्स, विचार और सूचियाँ एक ही जगह",
@@ -1837,6 +1881,10 @@ private val extendedTranslations = listOf(
         "Checklist could not be saved." to "चेकलिस्ट सहेजी नहीं जा सकी।",
         "Unlock note" to "नोट खोलें",
         "Verify your identity to continue." to "जारी रखने के लिए अपनी पहचान सत्यापित करें।",
+        "Switch to card view" to "कार्ड दृश्य पर जाएँ",
+        "Switch to list view" to "सूची दृश्य पर जाएँ",
+        "App Theme" to "ऐप थीम",
+        "Sort" to "क्रमबद्ध करें",
     ),
     mapOf(
         "Notes, ideas, and lists in one place" to "Notlar, fikirler ve listeler tek yerde",
@@ -1946,6 +1994,10 @@ private val extendedTranslations = listOf(
         "Checklist could not be saved." to "Kontrol listesi kaydedilemedi.",
         "Unlock note" to "Notu aç",
         "Verify your identity to continue." to "Devam etmek için kimliğinizi doğrulayın.",
+        "Switch to card view" to "Kart görünümüne geç",
+        "Switch to list view" to "Liste görünümüne geç",
+        "App Theme" to "Uygulama teması",
+        "Sort" to "Sırala",
     ),
     mapOf(
         "Notes, ideas, and lists in one place" to "Заметки, идеи и списки в одном месте",
@@ -2055,6 +2107,10 @@ private val extendedTranslations = listOf(
         "Checklist could not be saved." to "Не удалось сохранить список.",
         "Unlock note" to "Открыть заметку",
         "Verify your identity to continue." to "Подтвердите свою личность, чтобы продолжить.",
+        "Switch to card view" to "Переключить на карточки",
+        "Switch to list view" to "Переключить на список",
+        "App Theme" to "Тема приложения",
+        "Sort" to "Сортировка",
     ),
     mapOf(
         "Notes, ideas, and lists in one place" to "Notities, ideeën en lijsten op één plek",
@@ -2164,6 +2220,10 @@ private val extendedTranslations = listOf(
         "Checklist could not be saved." to "Checklist kon niet worden opgeslagen.",
         "Unlock note" to "Notitie openen",
         "Verify your identity to continue." to "Verifieer je identiteit om door te gaan.",
+        "Switch to card view" to "Overschakelen naar kaartweergave",
+        "Switch to list view" to "Overschakelen naar lijstweergave",
+        "App Theme" to "App-thema",
+        "Sort" to "Sorteren",
     ),
     mapOf(
         "Notes, ideas, and lists in one place" to "บันทึก ไอเดีย และรายการในที่เดียว",
@@ -2273,6 +2333,10 @@ private val extendedTranslations = listOf(
         "Checklist could not be saved." to "ไม่สามารถบันทึกรายการตรวจสอบได้",
         "Unlock note" to "เปิดโน้ต",
         "Verify your identity to continue." to "ยืนยันตัวตนเพื่อดำเนินการต่อ",
+        "Switch to card view" to "เปลี่ยนเป็นมุมมองการ์ด",
+        "Switch to list view" to "เปลี่ยนเป็นมุมมองรายการ",
+        "App Theme" to "ธีมแอป",
+        "Sort" to "เรียงลำดับ",
     ),
     mapOf(
         "Notes, ideas, and lists in one place" to "Ghi chú, ý tưởng và danh sách trong một nơi",
@@ -2382,6 +2446,10 @@ private val extendedTranslations = listOf(
         "Checklist could not be saved." to "Không thể lưu danh sách kiểm tra.",
         "Unlock note" to "Mở ghi chú",
         "Verify your identity to continue." to "Xác minh danh tính để tiếp tục.",
+        "Switch to card view" to "Chuyển sang dạng thẻ",
+        "Switch to list view" to "Chuyển sang dạng danh sách",
+        "App Theme" to "Giao diện ứng dụng",
+        "Sort" to "Sắp xếp",
     ),
     mapOf(
         "Notes, ideas, and lists in one place" to "নোট, ধারণা ও তালিকা এক জায়গায়",
@@ -2491,6 +2559,10 @@ private val extendedTranslations = listOf(
         "Checklist could not be saved." to "চেকলিস্ট সংরক্ষণ করা যায়নি।",
         "Unlock note" to "নোট খুলুন",
         "Verify your identity to continue." to "চালিয়ে যেতে আপনার পরিচয় যাচাই করুন।",
+        "Switch to card view" to "কার্ড ভিউতে যান",
+        "Switch to list view" to "তালিকা ভিউতে যান",
+        "App Theme" to "অ্যাপের থিম",
+        "Sort" to "সাজান",
     ),
     mapOf(
         "Notes, ideas, and lists in one place" to "نوٹس، خیالات اور فہرستیں ایک جگہ",
@@ -2600,6 +2672,10 @@ private val extendedTranslations = listOf(
         "Checklist could not be saved." to "چیک لسٹ محفوظ نہیں ہو سکی۔",
         "Unlock note" to "نوٹ کھولیں",
         "Verify your identity to continue." to "جاری رکھنے کے لیے اپنی شناخت کی تصدیق کریں۔",
+        "Switch to card view" to "کارڈ منظر پر جائیں",
+        "Switch to list view" to "فہرست منظر پر جائیں",
+        "App Theme" to "ایپ کی تھیم",
+        "Sort" to "ترتیب دیں",
     ),
     mapOf(
         "Notes, ideas, and lists in one place" to "Notatki, pomysły i listy w jednym miejscu",
@@ -2709,6 +2785,10 @@ private val extendedTranslations = listOf(
         "Checklist could not be saved." to "Nie udało się zapisać listy.",
         "Unlock note" to "Otwórz notatkę",
         "Verify your identity to continue." to "Potwierdź swoją tożsamość, aby kontynuować.",
+        "Switch to card view" to "Przełącz na widok kart",
+        "Switch to list view" to "Przełącz na widok listy",
+        "App Theme" to "Motyw aplikacji",
+        "Sort" to "Sortuj",
     )
 )
 
@@ -3909,13 +3989,13 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                         contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 14.dp, end = 10.dp)
                                     )
                                 }
-                                OverflowRow(Icons.Default.ViewAgenda, if (isListView) "Lihat berdasarkan kartu" else "Lihat berdasarkan daftar") {
+                                OverflowRow(Icons.Default.ViewAgenda, if (isListView) tr("Switch to card view", languageChoice) else tr("Switch to list view", languageChoice)) {
                                     isListView = !isListView
                                     context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE)
                                         .edit().putBoolean("note_list_view", isListView).apply()
                                     homeOverflow = false
                                 }
-                                OverflowRow(Icons.Default.Palette, "App Theme") {
+                                OverflowRow(Icons.Default.Palette, tr("App Theme", languageChoice)) {
                                     themeOriginalChoice = themeChoice
                                     themeDraftChoice = themeChoice
                                     themeDraftImageChoice = themeImageChoice
@@ -3923,7 +4003,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                     showArchived = false
                                     homeOverflow = false
                                 }
-                                OverflowRow(Icons.Default.Sync, "Urutkan") {
+                                OverflowRow(Icons.Default.Sync, tr("Sort", languageChoice)) {
                                     sortAlphabetically = !sortAlphabetically
                                     homeOverflow = false
                                 }
@@ -3933,7 +4013,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                     selected = 4
                                     homeOverflow = false
                                 }
-                                OverflowRow(Icons.Default.Settings, "Settings") {
+                                OverflowRow(Icons.Default.Settings, tr("Settings", languageChoice)) {
                                     selected = 3
                                     homeOverflow = false
                                 }
