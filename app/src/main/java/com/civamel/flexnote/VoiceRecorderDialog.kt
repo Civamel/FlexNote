@@ -108,7 +108,7 @@ internal fun VoiceRecorderDialog(languageIndex: Int, onDismiss: () -> Unit) {
             if (file != null && file.exists() && file.length() > 0L) refreshRecordings()
         } catch (_: RuntimeException) {
             file?.delete()
-            errorMessage = "Recording is too short and cannot be saved."
+            errorMessage = tr("Recording is too short and cannot be saved.", languageIndex)
         } finally {
             current?.release()
             recorder = null
@@ -120,7 +120,7 @@ internal fun VoiceRecorderDialog(languageIndex: Int, onDismiss: () -> Unit) {
 
     fun pauseRecording() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) {
-            errorMessage = "Pausing a recording requires Android 7.0 or later."
+            errorMessage = tr("Pausing a recording requires Android 7.0 or later.", languageIndex)
             return
         }
         runCatching {
@@ -142,7 +142,7 @@ internal fun VoiceRecorderDialog(languageIndex: Int, onDismiss: () -> Unit) {
     }
 
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (granted) startRecording() else errorMessage = "Microphone permission is required to record audio."
+        if (granted) startRecording() else errorMessage = tr("Microphone permission is required to record audio.", languageIndex)
     }
 
     LaunchedEffect(Unit) { refreshRecordings() }
@@ -269,7 +269,7 @@ internal fun VoiceRecorderDialog(languageIndex: Int, onDismiss: () -> Unit) {
                                         playingName = null
                                     }
                                     if (!file.delete()) {
-                                        errorMessage = "Recording could not be deleted."
+                                        errorMessage = tr("Recording could not be deleted.", languageIndex)
                                     } else {
                                         refreshRecordings()
                                     }
@@ -288,7 +288,7 @@ internal fun VoiceRecorderDialog(languageIndex: Int, onDismiss: () -> Unit) {
                 player?.release()
                 player = null
                 onDismiss()
-            }) { Text("Done") }
+            }) { Text(tr("Done", languageIndex)) }
         }
     )
 }
