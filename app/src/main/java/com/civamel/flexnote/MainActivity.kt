@@ -5187,6 +5187,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                         languageChoice = languages.indexOf(language)
                                         context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE)
                                             .edit().putInt("language_choice", languageChoice).apply()
+                                        FlexNoteWidgetProvider.refreshAll(context)
                                         showLanguagePicker = false
                                     },
                                     modifier = Modifier.fillMaxWidth()
