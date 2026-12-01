@@ -2309,7 +2309,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     showChecklistEditor = false
                 }
             }
-            Surface(modifier = Modifier.fillMaxSize().drawBehind { editorThemeBitmap?.let { drawImage(it, dstSize = IntSize(size.width.toInt(), size.height.toInt())) } }, color = if (editorImageChoice >= 0) Color.Transparent else Color(checklistColor)) {
+            Surface(modifier = Modifier.fillMaxSize().drawBehind { editorThemeBitmap?.let { drawImage(it.asImageBitmap(), dstSize = IntSize(size.width.toInt(), size.height.toInt())) } }, color = if (editorImageChoice >= 0) Color.Transparent else Color(checklistColor)) {
                 Column(modifier = Modifier.fillMaxSize().imePadding()) {
                     Row(
                         modifier = Modifier.fillMaxWidth().background(Color(checklistHeaderColor))
@@ -2577,7 +2577,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     saveNoteNow()
                 }
             }
-            Surface(modifier = Modifier.fillMaxSize().drawBehind { editorThemeBitmap?.let { drawImage(it, dstSize = IntSize(size.width.toInt(), size.height.toInt())) } }, color = if (editorImageChoice >= 0) Color.Transparent else Color(noteColor)) {
+            Surface(modifier = Modifier.fillMaxSize().drawBehind { editorThemeBitmap?.let { drawImage(it.asImageBitmap(), dstSize = IntSize(size.width.toInt(), size.height.toInt())) } }, color = if (editorImageChoice >= 0) Color.Transparent else Color(noteColor)) {
                 Column(modifier = Modifier.fillMaxSize().imePadding()) {
                     Row(
                         modifier = Modifier.fillMaxWidth().background(Color(noteHeaderColor))
