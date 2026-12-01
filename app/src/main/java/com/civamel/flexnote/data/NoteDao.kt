@@ -27,4 +27,7 @@ interface NoteDao {
 
     @Delete
     suspend fun delete(note: NoteEntity)
+
+    @Query("DELETE FROM notes WHERE isDeleted = 1 AND updatedAt <= :cutoff")
+    suspend fun permanentlyDeleteExpired(cutoff: Long): Int
 }
