@@ -765,6 +765,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
     var bodyBold by remember { mutableStateOf(false) }
     var bodyItalic by remember { mutableStateOf(false) }
     var bodyUnderline by remember { mutableStateOf(false) }
+    var bodyStrike by remember { mutableStateOf(false) }
     var bodyFontSize by remember { mutableStateOf(18f) }
     var bodyHighlightColor by remember { mutableIntStateOf(0) }
     var title by remember { mutableStateOf("") }
@@ -811,11 +812,20 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
 
     fun applyInlineStyle(kind: String) {
         val selection = bodyField.selection
-        val start = minOf(selection.start, selection.end)
-        val end = maxOf(selection.start, selection.end)
-        if (start == end) { drawerNotice = "Pilih teks terlebih dahulu untuk menerapkan format."; return }
-        val alreadyApplied = bodyField.annotatedString.spanStyles.any { range ->
-            range.start < end && range.end > start && when (kind) {
+        val start = minOf(selection.start, selection.end).coerceIn(0, bodyField.text.length)
+        val end = maxOf(selection.start, selection.end).coerceIn(0, bodyField.text.length)
+        if (start == end) {
+            when (kind) {
+                "bold" -> bodyBold = !bodyBold
+                "italic" -> bodyItalic = !bodyItalic
+                "underline" -> bodyUnderline = !bodyUnderline
+                "strikethrough" -> bodyStrike = !bodyStrike
+            }
+            return
+        }
+        val ranges = bodyField.annotatedString.spanStyles.filter { it.start < end && it.end > start }
+        val alreadyApplied = ranges.isNotEmpty() && ranges.all { range ->
+            when (kind) {
                 "bold" -> range.item.fontWeight == FontWeight.Bold
                 "italic" -> range.item.fontStyle == FontStyle.Italic
                 "underline" -> range.item.textDecoration?.contains(TextDecoration.Underline) == true
@@ -833,6 +843,31 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
         val styled = buildAnnotatedString { append(bodyField.annotatedString); addStyle(style, start, end) }
         bodyField = bodyField.copy(annotatedString = styled)
         body = bodyField.text
+    }
+
+    fun applyPendingTypingStyles(value: TextFieldValue): TextFieldValue {
+        val oldText = bodyField.text
+        val newText = value.text
+        if (oldText == newText) return value
+        var prefix = 0
+        while (prefix < oldText.length && prefix < newText.length && oldText[prefix] == newText[prefix]) prefix++
+        var suffix = 0
+        while (suffix < oldText.length - prefix && suffix < newText.length - prefix && oldText[oldText.length - 1 - suffix] == newText[newText.length - 1 - suffix]) suffix++
+        val end = newText.length - suffix
+        if (end <= prefix) return value
+        val style = SpanStyle(
+            fontWeight = if (bodyBold) FontWeight.Bold else FontWeight.Normal,
+            fontStyle = if (bodyItalic) FontStyle.Italic else FontStyle.Normal,
+            textDecoration = when {
+                bodyUnderline && bodyStrike -> TextDecoration.combine(listOf(TextDecoration.Underline, TextDecoration.LineThrough))
+                bodyUnderline -> TextDecoration.Underline
+                bodyStrike -> TextDecoration.LineThrough
+                else -> TextDecoration.None
+            },
+            color = if (bodyTypingColor != noteTextColor) Color(bodyTypingColor) else Color.Unspecified
+        )
+        val styled = buildAnnotatedString { append(value.annotatedString); addStyle(style, prefix, end) }
+        return value.copy(annotatedString = styled)
     }
 
     fun applyTextColor(colorValue: Int) {
@@ -896,7 +931,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
         noteBackgroundImageIndex = editorImageChoice
         noteThemeId = 4; noteHeaderColor = 0xFF176B8A.toInt(); noteLineColor = 0xFFB5DFE8.toInt(); noteTextColor = 0xFF204653.toInt()
         bodyTypingColor = noteTextColor
-        bodyBold = false; bodyItalic = false; bodyUnderline = false; bodyFontSize = 18f; bodyHighlightColor = 0
+        bodyBold = false; bodyItalic = false; bodyUnderline = false; bodyStrike = false; bodyFontSize = 18f; bodyHighlightColor = 0
         reminderAt = null
         showEditor = true
     }
@@ -951,7 +986,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
         bodyTypingColor = note.textColor
         noteThemeId = note.themeId; noteHeaderColor = note.headerColor; noteLineColor = note.lineColor; noteTextColor = note.textColor
         noteBackgroundImageIndex = note.backgroundImageIndex
-        bodyBold = note.bodyBold; bodyItalic = note.bodyItalic; bodyUnderline = note.bodyUnderline
+        bodyBold = note.bodyBold; bodyItalic = note.bodyItalic; bodyUnderline = note.bodyUnderline; bodyStrike = false
         bodyFontSize = note.bodyFontSize.coerceIn(12f, 32f); bodyHighlightColor = note.bodyHighlightColor
         reminderAt = note.reminderAt
         showEditor = true
@@ -2782,7 +2817,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         HorizontalDivider(color = Color(noteHeaderColor), thickness = 2.dp)
                         androidx.compose.foundation.text.BasicTextField(
                             value = bodyField,
-                            onValueChange = { val colored = applyPendingTextColor(it); val continued = continueNumberedLine(colored); bodyField = continued; body = continued.text },
+                            onValueChange = { val formatted = applyPendingTypingStyles(it); val colored = applyPendingTextColor(formatted); val continued = continueNumberedLine(colored); bodyField = continued; body = continued.text },
                             modifier = Modifier.fillMaxWidth().weight(1f).padding(horizontal = 8.dp, vertical = 4.dp)
                                 .drawBehind {
                                     val step = 23.5.dp.toPx()
