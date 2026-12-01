@@ -27,4 +27,7 @@ interface ChecklistDao {
 
     @Delete
     suspend fun delete(checklist: ChecklistEntity)
+
+    @Query("DELETE FROM checklists WHERE isDeleted = 1 AND updatedAt <= :cutoff")
+    suspend fun permanentlyDeleteExpired(cutoff: Long): Int
 }
