@@ -15,7 +15,7 @@
         android:allowBackup="true"
         android:label="Flex Note – Smart Notepad"
         android:supportsRtl="true"
-        android:theme="@style/Theme.FlexNote">
+        android:theme="@style/Theme.FlexNote.Starting">
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
             android:value="ca-app-pub-8497758897094065~7561127837" />
