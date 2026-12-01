@@ -668,6 +668,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
     var checklistLineColor by remember { mutableIntStateOf(0xFFFFD369.toInt()) }
     var checklistTextColor by remember { mutableIntStateOf(0xFF000000.toInt()) }
     var showTextColorPicker by remember { mutableStateOf(false) }
+    var textColorSelection by remember { mutableStateOf(TextRange.Zero) }
     var bodyTypingColor by remember { mutableIntStateOf(noteTextColor) }
     var showSavedOverlay by remember { mutableStateOf(false) }
     var lastBackPress by remember { mutableStateOf(0L) }
@@ -748,13 +749,17 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
 
     fun applyTextColor(colorValue: Int) {
         bodyTypingColor = colorValue
-        val selection = bodyField.selection
+        val selection = textColorSelection.takeIf { it.start != it.end } ?: bodyField.selection
         val start = minOf(selection.start, selection.end).coerceIn(0, bodyField.text.length)
         val end = maxOf(selection.start, selection.end).coerceIn(0, bodyField.text.length)
         if (start == end) return
-        val styled = buildAnnotatedString { append(bodyField.annotatedString); addStyle(SpanStyle(color = Color(colorValue)), start, end) }
+        val styled = buildAnnotatedString {
+            append(bodyField.annotatedString)
+            addStyle(SpanStyle(color = Color(colorValue)), start, end)
+        }
         bodyField = bodyField.copy(annotatedString = styled)
         body = bodyField.text
+        textColorSelection = TextRange.Zero
     }
 
     fun applyPendingTextColor(value: TextFieldValue): TextFieldValue {
@@ -2389,10 +2394,10 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                         updated[index] = prefix + value
                                         checklistItems = updated.joinToString("\n")
                                     },
-                                    modifier = Modifier.weight(1f).padding(vertical = 6.dp).drawBehind {
+                                    modifier = Modifier.weight(1f).padding(vertical = 3.dp).drawBehind {
                                         drawLine(Color(checklistLineColor), androidx.compose.ui.geometry.Offset(0f, size.height - 1.dp.toPx()), androidx.compose.ui.geometry.Offset(size.width, size.height - 1.dp.toPx()), strokeWidth = 0.7.dp.toPx())
                                     },
-                                    textStyle = TextStyle(fontSize = 14.sp, color = Color(checklistTextColor), lineHeight = 20.sp),
+                                    textStyle = TextStyle(fontSize = 14.sp, color = Color(checklistTextColor), lineHeight = 14.sp),
                                     singleLine = true,
                                     keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Done),
                                     keyboardActions = androidx.compose.foundation.text.KeyboardActions(onDone = {
@@ -2597,7 +2602,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         onValueChange = { val colored = applyPendingTextColor(it); val continued = continueNumberedLine(colored); bodyField = continued; body = continued.text },
                         modifier = Modifier.fillMaxWidth().weight(1f).padding(horizontal = 16.dp, vertical = 4.dp)
                             .drawBehind {
-                                val step = 47.dp.toPx()
+                                val step = 23.5.dp.toPx()
                                 var y = step
                                 while (y < size.height) {
                                     drawLine(Color(noteLineColor), androidx.compose.ui.geometry.Offset(0f, y), androidx.compose.ui.geometry.Offset(size.width, y), strokeWidth = 0.7.dp.toPx())
@@ -2634,7 +2639,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                 Icon(Icons.Default.KeyboardArrowDown, contentDescription = null, tint = Color(0xFF2874C8), modifier = Modifier.size(13.dp).align(androidx.compose.ui.Alignment.BottomEnd))
                             }
                         }
-                        IconButton(onClick = { showTextColorPicker = true }, modifier = Modifier.size(38.dp)) {
+                        IconButton(onClick = { textColorSelection = bodyField.selection; showTextColorPicker = true }, modifier = Modifier.size(38.dp)) {
                             Column(horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center, modifier = Modifier.size(28.dp)) {
                                 Text("A", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Color(0xFF333333))
                                 Box(Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(2.dp)).background(Color(0xFFD04444)))
