@@ -1479,34 +1479,39 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
+                        val homeIconPanelColor = Color(appHeaderColors[themeChoice].toLong())
+                        val homeIconTint = Color(readableTextColor(appHeaderColors[themeChoice].toInt()))
                         androidx.compose.material3.Surface(
-                            modifier = Modifier.size(40.dp).clickable { showArchived = !showArchived },
-                            shape = RoundedCornerShape(10.dp),
-                            color = if (showArchived) Color(appAccentColors[themeChoice].toLong()) else Color(appHeaderColors[themeChoice].toLong()).copy(alpha = 0.18f)
+                            modifier = Modifier.size(48.dp).clickable { showArchived = !showArchived },
+                            shape = RoundedCornerShape(12.dp),
+                            color = homeIconPanelColor
                         ) {
                             Box(contentAlignment = androidx.compose.ui.Alignment.Center) {
-                                Icon(if (showArchived) Icons.Default.Unarchive else Icons.Default.Archive, contentDescription = if (showArchived) "Catatan" else "Arsip", tint = if (showArchived) Color(readableTextColor(appAccentColors[themeChoice].toInt())) else Color(appAccentColors[themeChoice].toLong()), modifier = Modifier.size(20.dp))
+                                Icon(if (showArchived) Icons.Default.Unarchive else Icons.Default.Archive, contentDescription = if (showArchived) "Catatan" else "Arsip", tint = homeIconTint, modifier = Modifier.size(22.dp))
                             }
                         }
                         androidx.compose.material3.Surface(
-                            modifier = Modifier.size(40.dp).clickable { sortAlphabetically = !sortAlphabetically },
-                            shape = RoundedCornerShape(10.dp),
-                            color = if (sortAlphabetically) Color(appAccentColors[themeChoice].toLong()) else Color(appHeaderColors[themeChoice].toLong()).copy(alpha = 0.18f)
+                            modifier = Modifier.size(48.dp).clickable { sortAlphabetically = !sortAlphabetically },
+                            shape = RoundedCornerShape(12.dp),
+                            color = homeIconPanelColor
                         ) {
                             Box(contentAlignment = androidx.compose.ui.Alignment.Center) {
-                                Icon(Icons.Default.Sort, contentDescription = if (sortAlphabetically) "Urutkan A-Z" else "Terbaru", tint = if (sortAlphabetically) Color(readableTextColor(appAccentColors[themeChoice].toInt())) else Color(appAccentColors[themeChoice].toLong()), modifier = Modifier.size(21.dp))
+                                Icon(Icons.Default.Sort, contentDescription = if (sortAlphabetically) "Urutkan A-Z" else "Terbaru", tint = homeIconTint, modifier = Modifier.size(23.dp))
                             }
                         }
                         Spacer(Modifier.weight(1f))
-                        IconButton(
-                            onClick = {
+                        androidx.compose.material3.Surface(
+                            modifier = Modifier.size(48.dp).clickable {
                                 isListView = !isListView
                                 context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE)
                                     .edit().putBoolean("note_list_view", isListView).apply()
                             },
-                            modifier = Modifier.size(40.dp)
+                            shape = RoundedCornerShape(12.dp),
+                            color = homeIconPanelColor
                         ) {
-                            Icon(if (isListView) Icons.Default.GridView else Icons.Default.ViewAgenda, contentDescription = if (isListView) "Tampilan grid" else "Tampilan daftar", tint = Color(appAccentColors[themeChoice].toLong()), modifier = Modifier.size(21.dp))
+                            Box(contentAlignment = androidx.compose.ui.Alignment.Center) {
+                                Icon(if (isListView) Icons.Default.GridView else Icons.Default.ViewAgenda, contentDescription = if (isListView) "Tampilan grid" else "Tampilan daftar", tint = homeIconTint, modifier = Modifier.size(23.dp))
+                            }
                         }
                     }
                     if (searchExpanded) {
