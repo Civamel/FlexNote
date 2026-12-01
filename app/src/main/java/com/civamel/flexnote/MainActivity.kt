@@ -4321,11 +4321,10 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
             modifier = Modifier.fillMaxSize().background(themeColors[themeChoice]).drawBehind { appThemeBitmap?.let { drawImage(it.asImageBitmap(), dstSize = IntSize(size.width.toInt(), size.height.toInt())) } }.padding(padding).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            if (selected != 0) {
+            if (selected != 0 && selected != 2) {
                 Text(
                     text = when (selected) {
                         1 -> tr("Your checklists", languageChoice)
-                        2 -> tr("Choose your style", languageChoice)
                         4 -> trashText("trashTitle", languageChoice)
                         else -> tr("Settings", languageChoice)
                     },
@@ -4843,13 +4842,24 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     }
                 }
                 2 -> {
-                    Text(tr("Choose App Theme", languageChoice), style = MaterialTheme.typography.titleMedium)
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f))
+                    ) {
+                        Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text(tr("Choose your style", languageChoice), fontSize = 12.sp, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(tr("Choose App Theme", languageChoice), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Surface(modifier = Modifier.weight(1f).clickable { appThemeCategory = "Images" }, shape = RoundedCornerShape(10.dp), color = if (appThemeCategory == "Images") Color(0xFF477A55) else Color(0xFFE9EDF2)) {
                             Text(tr("Images", languageChoice), modifier = Modifier.padding(12.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center, color = if (appThemeCategory == "Images") Color.White else Color.DarkGray)
                         }
                         Surface(modifier = Modifier.weight(1f).clickable { appThemeCategory = "Colors" }, shape = RoundedCornerShape(10.dp), color = if (appThemeCategory == "Colors") Color(0xFF477A55) else Color(0xFFE9EDF2)) {
                             Text(tr("Colors", languageChoice), modifier = Modifier.padding(12.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center, color = if (appThemeCategory == "Colors") Color.White else Color.DarkGray)
+                        }
+                            if (appThemeCategory == "Images") {
+                                Text("60 image options", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
                         }
                     }
                     if (appThemeCategory == "Colors") {
@@ -4871,7 +4881,6 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                             }
                         }
                     } else {
-                        Text("60 image options", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         LazyColumn(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             items(60) { index ->
                                 val selectedImage = themeDraftImageChoice == index
