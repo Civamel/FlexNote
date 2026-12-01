@@ -2179,6 +2179,72 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
         }
     }
 
+    if (selected == 3 && !showEditor && !showChecklistEditor) {
+        Dialog(
+            onDismissRequest = { selected = 0 },
+            properties = DialogProperties(usePlatformDefaultWidth = false)
+        ) {
+            Box(
+                modifier = Modifier.fillMaxSize()
+                    .background(Color.Black.copy(alpha = 0.38f))
+                    .clickable { selected = 0 }
+            ) {
+                Column(
+                    modifier = Modifier.align(androidx.compose.ui.Alignment.CenterEnd)
+                        .fillMaxHeight()
+                        .fillMaxWidth(0.88f)
+                        .background(themeColors[themeChoice])
+                        .clickable(enabled = false) {}
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().height(48.dp),
+                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                    ) {
+                        Text(tr("Settings", languageChoice), modifier = Modifier.weight(1f),
+                            style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                        IconButton(onClick = { selected = 0 }) {
+                            Icon(Icons.Default.Close, contentDescription = tr("Close", languageChoice))
+                        }
+                    }
+                    HorizontalDivider()
+                    Card(modifier = Modifier.fillMaxWidth()) {
+                        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(tr("Your data", languageChoice), style = MaterialTheme.typography.titleMedium)
+                            Text(tr("Notes and checklists are stored locally on this device. They remain available when you reopen the app.", languageChoice))
+                        }
+                    }
+                    Card(modifier = Modifier.fillMaxWidth()) {
+                        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(tr("Language", languageChoice), style = MaterialTheme.typography.titleMedium)
+                            Text("${tr("Current language", languageChoice)}: ${languages[languageChoice]}")
+                            TextButton(onClick = { showLanguagePicker = true }) { Text(tr("Choose language", languageChoice)) }
+                        }
+                    }
+                    Card(modifier = Modifier.fillMaxWidth()) {
+                        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(tr("Appearance", languageChoice), style = MaterialTheme.typography.titleMedium)
+                            Text("${tr("Current theme", languageChoice)}: ${themeNames[themeChoice]}")
+                            TextButton(onClick = {
+                                themeOriginalChoice = themeChoice
+                                themeDraftChoice = themeChoice
+                                selected = 2
+                            }) { Text(tr("Change theme", languageChoice)) }
+                        }
+                    }
+                    Card(modifier = Modifier.fillMaxWidth()) {
+                        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text(tr("About Flex Note", languageChoice), style = MaterialTheme.typography.titleMedium)
+                            Text(tr("Organize everyday thoughts with notes, categories, archives, and checklists.", languageChoice))
+                            Text("Version 1.0")
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     if (showNoteColorPicker) {
         val currentThemeId = if (themeTargetChecklist) checklistThemeId else noteThemeId
         val draftTheme = editorThemes.firstOrNull { it.id == themeDraftId } ?: editorThemes.first { it.id == currentThemeId }
