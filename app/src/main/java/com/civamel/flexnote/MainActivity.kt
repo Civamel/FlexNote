@@ -2189,55 +2189,74 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     .background(Color.Black.copy(alpha = 0.38f))
                     .clickable { selected = 0 }
             ) {
-                Column(
+                ModalDrawerSheet(
                     modifier = Modifier.align(androidx.compose.ui.Alignment.CenterEnd)
                         .fillMaxHeight()
-                        .fillMaxWidth(0.88f)
-                        .background(themeColors[themeChoice])
-                        .clickable(enabled = false) {}
-                        .padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(14.dp)
+                        .fillMaxWidth(0.5f),
+                    drawerContainerColor = themeColors[themeChoice]
                 ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().height(48.dp),
-                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
-                    ) {
-                        Text(tr("Settings", languageChoice), modifier = Modifier.weight(1f),
-                            style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-                        IconButton(onClick = { selected = 0 }) {
-                            Icon(Icons.Default.Close, contentDescription = tr("Close", languageChoice))
+                    Column(modifier = Modifier.fillMaxSize()) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth()
+                                .background(Color(appHeaderColors[themeChoice].toLong()))
+                                .padding(start = 12.dp, top = 12.dp, end = 6.dp, bottom = 12.dp),
+                            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                        ) {
+                            Text(
+                                tr("Settings", languageChoice),
+                                modifier = Modifier.weight(1f),
+                                color = Color(readableTextColor(appHeaderColors[themeChoice].toInt())),
+                                fontSize = 18.sp,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            IconButton(onClick = { selected = 0 }, modifier = Modifier.size(34.dp)) {
+                                Icon(Icons.Default.Close, contentDescription = tr("Close", languageChoice),
+                                    tint = Color(readableTextColor(appHeaderColors[themeChoice].toInt())))
+                            }
                         }
-                    }
-                    HorizontalDivider()
-                    Card(modifier = Modifier.fillMaxWidth()) {
-                        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(tr("Your data", languageChoice), style = MaterialTheme.typography.titleMedium)
-                            Text(tr("Notes and checklists are stored locally on this device. They remain available when you reopen the app.", languageChoice))
-                        }
-                    }
-                    Card(modifier = Modifier.fillMaxWidth()) {
-                        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(tr("Language", languageChoice), style = MaterialTheme.typography.titleMedium)
-                            Text("${tr("Current language", languageChoice)}: ${languages[languageChoice]}")
-                            TextButton(onClick = { showLanguagePicker = true }) { Text(tr("Choose language", languageChoice)) }
-                        }
-                    }
-                    Card(modifier = Modifier.fillMaxWidth()) {
-                        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(tr("Appearance", languageChoice), style = MaterialTheme.typography.titleMedium)
-                            Text("${tr("Current theme", languageChoice)}: ${themeNames[themeChoice]}")
-                            TextButton(onClick = {
+                        HorizontalDivider(color = Color(0xFFE7E7E7), modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp))
+                        Column(
+                            modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
+                                .padding(horizontal = 8.dp),
+                            verticalArrangement = Arrangement.spacedBy(2.dp)
+                        ) {
+                            @Composable
+                            fun SettingsEntry(icon: ImageVector, title: String, description: String, onClick: () -> Unit) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth().clickable(onClick = onClick)
+                                        .padding(horizontal = 8.dp, vertical = 8.dp),
+                                    verticalAlignment = androidx.compose.ui.Alignment.Top
+                                ) {
+                                    Icon(icon, contentDescription = null, modifier = Modifier.padding(top = 2.dp).size(20.dp),
+                                        tint = Color(readableTextColor(themeColors[themeChoice].toInt())))
+                                    Spacer(Modifier.width(10.dp))
+                                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                        Text(title, fontSize = 14.sp, fontWeight = FontWeight.Medium,
+                                            color = Color(readableTextColor(themeColors[themeChoice].toInt())))
+                                        Text(description, fontSize = 11.sp, lineHeight = 14.sp,
+                                            color = Color(readableTextColor(themeColors[themeChoice].toInt())).copy(alpha = 0.68f))
+                                    }
+                                }
+                            }
+                            SettingsEntry(
+                                Icons.Default.Language,
+                                tr("Language", languageChoice),
+                                "${tr("Current language", languageChoice)}: ${languages[languageChoice]}"
+                            ) { showLanguagePicker = true }
+                            SettingsEntry(
+                                Icons.Default.Palette,
+                                tr("Appearance", languageChoice),
+                                "${tr("Current theme", languageChoice)}: ${themeNames[themeChoice]}"
+                            ) {
                                 themeOriginalChoice = themeChoice
                                 themeDraftChoice = themeChoice
                                 selected = 2
-                            }) { Text(tr("Change theme", languageChoice)) }
-                        }
-                    }
-                    Card(modifier = Modifier.fillMaxWidth()) {
-                        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text(tr("About Flex Note", languageChoice), style = MaterialTheme.typography.titleMedium)
-                            Text(tr("Organize everyday thoughts with notes, categories, archives, and checklists.", languageChoice))
-                            Text("Version 1.0")
+                            }
+                            SettingsEntry(
+                                Icons.Default.Info,
+                                tr("About Flex Note", languageChoice),
+                                tr("Organize everyday thoughts with notes, categories, archives, and checklists.", languageChoice) + "  •  Version 1.0"
+                            ) { }
                         }
                     }
                 }
