@@ -643,6 +643,7 @@ private val extendedTranslations = listOf(
         "App Theme" to "App Theme",
         "Sort" to "Sort",
         "Account sync is not available yet. Your notes are currently stored on this device." to "Account sync is not available yet. Your notes are currently stored on this device.",
+        "Exit app" to "Press back again to exit",
     ),
     mapOf(
         "Notes, ideas, and lists in one place" to "Catatan, ide, dan daftar dalam satu tempat",
@@ -757,6 +758,9 @@ private val extendedTranslations = listOf(
         "App Theme" to "Tema aplikasi",
         "Sort" to "Urutkan",
         "Account sync is not available yet. Your notes are currently stored on this device." to "Sinkronisasi akun belum tersedia. Catatan Anda saat ini tersimpan di perangkat ini.",
+        "Device authentication is unavailable." to "Autentikasi perangkat tidak tersedia.",
+        "Flex Note backup created." to "Cadangan Flex Note berhasil dibuat.",
+        "More apps will be available later." to "Aplikasi lainnya akan tersedia nanti.",
     ),
     mapOf(
         "Notes, ideas, and lists in one place" to "Notas, ideas y listas en un solo lugar",
