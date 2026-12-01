@@ -1233,16 +1233,25 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         showArchived -> tr("Archive", languageChoice)
                         else -> "Flex Note"
                     }
-                    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxHeight(),
+                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
                         if (selected == 0 && !showArchived) {
                             Image(
                                 painter = painterResource(id = R.drawable.flex_note_logo),
                                 contentDescription = "Logo Flex Note",
-                                modifier = Modifier.size(36.dp),
+                                modifier = Modifier.size(36.dp).background(Color.Transparent),
                                 contentScale = androidx.compose.ui.layout.ContentScale.Fit
                             )
                         }
-                        Text(barTitle, color = Color(readableTextColor(appHeaderColors[themeChoice].toInt())), style = TextStyle(fontSize = 18.sp, fontWeight = FontWeight.Medium))
+                        Text(
+                            barTitle,
+                            modifier = Modifier.alignByBaseline(),
+                            color = Color(readableTextColor(appHeaderColors[themeChoice].toInt())),
+                            style = TextStyle(fontSize = 18.sp, fontWeight = FontWeight.Medium)
+                        )
                     }
                 },
                 colors = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(containerColor = Color(appHeaderColors[themeChoice].toLong()), titleContentColor = Color(readableTextColor(appHeaderColors[themeChoice].toInt())), navigationIconContentColor = Color(readableTextColor(appHeaderColors[themeChoice].toInt())), actionIconContentColor = Color(readableTextColor(appHeaderColors[themeChoice].toInt()))),
