@@ -2249,7 +2249,9 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
             Surface(modifier = Modifier.fillMaxSize(), color = Color(checklistColor)) {
                 Column(modifier = Modifier.fillMaxSize().imePadding()) {
                     Row(
-                        modifier = Modifier.fillMaxWidth().height(40.dp).background(Color(checklistHeaderColor)).padding(horizontal = 4.dp),
+                        modifier = Modifier.fillMaxWidth().background(Color(checklistHeaderColor))
+                            .padding(top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding())
+                            .height(40.dp).padding(horizontal = 4.dp),
                         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
                     ) {
                         IconButton(onClick = {
