@@ -153,6 +153,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
@@ -584,9 +585,14 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
     var selected by remember { mutableIntStateOf(0) }
     var showStartupLoading by remember { mutableStateOf(true) }
     val loadingProgress by animateFloatAsState(
-        targetValue = if (showStartupLoading) 0f else 1f,
+        targetValue = 1f,
         animationSpec = tween(durationMillis = 6000),
         label = "startup_loading_progress"
+    )
+    val startupTextAlpha by animateFloatAsState(
+        targetValue = 1f,
+        animationSpec = tween(durationMillis = 1500),
+        label = "startup_text_alpha"
     )
     LaunchedEffect(Unit) {
         delay(6000)
@@ -1098,6 +1104,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     Spacer(modifier = Modifier.height(22.dp))
                     Text(
                         text = "Flexible Note",
+                        modifier = Modifier.alpha(startupTextAlpha),
                         color = Color.White,
                         style = TextStyle(
                             fontSize = 25.sp,
