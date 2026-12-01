@@ -315,14 +315,14 @@ private fun themePaperColor(theme: EditorTheme): Int {
 private fun themeRuleColor(paper: Int, header: Int): Int = if (colorLuminance(paper) >= 0.42f) blendArgb(paper, header, 0.10f) else blendArgb(paper, 0xFFFFFFFF.toInt(), 0.28f)
 
 private val editorThemes = listOf(
-EditorTheme(1,"Warna",0xFF2597F5.toInt(),0xFFFFFFFA.toInt(),0xFF1A1A1A.toInt(),0xFF1A1A1A.toInt()),
-EditorTheme(2,"Warna",0xFFFBAC47.toInt(),0,0xFFFFD369.toInt(),0xFF000000.toInt()),
-EditorTheme(3,"Warna",0xFF2ECC71.toInt(),0,0xFFA7FFBB.toInt(),0xFF000000.toInt()),
-EditorTheme(4,"Warna",0xFF2597F5.toInt(),0,0xFFADDAFF.toInt(),0xFF000000.toInt()),
-EditorTheme(5,"Warna",0xFFE74C3C.toInt(),0,0xFFFFADA7.toInt(),0xFF000000.toInt()),
-EditorTheme(6,"Warna",0xFF9B59B6.toInt(),0,0xFFE5A2FF.toInt(),0xFF000000.toInt()),
-EditorTheme(7,"Warna",0xFF00D6D0.toInt(),0,0xFF96E0FF.toInt(),0xFF000000.toInt()),
-EditorTheme(8,"Warna",0xFF6D313C.toInt(),0,0x80FFFFFF.toInt(),0xFFFFFFFF.toInt()),
+EditorTheme(1,"Colors",0xFF2597F5.toInt(),0xFFFFFFFA.toInt(),0xFF1A1A1A.toInt(),0xFF1A1A1A.toInt()),
+EditorTheme(2,"Colors",0xFFFBAC47.toInt(),0,0xFFFFD369.toInt(),0xFF000000.toInt()),
+EditorTheme(3,"Colors",0xFF2ECC71.toInt(),0,0xFFA7FFBB.toInt(),0xFF000000.toInt()),
+EditorTheme(4,"Colors",0xFF2597F5.toInt(),0,0xFFADDAFF.toInt(),0xFF000000.toInt()),
+EditorTheme(5,"Colors",0xFFE74C3C.toInt(),0,0xFFFFADA7.toInt(),0xFF000000.toInt()),
+EditorTheme(6,"Colors",0xFF9B59B6.toInt(),0,0xFFE5A2FF.toInt(),0xFF000000.toInt()),
+EditorTheme(7,"Colors",0xFF00D6D0.toInt(),0,0xFF96E0FF.toInt(),0xFF000000.toInt()),
+EditorTheme(8,"Colors",0xFF6D313C.toInt(),0,0x80FFFFFF.toInt(),0xFFFFFFFF.toInt()),
 EditorTheme(12,"Arsitektur",0xFFFFF3D6.toInt(),0xFFFFF3D6.toInt(),0x62946E3B.toInt(),0xFF727272.toInt()),
 EditorTheme(13,"Arsitektur",0xFFF1F4F7.toInt(),0xFFF1F4F7.toInt(),0x943B7194.toInt(),0xFF1A1A1A.toInt()),
 EditorTheme(14,"Arsitektur",0xFF343434.toInt(),0xFF343434.toInt(),0x74D7D7D7.toInt(),0xFFFFFFFF.toInt()),
@@ -350,7 +350,7 @@ EditorTheme(71,"Latar Belakang",0xFF477B9B.toInt(),0xFFEAF4FA.toInt(),0xFFC6DFEC
 EditorTheme(72,"Latar Belakang",0xFF557A58.toInt(),0xFFEDF5EC.toInt(),0xFFC9DEC8.toInt(),0xFF243D26.toInt()),
 EditorTheme(73,"Latar Belakang",0xFF826D58.toInt(),0xFFF5EEE6.toInt(),0xFFE2D1BE.toInt(),0xFF433426.toInt())
 )
-private val editorThemeCategories = listOf("Warna", "Gambar", "Ramadan", "Acara Lainnya", "Latar Belakang", "Arsitektur", "Seni", "Alam", "Kertas")
+private val editorThemeCategories = listOf("Colors", "Images", "Ramadan", "Acara Lainnya", "Latar Belakang", "Arsitektur", "Seni", "Alam", "Kertas")
 
 private fun restoreBodyField(text: String, encodedSpans: String): TextFieldValue {
     val builder = AnnotatedString.Builder(text)
@@ -405,7 +405,7 @@ private fun encodeBodySpans(value: TextFieldValue): String {
 
 private val coreTranslations = listOf(
     mapOf("Notes" to "Notes", "Checklist" to "Checklist", "Themes" to "Themes", "Settings" to "Settings", "Your notes" to "Your notes", "Your checklists" to "Your checklists", "Choose your style" to "Choose your style", "Language" to "Language", "Current language" to "Current language", "Choose language" to "Choose language", "Appearance" to "Appearance", "Change theme" to "Change theme", "Your data" to "Your data", "About Flex Note" to "About Flex Note", "Close" to "Close"),
-    mapOf("Notes" to "Catatan", "Checklist" to "Daftar cek", "Themes" to "Tema", "Settings" to "Pengaturan", "Your notes" to "Catatan Anda", "Your checklists" to "Daftar cek Anda", "Choose your style" to "Pilih gaya Anda", "Language" to "Bahasa", "Current language" to "Bahasa saat ini", "Choose language" to "Pilih bahasa", "Appearance" to "Tampilan", "Change theme" to "Ubah tema", "Your data" to "Data Anda", "About Flex Note" to "Tentang Flex Note", "Close" to "Tutup"),
+    mapOf("Notes" to "Notes", "Checklist" to "Daftar cek", "Themes" to "Tema", "Settings" to "Pengaturan", "Your notes" to "Notes Anda", "Your checklists" to "Daftar cek Anda", "Choose your style" to "Select gaya Anda", "Language" to "Bahasa", "Current language" to "Bahasa saat ini", "Choose language" to "Select bahasa", "Appearance" to "Tampilan", "Change theme" to "Ubah tema", "Your data" to "Data Anda", "About Flex Note" to "Tentang Flex Note", "Close" to "Close"),
     mapOf("Notes" to "Notas", "Checklist" to "Lista", "Themes" to "Temas", "Settings" to "Ajustes", "Your notes" to "Tus notas", "Your checklists" to "Tus listas", "Choose your style" to "Elige tu estilo", "Language" to "Idioma", "Current language" to "Idioma actual", "Choose language" to "Elegir idioma", "Appearance" to "Apariencia", "Change theme" to "Cambiar tema", "Your data" to "Tus datos", "About Flex Note" to "Acerca de Flex Note", "Close" to "Cerrar"),
     mapOf("Notes" to "Notes", "Checklist" to "Liste", "Themes" to "Thèmes", "Settings" to "Paramètres", "Your notes" to "Vos notes", "Your checklists" to "Vos listes", "Choose your style" to "Choisissez votre style", "Language" to "Langue", "Current language" to "Langue actuelle", "Choose language" to "Choisir la langue", "Appearance" to "Apparence", "Change theme" to "Changer le thème", "Your data" to "Vos données", "About Flex Note" to "À propos de Flex Note", "Close" to "Fermer"),
     mapOf("Notes" to "Notizen", "Checklist" to "Checkliste", "Themes" to "Designs", "Settings" to "Einstellungen", "Your notes" to "Deine Notizen", "Your checklists" to "Deine Checklisten", "Choose your style" to "Wähle deinen Stil", "Language" to "Sprache", "Current language" to "Aktuelle Sprache", "Choose language" to "Sprache wählen", "Appearance" to "Darstellung", "Change theme" to "Design ändern", "Your data" to "Deine Daten", "About Flex Note" to "Über Flex Note", "Close" to "Schließen"),
@@ -466,7 +466,7 @@ private val screenKeys = listOf(
 
 private val screenTranslations = listOf(
     listOf("Archive", "Search notes", "Search checklists", "Share", "Unpin", "Pin", "Restore", "No archived notes.", "No notes yet. Tap + to create your first note.", "No matching notes found.", "No checklists yet. Tap + to create one.", "No matching checklists found.", "Choose a theme", "Selected ✓", "Choose", "Complete all", "Uncheck all", "Clear completed", "Edit", "Save", "Cancel"),
-    listOf("Arsip", "Cari catatan", "Cari daftar cek", "Bagikan", "Lepas pin", "Sematkan", "Pulihkan", "Tidak ada catatan arsip.", "Belum ada catatan. Ketuk + untuk membuat catatan pertama.", "Catatan tidak ditemukan.", "Belum ada daftar cek. Ketuk + untuk membuatnya.", "Daftar cek tidak ditemukan.", "Pilih tema", "Dipilih ✓", "Pilih", "Selesaikan semua", "Batalkan semua centang", "Hapus yang selesai", "Edit", "Simpan", "Batal"),
+    listOf("Archive", "Cari catatan", "Cari daftar cek", "Bagikan", "Lepas pin", "Sematkan", "Pulihkan", "Tidak ada catatan arsip.", "Belum ada catatan. Ketuk + untuk membuat catatan pertama.", "Notes tidak ditemukan.", "Belum ada daftar cek. Ketuk + untuk membuatnya.", "Daftar cek tidak ditemukan.", "Select tema", "Selected ✓", "Select", "Selesaikan semua", "Batalkan semua centang", "Hapus yang selesai", "Edit", "Save", "Batal"),
     listOf("Archivo", "Buscar notas", "Buscar listas", "Compartir", "Desfijar", "Fijar", "Restaurar", "No hay notas archivadas.", "Aún no hay notas. Pulsa + para crear la primera.", "No se encontraron notas.", "Aún no hay listas. Pulsa + para crear una.", "No se encontraron listas.", "Elige un tema", "Seleccionado ✓", "Elegir", "Completar todo", "Desmarcar todo", "Borrar completados", "Editar", "Guardar", "Cancelar"),
     listOf("Archive", "Rechercher des notes", "Rechercher des listes", "Partager", "Désépingler", "Épingler", "Restaurer", "Aucune note archivée.", "Aucune note. Appuyez sur + pour en créer une.", "Aucune note trouvée.", "Aucune liste. Appuyez sur + pour en créer une.", "Aucune liste trouvée.", "Choisir un thème", "Sélectionné ✓", "Choisir", "Tout terminer", "Tout décocher", "Effacer les éléments terminés", "Modifier", "Enregistrer", "Annuler"),
     listOf("Archiv", "Notizen suchen", "Checklisten suchen", "Teilen", "Lösen", "Anheften", "Wiederherstellen", "Keine archivierten Notizen.", "Noch keine Notizen. Tippe auf +, um eine zu erstellen.", "Keine passenden Notizen gefunden.", "Noch keine Checklisten. Tippe auf +, um eine zu erstellen.", "Keine passenden Checklisten gefunden.", "Design wählen", "Ausgewählt ✓", "Wählen", "Alle erledigen", "Alle abwählen", "Erledigte löschen", "Bearbeiten", "Speichern", "Abbrechen"),
@@ -486,7 +486,7 @@ private val screenTranslations = listOf(
     listOf("آرکائیو", "نوٹس تلاش کریں", "فہرستیں تلاش کریں", "شیئر کریں", "پن ہٹائیں", "پن کریں", "بحال کریں", "کوئی محفوظ شدہ نوٹس نہیں۔", "ابھی کوئی نوٹس نہیں۔ پہلا نوٹ بنانے کے لیے + دبائیں۔", "مماثل نوٹس نہیں ملے۔", "ابھی کوئی فہرست نہیں۔ بنانے کے لیے + دبائیں۔", "مماثل فہرستیں نہیں ملیں۔", "تھیم منتخب کریں", "منتخب ✓", "منتخب کریں", "سب مکمل کریں", "سب کے نشان ہٹائیں", "مکمل شدہ صاف کریں", "ترمیم", "محفوظ کریں", "منسوخ"),
     listOf("Archiwum", "Szukaj notatek", "Szukaj list", "Udostępnij", "Odepnij", "Przypnij", "Przywróć", "Brak zarchiwizowanych notatek.", "Brak notatek. Naciśnij +, aby utworzyć pierwszą.", "Nie znaleziono pasujących notatek.", "Brak list. Naciśnij +, aby utworzyć listę.", "Nie znaleziono pasujących list.", "Wybierz motyw", "Wybrano ✓", "Wybierz", "Zaznacz wszystko", "Odznacz wszystko", "Wyczyść ukończone", "Edytuj", "Zapisz", "Anuluj"),
     listOf("New note", "Edit note", "New checklist", "Edit checklist", "Title", "Category (e.g. Work, Personal, Ideas)", "Write a note…", "Items (one per line)", "Delete note?", "This note will be permanently deleted.", "Delete checklist?", "This checklist will be permanently deleted.", "Delete", "Note", "AI Voice Note", "Recent / pinned", "All", "Untitled note", "Untitled checklist", "completed", "Current theme", "Open navigation menu", "Create", "Close create menu", "characters", "words"),
-    listOf("Catatan baru", "Edit catatan", "Checklist baru", "Edit checklist", "Judul", "Kategori (mis. Kerja, Pribadi, Ide)", "Tulis catatan…", "Item (satu per baris)", "Hapus catatan?", "Catatan ini akan dihapus permanen.", "Hapus checklist?", "Checklist ini akan dihapus permanen.", "Hapus", "Catatan", "Catatan Suara AI", "Terbaru / disematkan", "Semua", "Catatan tanpa judul", "Checklist tanpa judul", "selesai", "Tema saat ini", "Buka menu navigasi", "Buat", "Tutup menu buat", "karakter", "kata"),
+    listOf("Notes baru", "Edit catatan", "Checklist baru", "Edit checklist", "Judul", "Kategori (mis. Kerja, Pribadi, Ide)", "Tulis catatan…", "Item (satu per baris)", "Hapus catatan?", "Notes ini akan dihapus permanen.", "Hapus checklist?", "Checklist ini akan dihapus permanen.", "Hapus", "Notes", "Notes Suara AI", "Newest / disematkan", "Semua", "Notes tanpa judul", "Checklist tanpa judul", "selesai", "Tema saat ini", "Buka menu navigasi", "Buat", "Close menu buat", "karakter", "kata"),
     listOf("Nueva nota", "Editar nota", "Nueva lista", "Editar lista", "Título", "Categoría (p. ej., Trabajo, Personal, Ideas)", "Escribe una nota…", "Elementos (uno por línea)", "¿Eliminar nota?", "Esta nota se eliminará permanentemente.", "¿Eliminar lista?", "Esta lista se eliminará permanentemente.", "Eliminar", "Nota", "Nota de voz IA", "Recientes / fijadas", "Todas", "Nota sin título", "Lista sin título", "completado", "Tema actual", "Abrir menú de navegación", "Crear", "Cerrar menú de creación", "caracteres", "palabras"),
     listOf("Nouvelle note", "Modifier la note", "Nouvelle liste", "Modifier la liste", "Titre", "Catégorie (ex. Travail, Personnel, Idées)", "Écrire une note…", "Éléments (un par ligne)", "Supprimer la note ?", "Cette note sera définitivement supprimée.", "Supprimer la liste ?", "Cette liste sera définitivement supprimée.", "Supprimer", "Note", "Note vocale IA", "Récentes / épinglées", "Toutes", "Note sans titre", "Liste sans titre", "terminé", "Thème actuel", "Ouvrir le menu", "Créer", "Fermer le menu de création", "caractères", "mots"),
     listOf("Neue Notiz", "Notiz bearbeiten", "Neue Checkliste", "Checkliste bearbeiten", "Titel", "Kategorie (z. B. Arbeit, Privat, Ideen)", "Notiz schreiben…", "Einträge (eine pro Zeile)", "Notiz löschen?", "Diese Notiz wird dauerhaft gelöscht.", "Checkliste löschen?", "Diese Checkliste wird dauerhaft gelöscht.", "Löschen", "Notiz", "KI-Sprachnotiz", "Neueste / angeheftet", "Alle", "Unbenannte Notiz", "Unbenannte Checkliste", "erledigt", "Aktuelles Design", "Navigationsmenü öffnen", "Erstellen", "Erstellungsmenü schließen", "Zeichen", "Wörter"),
@@ -506,7 +506,7 @@ private val screenTranslations = listOf(
     listOf("نیا نوٹ", "نوٹ میں ترمیم", "نئی فہرست", "فہرست میں ترمیم", "عنوان", "زمرہ (مثلاً کام، ذاتی، خیالات)", "نوٹ لکھیں…", "آئٹمز (ہر سطر میں ایک)", "نوٹ حذف کریں؟", "یہ نوٹ مستقل طور پر حذف ہو جائے گا۔", "فہرست حذف کریں؟", "یہ فہرست مستقل طور پر حذف ہو جائے گی۔", "حذف کریں", "نوٹ", "AI صوتی نوٹ", "حالیہ / پن شدہ", "سب", "بلا عنوان نوٹ", "بلا عنوان فہرست", "مکمل", "موجودہ تھیم", "نیویگیشن مینو کھولیں", "بنائیں", "تخلیق مینو بند کریں", "حروف", "الفاظ"),
     listOf("Nowa notatka", "Edytuj notatkę", "Nowa lista", "Edytuj listę", "Tytuł", "Kategoria (np. Praca, Osobiste, Pomysły)", "Napisz notatkę…", "Elementy (po jednym w wierszu)", "Usunąć notatkę?", "Ta notatka zostanie trwale usunięta.", "Usunąć listę?", "Ta lista zostanie trwale usunięta.", "Usuń", "Notatka", "Notatka głosowa AI", "Najnowsze / przypięte", "Wszystkie", "Notatka bez tytułu", "Lista bez tytułu", "ukończono", "Aktualny motyw", "Otwórz menu nawigacji", "Utwórz", "Zamknij menu tworzenia", "znaki", "słowa"),
     listOf("Category", "A simple space for notes, ideas, and checklists.", "Notes and checklists are stored locally on this device. They remain available when you reopen the app.", "Organize everyday thoughts with notes, categories, archives, and checklists."),
-    listOf("Kategori", "Tempat sederhana untuk catatan, ide, dan daftar cek.", "Catatan dan daftar cek disimpan secara lokal di perangkat ini dan tersedia saat aplikasi dibuka kembali.", "Atur pemikiran sehari-hari dengan catatan, kategori, arsip, dan daftar cek."),
+    listOf("Kategori", "Tempat sederhana untuk catatan, ide, dan daftar cek.", "Notes dan daftar cek disimpan secara lokal di perangkat ini dan tersedia saat aplikasi dibuka kembali.", "Atur pemikiran sehari-hari dengan catatan, kategori, arsip, dan daftar cek."),
     listOf("Categoría", "Un espacio sencillo para notas, ideas y listas.", "Las notas y listas se guardan localmente en este dispositivo y estarán disponibles al volver a abrir la aplicación.", "Organiza tus ideas diarias con notas, categorías, archivos y listas."),
     listOf("Catégorie", "Un espace simple pour les notes, idées et listes.", "Les notes et listes sont stockées localement sur cet appareil et restent disponibles à la réouverture de l’application.", "Organisez vos pensées avec des notes, catégories, archives et listes."),
     listOf("Kategorie", "Ein einfacher Ort für Notizen, Ideen und Checklisten.", "Notizen und Checklisten werden lokal auf diesem Gerät gespeichert und sind beim erneuten Öffnen verfügbar.", "Organisiere Gedanken mit Notizen, Kategorien, Archiven und Checklisten."),
@@ -567,7 +567,7 @@ private fun trashText(key: String, languageIndex: Int): String {
     )
     val indonesian = mapOf(
         "trashTitle" to "Sampah",
-        "trashEmpty" to "Sampah kosong. Catatan dan checklist yang dihapus akan muncul di sini.",
+        "trashEmpty" to "Sampah kosong. Notes dan checklist yang dihapus akan muncul di sini.",
         "notesHeader" to "CATATAN",
         "checklistsHeader" to "CHECKLIST",
         "untitledNote" to "Tanpa judul",
@@ -575,7 +575,7 @@ private fun trashText(key: String, languageIndex: Int): String {
         "restore" to "Pulihkan",
         "deleteForever" to "Hapus permanen",
         "moveNoteTitle" to "Pindahkan catatan ke Sampah?",
-        "moveNoteBody" to "Catatan masih dapat dipulihkan nanti dari menu Sampah.",
+        "moveNoteBody" to "Notes masih dapat dipulihkan nanti dari menu Sampah.",
         "moveChecklistTitle" to "Pindahkan checklist ke Sampah?",
         "moveChecklistBody" to "Checklist masih dapat dipulihkan nanti dari menu Sampah.",
         "move" to "Pindahkan",
@@ -803,7 +803,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
     var noteEditorMenuExpanded by remember { mutableStateOf(false) }
     var showNoteColorPicker by remember { mutableStateOf(false) }
     var themeTargetChecklist by remember { mutableStateOf(false) }
-    var themeCategory by remember { mutableStateOf("Warna") }
+    var themeCategory by remember { mutableStateOf("Colors") }
     var themeDraftEditorImage by remember { mutableIntStateOf(editorImageChoice.coerceAtLeast(0)) }
     var themeDraftId by remember { mutableIntStateOf(2) }
     var noteThemeId by remember { mutableIntStateOf(2) }
@@ -844,7 +844,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                 (context as? android.app.Activity)?.finish()
             } else {
                 lastBackPress = now
-                android.widget.Toast.makeText(context, "Tekan kembali sekali lagi untuk keluar", android.widget.Toast.LENGTH_SHORT).show()
+                android.widget.Toast.makeText(context, "Press back again to exit", android.widget.Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -1064,7 +1064,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                 startEdit(unlocked)
             }
         } else if (note != null) {
-            drawerNotice = "Autentikasi dibatalkan. Catatan tetap terkunci."
+            drawerNotice = "Autentikasi dibatalkan. Notes tetap terkunci."
         }
     }
     fun openNote(note: NoteEntity) {
@@ -1286,10 +1286,10 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     ) {
                         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text("Flex Note", color = Color(readableTextColor(appHeaderColors[themeChoice].toInt())), fontSize = 18.sp, fontWeight = FontWeight.SemiBold, fontFamily = elegantFontFamily)
-                            Text("Catatan, ide, dan daftar dalam satu tempat", color = Color(readableTextColor(appHeaderColors[themeChoice].toInt())).copy(alpha = 0.8f), fontSize = 10.sp)
+                            Text("Notes, ideas, and lists in one place", color = Color(readableTextColor(appHeaderColors[themeChoice].toInt())).copy(alpha = 0.8f), fontSize = 10.sp)
                         }
                         IconButton(onClick = { scope.launch { drawerState.close() } }, modifier = Modifier.size(34.dp)) {
-                            Icon(Icons.Default.Close, contentDescription = "Tutup panel", tint = Color(readableTextColor(appHeaderColors[themeChoice].toInt())))
+                            Icon(Icons.Default.Close, contentDescription = "Close panel", tint = Color(readableTextColor(appHeaderColors[themeChoice].toInt())))
                         }
                     }
                     HorizontalDivider(color = Color(0xFFE7E7E7), modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp))
@@ -1315,7 +1315,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     DrawerMenuRow(Icons.Default.Sync, "Sinkronkan akun") {
                         scope.launch { drawerState.close() }
                         selected = 3
-                        drawerNotice = "Sinkronisasi akun belum tersedia. Catatan saat ini tersimpan di perangkat."
+                        drawerNotice = "Sinkronisasi akun belum tersedia. Notes saat ini tersimpan di perangkat."
                     }
                     DrawerMenuRow(Icons.Default.CloudUpload, "Cadangkan Data") {
                         scope.launch { drawerState.close() }
@@ -1522,7 +1522,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                             ) {
                                 Icon(Icons.Default.Mic, contentDescription = null, modifier = Modifier.size(20.dp), tint = Color(0xFF9A6A45))
                                 Spacer(Modifier.width(12.dp))
-                                Text("Rekaman suara", modifier = Modifier.weight(1f), color = Color(0xFF65594F), style = MaterialTheme.typography.labelLarge)
+                                Text("Voice recording", modifier = Modifier.weight(1f), color = Color(0xFF65594F), style = MaterialTheme.typography.labelLarge)
                             }
                             }
                             androidx.compose.material3.TextButton(
@@ -1582,7 +1582,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                             color = homeIconPanelColor
                         ) {
                             Box(contentAlignment = androidx.compose.ui.Alignment.Center) {
-                                Icon(if (showArchived) Icons.Default.Unarchive else Icons.Default.Archive, contentDescription = if (showArchived) "Catatan" else "Arsip", tint = homeIconTint, modifier = Modifier.size(22.dp))
+                                Icon(if (showArchived) Icons.Default.Unarchive else Icons.Default.Archive, contentDescription = if (showArchived) "Notes" else "Archive", tint = homeIconTint, modifier = Modifier.size(22.dp))
                             }
                         }
                         androidx.compose.material3.Surface(
@@ -1591,7 +1591,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                             color = homeIconPanelColor
                         ) {
                             Box(contentAlignment = androidx.compose.ui.Alignment.Center) {
-                                Icon(Icons.Default.Sort, contentDescription = if (sortAlphabetically) "Urutkan A-Z" else "Terbaru", tint = homeIconTint, modifier = Modifier.size(23.dp))
+                                Icon(Icons.Default.Sort, contentDescription = if (sortAlphabetically) "Sort A–Z" else "Newest", tint = homeIconTint, modifier = Modifier.size(23.dp))
                             }
                         }
                         Spacer(Modifier.weight(1f))
@@ -1605,7 +1605,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                             color = homeIconPanelColor
                         ) {
                             Box(contentAlignment = androidx.compose.ui.Alignment.Center) {
-                                Icon(if (isListView) Icons.Default.GridView else Icons.Default.ViewAgenda, contentDescription = if (isListView) "Tampilan grid" else "Tampilan daftar", tint = homeIconTint, modifier = Modifier.size(23.dp))
+                                Icon(if (isListView) Icons.Default.GridView else Icons.Default.ViewAgenda, contentDescription = if (isListView) "Grid view" else "List view", tint = homeIconTint, modifier = Modifier.size(23.dp))
                             }
                         }
                     }
@@ -1774,7 +1774,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                                             }
                                                         )
                                                         DropdownMenuItem(
-                                                            text = { Text("Pindahkan ke Sampah") },
+                                                            text = { Text("Move to Trash") },
                                                             leadingIcon = { Icon(Icons.Default.DeleteOutline, contentDescription = null) },
                                                             onClick = { pendingDeleteNote = item; showHomeItemMenu = false }
                                                         )
@@ -1799,7 +1799,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                                             }
                                                         )
                                                         DropdownMenuItem(
-                                                            text = { Text("Pindahkan ke Sampah") },
+                                                            text = { Text("Move to Trash") },
                                                             leadingIcon = { Icon(Icons.Default.DeleteOutline, contentDescription = null) },
                                                             onClick = { pendingDeleteChecklist = item; showHomeItemMenu = false }
                                                         )
@@ -1908,7 +1908,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                         )
                                         Box {
                                             IconButton(onClick = { showChecklistOptions = true }, modifier = Modifier.size(40.dp)) {
-                                                Icon(Icons.Default.MoreVert, contentDescription = "Opsi daftar cek", tint = Color(0xFF8A725F), modifier = Modifier.size(20.dp))
+                                                Icon(Icons.Default.MoreVert, contentDescription = "Checklist options", tint = Color(0xFF8A725F), modifier = Modifier.size(20.dp))
                                             }
                                             DropdownMenu(expanded = showChecklistOptions, onDismissRequest = { showChecklistOptions = false }) {
                                                 DropdownMenuItem(
@@ -1951,7 +1951,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                                     }
                                                 )
                                                 DropdownMenuItem(
-                                                    text = { Text("Pindahkan ke Sampah") },
+                                                    text = { Text("Move to Trash") },
                                                     leadingIcon = { Icon(Icons.Default.DeleteOutline, contentDescription = null) },
                                                     onClick = {
                                                         showChecklistOptions = false
@@ -2085,13 +2085,13 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     }
                 }
                 2 -> {
-                    Text("Pilih Tema Aplikasi", style = MaterialTheme.typography.titleMedium)
+                    Text("Choose App Theme", style = MaterialTheme.typography.titleMedium)
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Surface(modifier = Modifier.weight(1f).clickable { themeDraftImageChoice = -1 }, shape = RoundedCornerShape(10.dp), color = if (themeDraftImageChoice < 0) Color(0xFF477A55) else Color(0xFFE9EDF2)) {
-                            Text("Warna", modifier = Modifier.padding(12.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center, color = if (themeDraftImageChoice < 0) Color.White else Color.DarkGray)
+                            Text("Colors", modifier = Modifier.padding(12.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center, color = if (themeDraftImageChoice < 0) Color.White else Color.DarkGray)
                         }
                         Surface(modifier = Modifier.weight(1f).clickable { if (themeDraftImageChoice < 0) themeDraftImageChoice = if (themeImageChoice >= 0) themeImageChoice else 0 }, shape = RoundedCornerShape(10.dp), color = if (themeDraftImageChoice >= 0) Color(0xFF477A55) else Color(0xFFE9EDF2)) {
-                            Text("Gambar", modifier = Modifier.padding(12.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center, color = if (themeDraftImageChoice >= 0) Color.White else Color.DarkGray)
+                            Text("Images", modifier = Modifier.padding(12.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center, color = if (themeDraftImageChoice >= 0) Color.White else Color.DarkGray)
                         }
                     }
                     if (themeDraftImageChoice < 0) {
@@ -2106,14 +2106,14 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                         }
                                         Row(modifier = Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                                             Text(themeNames[index], modifier = Modifier.weight(1f), color = themeTextColors[index], fontWeight = FontWeight.SemiBold)
-                                            Text(if (selectedTheme) "Pratinjau aktif" else "Pilih", color = Color(appAccentColors[index].toLong()), fontSize = 11.sp)
+                                            Text(if (selectedTheme) "Preview active" else "Select", color = Color(appAccentColors[index].toLong()), fontSize = 11.sp)
                                         }
                                     }
                                 }
                             }
                         }
                     } else {
-                        Text("59 pilihan gambar", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("59 image options", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         LazyColumn(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             items(59) { index ->
                                 val selectedImage = themeDraftImageChoice == index
@@ -2122,7 +2122,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                     Row(modifier = Modifier.padding(7.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                                         if (thumb != null) Image(bitmap = thumb.asImageBitmap(), contentDescription = "Tema gambar ${index + 1}", modifier = Modifier.width(96.dp).height(68.dp).clip(RoundedCornerShape(8.dp)), contentScale = ContentScale.Crop)
                                         Spacer(Modifier.width(12.dp))
-                                        Text("Gambar ${index + 1}", modifier = Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
+                                        Text("Images ${index + 1}", modifier = Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
                                         if (selectedImage) Text("✓", color = Color(0xFF2196F3), fontWeight = FontWeight.Bold)
                                     }
                                 }
@@ -2130,7 +2130,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         }
                     }
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        OutlinedButton(onClick = { themeChoice = themeOriginalChoice; themeDraftChoice = themeOriginalChoice; themeDraftImageChoice = themeImageChoice; selected = 0 }, modifier = Modifier.weight(1f)) { Text("BATAL") }
+                        OutlinedButton(onClick = { themeChoice = themeOriginalChoice; themeDraftChoice = themeOriginalChoice; themeDraftImageChoice = themeImageChoice; selected = 0 }, modifier = Modifier.weight(1f)) { Text("CANCEL") }
                         Button(onClick = {
                             if (themeDraftImageChoice >= 0) {
                                 themeImageChoice = themeDraftImageChoice
@@ -2141,7 +2141,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                 context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE).edit().putInt("theme_choice", themeChoice).putInt("app_theme_image", -1).apply()
                             }
                             selected = 0
-                        }, modifier = Modifier.weight(1.2f)) { Icon(Icons.Default.Save, contentDescription = null, modifier = Modifier.size(18.dp)); Spacer(Modifier.width(7.dp)); Text("SIMPAN") }
+                        }, modifier = Modifier.weight(1.2f)) { Icon(Icons.Default.Save, contentDescription = null, modifier = Modifier.size(18.dp)); Spacer(Modifier.width(7.dp)); Text("SAVE") }
                     }
                 }
                 else -> {
@@ -2266,10 +2266,10 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     .background(Color(0xFFF8F9FB)).padding(bottom = 12.dp)
             ) {
                 Row(modifier = Modifier.fillMaxWidth().height(56.dp).padding(start = 18.dp, end = 12.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                    Text("Latar Pengeditan", fontSize = 19.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF202124))
+                    Text("Editor Background", fontSize = 19.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF202124))
                     Spacer(modifier = Modifier.weight(1f))
                     IconButton(onClick = { showNoteColorPicker = false }, modifier = Modifier.size(40.dp)) {
-                        Icon(Icons.Default.Close, contentDescription = "Tutup", tint = Color(0xFF555555))
+                        Icon(Icons.Default.Close, contentDescription = "Close", tint = Color(0xFF555555))
                     }
                 }
                 Row(modifier = Modifier.fillMaxWidth().height(48.dp).horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp),
@@ -2278,7 +2278,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         val selectedCategory = themeCategory == name
                         Surface(modifier = Modifier.clickable {
                             themeCategory = name
-                            if (name != "Gambar") editorThemes.firstOrNull { it.category == name }?.let { themeDraftId = it.id }
+                            if (name != "Images") editorThemes.firstOrNull { it.category == name }?.let { themeDraftId = it.id }
                         }, shape = RoundedCornerShape(20.dp), color = if (selectedCategory) Color(0xFF2196F3) else Color(0xFFE9EDF2)) {
                             Text(name, modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp), fontSize = 12.sp,
                                 color = if (selectedCategory) Color.White else Color(0xFF59616B),
@@ -2290,26 +2290,26 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     "Ramadan" -> "Tema Ramadan • gambar sementara"
                     "Acara Lainnya" -> "Tema acara • gambar sementara"
                     "Latar Belakang" -> "Latar foto • gambar sementara"
-                    else -> "Pilih tampilan untuk catatan atau ceklis ini"
+                    else -> "Select tampilan untuk catatan atau ceklis ini"
                 }, modifier = Modifier.padding(start = 18.dp, top = 10.dp, bottom = 8.dp), fontSize = 12.sp, color = Color(0xFF737B85))
                 Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).height(142.dp)
                     .clip(RoundedCornerShape(12.dp)).background(Color(previewBackground))) {
                     Column(modifier = Modifier.fillMaxWidth()) {
                         Box(modifier = Modifier.fillMaxWidth().height(34.dp).background(Color(draftTheme.header)).padding(horizontal = 12.dp),
                             contentAlignment = androidx.compose.ui.Alignment.CenterStart) {
-                            Text(if (themeCategory == "Warna") "Flex Note" else placeholderLabel, color = Color(headerText), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, fontFamily = if (themeCategory == "Warna") elegantFontFamily else FontFamily.Default)
+                            Text(if (themeCategory == "Colors") "Flex Note" else placeholderLabel, color = Color(headerText), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, fontFamily = if (themeCategory == "Colors") elegantFontFamily else FontFamily.Default)
                         }
                         Column(modifier = Modifier.fillMaxWidth().weight(1f).padding(horizontal = 13.dp, vertical = 9.dp)) {
-                            Text("Judul catatan / ceklis", color = Color(draftTheme.text), fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                            Text("Note / checklist title", color = Color(draftTheme.text), fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
                             Spacer(Modifier.height(7.dp))
                             repeat(3) { HorizontalDivider(color = Color(previewLine), thickness = 1.dp); Spacer(Modifier.height(7.dp)) }
-                            Text("Contoh isi catatan", color = Color(previewText), fontSize = 11.sp)
+                            Text("Sample note content", color = Color(previewText), fontSize = 11.sp)
                         }
                     }
                 }
-                Text("Pilih desain", modifier = Modifier.padding(start = 18.dp, top = 14.dp, bottom = 8.dp), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF343A40))
+                Text("Select desain", modifier = Modifier.padding(start = 18.dp, top = 14.dp, bottom = 8.dp), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF343A40))
 
-                if (themeCategory == "Gambar") {
+                if (themeCategory == "Images") {
                     LazyColumn(modifier = Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         items(59) { index ->
                             val selectedImage = themeDraftEditorImage == index
@@ -2322,7 +2322,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                 Row(modifier = Modifier.padding(7.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                                     if (thumb != null) Image(bitmap = thumb.asImageBitmap(), contentDescription = "Latar gambar " + (index + 1), modifier = Modifier.width(96.dp).height(68.dp).clip(RoundedCornerShape(8.dp)), contentScale = ContentScale.Crop)
                                     Spacer(Modifier.width(12.dp))
-                                    Text("Gambar " + (index + 1), modifier = Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
+                                    Text("Images " + (index + 1), modifier = Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
                                     if (selectedImage) Text("✓", color = Color(0xFF2196F3), fontWeight = FontWeight.Bold)
                                 }
                             }
@@ -2348,19 +2348,19 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                     Text(topLabel, color = Color(readableTextColor(theme.header)), fontSize = 13.sp, fontWeight = FontWeight.Bold, fontFamily = if (topLabel == "Flex Note") elegantFontFamily else FontFamily.Default)
                                 }
                                 Column(modifier = Modifier.fillMaxWidth().weight(1f).padding(8.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                                    Text("Judul catatan", color = Color(theme.text), fontSize = 10.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                                    Text("Note title", color = Color(theme.text), fontSize = 10.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                                     repeat(3) { HorizontalDivider(color = Color(themeRuleColor(paper, theme.header)), thickness = 1.dp) }
                                     Spacer(Modifier.weight(1f))
-                                    Text(if (selectedTheme) "✓ Dipilih" else "Pilih", color = if (selectedTheme) Color(0xFF1976D2) else Color(ink), fontSize = 10.sp)
+                                    Text(if (selectedTheme) "✓ Selected" else "Select", color = if (selectedTheme) Color(0xFF1976D2) else Color(ink), fontSize = 10.sp)
                                 }
                             }
                         }
                     }
                 }
                 Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Button(onClick = { themeDraftEditorImage = editorImageChoice.coerceAtLeast(0); showNoteColorPicker = false }, modifier = Modifier.weight(1f).height(46.dp)) { Text("BATAL") }
+                    Button(onClick = { themeDraftEditorImage = editorImageChoice.coerceAtLeast(0); showNoteColorPicker = false }, modifier = Modifier.weight(1f).height(46.dp)) { Text("CANCEL") }
                     Button(onClick = {
-                        if (themeCategory == "Gambar") {
+                        if (themeCategory == "Images") {
                             if (themeTargetChecklist) checklistBackgroundImageIndex = themeDraftEditorImage.coerceIn(0, 58)
                             else noteBackgroundImageIndex = themeDraftEditorImage.coerceIn(0, 58)
                         } else {
@@ -2378,7 +2378,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                             }
                         }
                         showNoteColorPicker = false
-                    }, modifier = Modifier.weight(1.3f).height(46.dp)) { Text("MENERAPKAN") }
+                    }, modifier = Modifier.weight(1.3f).height(46.dp)) { Text("APPLY") }
                 }
             }
         }
@@ -2388,7 +2388,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
         val textColors = listOf(0xFF202124L, 0xFFD32F2FL, 0xFFE65100L, 0xFFF9A825L, 0xFF2E7D32L, 0xFF00897BL, 0xFF1976D2L, 0xFF3949ABL, 0xFF8E24AAL, 0xFFAD1457L).map { it.toInt() }
         AlertDialog(
             onDismissRequest = { showTextColorPicker = false },
-            title = { Text(if (languageChoice == 1) "Warna teks" else "Text color") },
+            title = { Text(if (languageChoice == 1) "Colors teks" else "Text color") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     textColors.chunked(5).forEach { colorRow ->
@@ -2405,7 +2405,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = { showTextColorPicker = false }) { Text(if (languageChoice == 1) "Tutup" else "Close") } }
+            confirmButton = { TextButton(onClick = { showTextColorPicker = false }) { Text(if (languageChoice == 1) "Close" else "Close") } }
         )
     }
 
@@ -2532,7 +2532,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
         AlertDialog(
             onDismissRequest = { pendingPermanentChecklist = null },
             title = { Text(trashText("permanentChecklistTitle", languageChoice)) },
-            text = { Text("Checklist ini tidak dapat dipulihkan setelah dihapus.") },
+            text = { Text("This checklist cannot be restored after deletion.") },
             confirmButton = {
                 Button(onClick = {
                     val item = pendingPermanentChecklist
@@ -2620,21 +2620,21 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                             }
                         }, enabled = !isSavingChecklist, modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(Color.White.copy(alpha = 0.22f)).padding(horizontal = 8.dp, vertical = 4.dp)) {
                             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                                Icon(Icons.Default.Save, contentDescription = "Simpan checklist", tint = Color(readableTextColor(checklistHeaderColor)), modifier = Modifier.size(20.dp))
+                                Icon(Icons.Default.Save, contentDescription = "Save checklist", tint = Color(readableTextColor(checklistHeaderColor)), modifier = Modifier.size(20.dp))
                                 Spacer(Modifier.width(5.dp))
-                                Text(if (isSavingChecklist) "Menyimpan…" else "Simpan", color = Color(readableTextColor(checklistHeaderColor)), fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                                Text(if (isSavingChecklist) "Saving…" else "Save", color = Color(readableTextColor(checklistHeaderColor)), fontSize = 13.sp, fontWeight = FontWeight.Bold)
                             }
                         }
                         Box {
                             IconButton(onClick = { checklistEditorMenuExpanded = true }, modifier = Modifier.size(36.dp)) { Icon(Icons.Default.MoreVert, contentDescription = "More options", tint = Color(readableTextColor(checklistHeaderColor))) }
                             DropdownMenu(expanded = checklistEditorMenuExpanded, onDismissRequest = { checklistEditorMenuExpanded = false }) {
                                 DropdownMenuItem(
-                                    text = { Text("Tema Latar") },
+                                    text = { Text("Background Theme") },
                                     leadingIcon = { Icon(Icons.Default.Palette, contentDescription = null, tint = Color(checklistHeaderColor)) },
                                     onClick = {
                                         checklistEditorMenuExpanded = false
                                         themeTargetChecklist = true
-                                        themeCategory = "Warna"
+                                        themeCategory = "Colors"
                                         themeDraftId = checklistThemeId
                                         themeDraftEditorImage = (if (checklistBackgroundImageIndex == -2) editorImageChoice else checklistBackgroundImageIndex).coerceAtLeast(0)
                                         showNoteColorPicker = true
@@ -2758,7 +2758,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                         checklistItems = updated.joinToString("\n")
                                     }),
                                     decorationBox = { inner ->
-                                        if (label.isEmpty()) Text("Tulis item checklist…", color = Color(checklistTextColor).copy(alpha = 0.48f), fontSize = 14.sp)
+                                        if (label.isEmpty()) Text("Write a checklist item…", color = Color(checklistTextColor).copy(alpha = 0.48f), fontSize = 14.sp)
                                         inner()
                                     }
                                 )
@@ -2773,7 +2773,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                         checklistItems = updated.joinToString("\n")
                                     }
                                 ) {
-                                    Icon(Icons.Default.KeyboardArrowUp, contentDescription = "Pindahkan item ke atas", tint = Color(0xFF9A6A45), modifier = Modifier.size(18.dp))
+                                    Icon(Icons.Default.KeyboardArrowUp, contentDescription = "Move item up", tint = Color(0xFF9A6A45), modifier = Modifier.size(18.dp))
                                 }
                                 IconButton(
                                     modifier = Modifier.size(30.dp),
@@ -2786,14 +2786,14 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                         checklistItems = updated.joinToString("\n")
                                     }
                                 ) {
-                                    Icon(Icons.Default.KeyboardArrowDown, contentDescription = "Pindahkan item ke bawah", tint = Color(0xFF9A6A45), modifier = Modifier.size(18.dp))
+                                    Icon(Icons.Default.KeyboardArrowDown, contentDescription = "Move item down", tint = Color(0xFF9A6A45), modifier = Modifier.size(18.dp))
                                 }
                                 IconButton(onClick = {
                                     val updated = draftRows.toMutableList()
                                     updated.removeAt(index)
                                     checklistItems = updated.joinToString("\n")
                                 }) {
-                                    Icon(Icons.Default.DeleteOutline, contentDescription = "Hapus item", tint = Color(0xFF9A6A45), modifier = Modifier.size(18.dp))
+                                    Icon(Icons.Default.DeleteOutline, contentDescription = "Delete item", tint = Color(0xFF9A6A45), modifier = Modifier.size(18.dp))
                                 }
                             }
                             if (index < draftRows.lastIndex) HorizontalDivider(color = Color(checklistLineColor), thickness = 0.5.dp)
@@ -2805,7 +2805,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                             modifier = Modifier.fillMaxWidth().height(36.dp)
                         ) {
                             Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Text("  Tambah item")
+                            Text("  Add item")
                         }
                     }
                     HorizontalDivider(color = Color(0xFFE8DCCB), thickness = 0.7.dp)
@@ -2814,7 +2814,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         horizontalArrangement = Arrangement.SpaceEvenly,
                         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
                     ) {
-                        IconButton(onClick = { themeTargetChecklist = true; themeCategory = "Warna"; themeDraftId = checklistThemeId; themeDraftEditorImage = (if (checklistBackgroundImageIndex == -2) editorImageChoice else checklistBackgroundImageIndex).coerceAtLeast(0); showNoteColorPicker = true }, modifier = Modifier.size(36.dp)) { Icon(Icons.Default.Palette, contentDescription = "Latar Pengeditan", tint = Color(checklistHeaderColor)) }
+                        IconButton(onClick = { themeTargetChecklist = true; themeCategory = "Colors"; themeDraftId = checklistThemeId; themeDraftEditorImage = (if (checklistBackgroundImageIndex == -2) editorImageChoice else checklistBackgroundImageIndex).coerceAtLeast(0); showNoteColorPicker = true }, modifier = Modifier.size(36.dp)) { Icon(Icons.Default.Palette, contentDescription = "Editor Background", tint = Color(checklistHeaderColor)) }
                         IconButton(onClick = { checklistItems = if (checklistItems.isBlank()) "[ ] " else checklistItems + "\n[ ] " }, modifier = Modifier.size(36.dp)) {
                             Icon(Icons.Default.CheckBox, contentDescription = "Checklist item", tint = Color(0xFF676F91))
                         }
@@ -2874,18 +2874,18 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                             fontFamily = elegantFontFamily, fontWeight = FontWeight.ExtraBold)
                         Spacer(modifier = Modifier.weight(1f))
                         IconButton(onClick = { saveNoteNow() }, enabled = !isSavingNote, modifier = Modifier.size(42.dp)) {
-                            Icon(Icons.Default.Save, contentDescription = "Simpan", tint = Color(readableTextColor(noteHeaderColor)), modifier = Modifier.size(25.dp))
+                            Icon(Icons.Default.Save, contentDescription = "Save", tint = Color(readableTextColor(noteHeaderColor)), modifier = Modifier.size(25.dp))
                         }
                         Box {
                             IconButton(onClick = { noteEditorMenuExpanded = true }, modifier = Modifier.size(36.dp)) { Icon(Icons.Default.MoreVert, contentDescription = "More options", tint = Color(readableTextColor(noteHeaderColor))) }
                             DropdownMenu(expanded = noteEditorMenuExpanded, onDismissRequest = { noteEditorMenuExpanded = false }) {
                                 DropdownMenuItem(
-                                    text = { Text("Tema Latar") },
+                                    text = { Text("Background Theme") },
                                     leadingIcon = { Icon(Icons.Default.Palette, contentDescription = null, tint = Color(noteHeaderColor)) },
                                     onClick = {
                                         noteEditorMenuExpanded = false
                                         themeTargetChecklist = false
-                                        themeCategory = "Warna"
+                                        themeCategory = "Colors"
                                         themeDraftId = noteThemeId
                                         themeDraftEditorImage = (if (noteBackgroundImageIndex == -2) editorImageChoice else noteBackgroundImageIndex).coerceAtLeast(0)
                                         showNoteColorPicker = true
@@ -2950,12 +2950,12 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                 modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(Color(noteHeaderColor)).border(2.dp, Color(noteHeaderColor), RoundedCornerShape(12.dp)).height(38.dp),
                                 contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 0.dp)
                             ) {
-                                Text(reminderAt?.let { "⏰  " + java.text.SimpleDateFormat("dd MMM yyyy, HH:mm", java.util.Locale.getDefault()).format(java.util.Date(it)) } ?: "⏰  Atur pengingat",
+                                Text(reminderAt?.let { "⏰  " + java.text.SimpleDateFormat("dd MMM yyyy, HH:mm", java.util.Locale.getDefault()).format(java.util.Date(it)) } ?: "⏰  Set reminder",
                                     color = Color(readableTextColor(noteHeaderColor)), fontWeight = FontWeight.Bold, fontSize = 13.sp)
                             }
                             if (reminderAt != null) {
                                 TextButton(onClick = { reminderAt = null }, contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 0.dp)) {
-                                    Text("Hapus pengingat", fontSize = 11.sp, color = Color(noteTextColor))
+                                    Text("Remove reminder", fontSize = 11.sp, color = Color(noteTextColor))
                                 }
                             }
                         }
@@ -3036,10 +3036,10 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         horizontalArrangement = Arrangement.SpaceEvenly,
                         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
                     ) {
-                        IconButton(onClick = { themeTargetChecklist = false; themeCategory = "Warna"; themeDraftId = noteThemeId; themeDraftEditorImage = (if (noteBackgroundImageIndex == -2) editorImageChoice else noteBackgroundImageIndex).coerceAtLeast(0); showNoteColorPicker = true }, modifier = Modifier.size(36.dp)) { Icon(Icons.Default.Palette, contentDescription = "Theme & Color", tint = Color(noteHeaderColor)) }
+                        IconButton(onClick = { themeTargetChecklist = false; themeCategory = "Colors"; themeDraftId = noteThemeId; themeDraftEditorImage = (if (noteBackgroundImageIndex == -2) editorImageChoice else noteBackgroundImageIndex).coerceAtLeast(0); showNoteColorPicker = true }, modifier = Modifier.size(36.dp)) { Icon(Icons.Default.Palette, contentDescription = "Theme & Color", tint = Color(noteHeaderColor)) }
                         IconButton(onClick = { saveNoteNow() }, modifier = Modifier.size(40.dp)) {
                             Box(modifier = Modifier.size(36.dp).clip(RoundedCornerShape(10.dp)).background(Color(noteHeaderColor).copy(alpha = 0.18f)), contentAlignment = androidx.compose.ui.Alignment.Center) {
-                                Icon(Icons.Default.Save, contentDescription = "Simpan catatan", tint = Color(noteTextColor), modifier = Modifier.size(23.dp))
+                                Icon(Icons.Default.Save, contentDescription = "Save catatan", tint = Color(noteTextColor), modifier = Modifier.size(23.dp))
                             }
                         }
                         IconButton(onClick = { insertAtBodyCursor("\n• ") }, modifier = Modifier.size(36.dp)) { Image(painter = painterResource(R.drawable.fly_text_bullet), contentDescription = "Bulleted list", modifier = Modifier.size(22.dp)) }
@@ -3068,7 +3068,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Icon(Icons.Default.CloudDone, contentDescription = null, tint = Color(0xFF8BE0A2), modifier = Modifier.size(24.dp))
-                    Text("Catatan Tersimpan", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    Text("Notes Tersimpan", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }
