@@ -1620,15 +1620,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                         Column(modifier = Modifier.fillMaxSize()) {
                                         Row(
                                             modifier = Modifier.fillMaxWidth().height(42.dp)
-                                                .background(if (themeImageChoice >= 0) Color.Transparent else Color(cardHeaderColor))
-                                                .drawBehind {
-                                                    if (themeImageChoice >= 0) {
-                                                        appThemeBitmap?.let { bitmap ->
-                                                            drawImage(bitmap.asImageBitmap(), dstSize = IntSize(size.width.toInt(), size.height.toInt()))
-                                                            drawRect(Color.Black.copy(alpha = 0.28f))
-                                                        }
-                                                    }
-                                                }
+                                                .background(Color(cardHeaderColor))
                                                 .padding(start = 10.dp, end = 4.dp),
                                             verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
                                         ) {
@@ -1636,20 +1628,20 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                                 if (isNote) Icons.Default.NoteAdd else Icons.Default.CheckBox,
                                                 contentDescription = if (isNote) tr("Note", languageChoice) else tr("Checklist", languageChoice),
                                                 modifier = Modifier.size(22.dp),
-                                                tint = if (themeImageChoice >= 0) Color.White else Color(cardHeaderTextColor)
+                                                tint = Color(cardHeaderTextColor)
                                             )
                                             Text(
                                                 cardTitle,
                                                 modifier = Modifier.padding(start = 8.dp).weight(1f),
                                                 style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Bold),
-                                                color = if (themeImageChoice >= 0) Color.White else Color(cardHeaderTextColor),
+                                                color = Color(cardHeaderTextColor),
                                                 maxLines = 1,
                                                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                                             )
                                             Box {
                                                 var showHomeItemMenu by remember(item) { mutableStateOf(false) }
                                                 IconButton(onClick = { showHomeItemMenu = true }, modifier = Modifier.size(32.dp)) {
-                                                    Icon(Icons.Default.MoreVert, contentDescription = "More", tint = if (themeImageChoice >= 0) Color.White else Color(cardHeaderTextColor), modifier = Modifier.size(18.dp))
+                                                    Icon(Icons.Default.MoreVert, contentDescription = "More", tint = Color(cardHeaderTextColor), modifier = Modifier.size(18.dp))
                                                 }
                                                 DropdownMenu(expanded = showHomeItemMenu, onDismissRequest = { showHomeItemMenu = false }) {
                                                     if (item is NoteEntity) {
