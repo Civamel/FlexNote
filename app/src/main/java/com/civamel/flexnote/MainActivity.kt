@@ -3085,7 +3085,7 @@ private val extendedTranslations = listOf(
 private fun localizedThemeCategory(name: String, languageIndex: Int): String {
     val translations = listOf(
         listOf("Colors", "Images", "Ramadan", "Other Events", "Backgrounds", "Architecture", "Art", "Nature", "Paper"),
-        listOf("Warna", "Gambar", "Ramadan", "Acara Lainnya", "Latar Belakang", "Arsitektur", "Seni", "Alam", "Kertas"),
+        listOf("Warna", "Gambar", "Elegan", "Acara Lainnya", "Dop", "Arsitektur", "Seni", "Alam", "Kertas"),
         listOf("Colores", "Imágenes", "Ramadán", "Otros eventos", "Fondos", "Arquitectura", "Arte", "Naturaleza", "Papel"),
         listOf("Couleurs", "Images", "Ramadan", "Autres événements", "Arrière-plans", "Architecture", "Art", "Nature", "Papier"),
         listOf("Farben", "Bilder", "Ramadan", "Andere Ereignisse", "Hintergründe", "Architektur", "Kunst", "Natur", "Papier"),
@@ -5154,9 +5154,8 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
                             val paper = themePaperColor(theme)
                             val ink = readableTextColor(paper)
                             val topLabel = when (theme.category) {
-                                "Ramadan" -> "☾ ✦"
+                                "Ramadan", "Latar Belakang" -> ""
                                 "Acara Lainnya" -> "✦ ✧"
-                                "Latar Belakang" -> "▧"
                                 else -> "Flex Note"
                             }
                             Column(modifier = Modifier.width(112.dp).height(164.dp).clip(RoundedCornerShape(10.dp))
