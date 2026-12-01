@@ -1438,7 +1438,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
         }
     ) { padding ->
         Column(
-            modifier = Modifier.fillMaxSize().background(themeColors[themeChoice]).drawBehind { appThemeBitmap?.let { drawImage(it, dstSize = IntSize(size.width.toInt(), size.height.toInt())) } }.padding(padding).padding(16.dp),
+            modifier = Modifier.fillMaxSize().background(themeColors[themeChoice]).drawBehind { appThemeBitmap?.let { drawImage(it.asImageBitmap(), dstSize = IntSize(size.width.toInt(), size.height.toInt())) } }.padding(padding).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             if (selected != 0) {
