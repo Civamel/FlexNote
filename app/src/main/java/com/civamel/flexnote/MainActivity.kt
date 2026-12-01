@@ -2135,18 +2135,25 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     }
                 }
                 Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Button(onClick = { showNoteColorPicker = false }, modifier = Modifier.weight(1f).height(46.dp)) { Text("BATAL") }
+                    Button(onClick = { themeDraftEditorImage = editorImageChoice.coerceAtLeast(0); showNoteColorPicker = false }, modifier = Modifier.weight(1f).height(46.dp)) { Text("BATAL") }
                     Button(onClick = {
-                        val chosen = editorThemes.firstOrNull { it.id == themeDraftId } ?: draftTheme
-                        val paper = themePaperColor(chosen)
-                        val line = themeRuleColor(paper, chosen.header)
-                        val ink = readableTextColor(paper)
-                        if (themeTargetChecklist) {
-                            checklistThemeId = chosen.id; checklistColor = paper; checklistHeaderColor = chosen.header
-                            checklistLineColor = line; checklistTextColor = ink
+                        if (themeCategory == "Gambar") {
+                            editorImageChoice = themeDraftEditorImage.coerceIn(0, 58)
+                            context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE).edit().putInt("editor_theme_image", editorImageChoice).apply()
                         } else {
-                            noteThemeId = chosen.id; noteColor = paper; noteHeaderColor = chosen.header
-                            noteLineColor = line; noteTextColor = ink
+                            editorImageChoice = -1
+                            context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE).edit().putInt("editor_theme_image", -1).apply()
+                            val chosen = editorThemes.firstOrNull { it.id == themeDraftId } ?: draftTheme
+                            val paper = themePaperColor(chosen)
+                            val line = themeRuleColor(paper, chosen.header)
+                            val ink = readableTextColor(paper)
+                            if (themeTargetChecklist) {
+                                checklistThemeId = chosen.id; checklistColor = paper; checklistHeaderColor = chosen.header
+                                checklistLineColor = line; checklistTextColor = ink
+                            } else {
+                                noteThemeId = chosen.id; noteColor = paper; noteHeaderColor = chosen.header
+                                noteLineColor = line; noteTextColor = ink
+                            }
                         }
                         showNoteColorPicker = false
                     }, modifier = Modifier.weight(1.3f).height(46.dp)) { Text("MENERAPKAN") }
