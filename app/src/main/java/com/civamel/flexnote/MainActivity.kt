@@ -2527,7 +2527,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                         updated[index] = prefix + value
                                         checklistItems = updated.joinToString("\n")
                                     },
-                                    modifier = Modifier.weight(1f).padding(vertical = 3.dp).drawBehind {
+                                    modifier = Modifier.weight(1f).padding(horizontal = 8.dp, vertical = 3.dp).drawBehind {
                                         drawLine(Color(checklistLineColor), androidx.compose.ui.geometry.Offset(0f, size.height - 1.dp.toPx()), androidx.compose.ui.geometry.Offset(size.width, size.height - 1.dp.toPx()), strokeWidth = 0.7.dp.toPx())
                                     },
                                     textStyle = TextStyle(fontSize = 14.sp, color = Color(checklistTextColor), lineHeight = 14.sp),
@@ -2757,7 +2757,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         androidx.compose.foundation.text.BasicTextField(
                             value = title,
                             onValueChange = { title = it },
-                            modifier = Modifier.fillMaxWidth().padding(horizontal = 0.dp, vertical = 8.dp),
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp),
                             textStyle = TextStyle(fontSize = 16.sp, color = Color(noteTextColor), fontWeight = FontWeight.Bold),
                             singleLine = true,
                             decorationBox = { inner -> if (title.isEmpty()) Text(tr("Title", languageChoice), color = Color(0xFF8A8178), fontSize = 16.sp); inner() }
@@ -2766,7 +2766,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         androidx.compose.foundation.text.BasicTextField(
                             value = bodyField,
                             onValueChange = { val colored = applyPendingTextColor(it); val continued = continueNumberedLine(colored); bodyField = continued; body = continued.text },
-                            modifier = Modifier.fillMaxWidth().weight(1f).padding(horizontal = 0.dp, vertical = 4.dp)
+                            modifier = Modifier.fillMaxWidth().weight(1f).padding(horizontal = 8.dp, vertical = 4.dp)
                                 .drawBehind {
                                     val step = 23.5.dp.toPx()
                                     var y = step
