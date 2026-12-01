@@ -567,22 +567,22 @@ private fun trashText(key: String, languageIndex: Int): String {
     )
     val indonesian = mapOf(
         "trashTitle" to "Trash",
-        "trashEmpty" to "Sampah kosong. Notes dan checklist yang dihapus akan muncul di sini.",
+        "trashEmpty" to "Trash is empty. Deleted notes and checklists will appear here.",
         "notesHeader" to "CATATAN",
         "checklistsHeader" to "CHECKLIST",
         "untitledNote" to "Tanpa judul",
         "untitledChecklist" to "Checklist tanpa judul",
         "restore" to "Pulihkan",
-        "deleteForever" to "Hapus permanen",
-        "moveNoteTitle" to "Pindahkan catatan ke Sampah?",
-        "moveNoteBody" to "Notes masih dapat dipulihkan nanti dari menu Sampah.",
-        "moveChecklistTitle" to "Pindahkan checklist ke Sampah?",
-        "moveChecklistBody" to "Checklist masih dapat dipulihkan nanti dari menu Sampah.",
-        "move" to "Pindahkan",
-        "permanentNoteTitle" to "Hapus catatan permanen?",
-        "permanentChecklistTitle" to "Hapus checklist permanen?",
+        "deleteForever" to "Delete permanently",
+        "moveNoteTitle" to "Move note to Trash?",
+        "moveNoteBody" to "You can restore this note later from Trash.",
+        "moveChecklistTitle" to "Move checklist to Trash?",
+        "moveChecklistBody" to "You can restore this checklist later from Trash.",
+        "move" to "Move",
+        "permanentNoteTitle" to "Delete note permanently?",
+        "permanentChecklistTitle" to "Delete checklist permanently?",
         "permanentBody" to "Item ini tidak dapat dipulihkan setelah dihapus.",
-        "cancel" to "Batal"
+        "cancel" to "Cancel"
     )
     return (if (languageIndex == 1) indonesian else english)[key] ?: key
 }
@@ -1457,7 +1457,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                     selected = 4
                                     homeOverflow = false
                                 }
-                                OverflowRow(Icons.Default.Settings, "Pengaturan") {
+                                OverflowRow(Icons.Default.Settings, "Settings") {
                                     selected = 3
                                     homeOverflow = false
                                 }
@@ -2120,7 +2120,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                 val thumb = remember(index) { runCatching { context.assets.open("theme_images/theme_image_${(index + 1).toString().padStart(2, '0')}.jpg").use { BitmapFactory.decodeStream(it) } }.getOrNull() }
                                 Card(modifier = Modifier.fillMaxWidth().clickable { themeDraftImageChoice = index }, border = androidx.compose.foundation.BorderStroke(if (selectedImage) 2.dp else 1.dp, if (selectedImage) Color(0xFF2196F3) else Color(0xFFD9DEE5))) {
                                     Row(modifier = Modifier.padding(7.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                                        if (thumb != null) Image(bitmap = thumb.asImageBitmap(), contentDescription = "Tema gambar ${index + 1}", modifier = Modifier.width(96.dp).height(68.dp).clip(RoundedCornerShape(8.dp)), contentScale = ContentScale.Crop)
+                                        if (thumb != null) Image(bitmap = thumb.asImageBitmap(), contentDescription = "Theme image ${index + 1}", modifier = Modifier.width(96.dp).height(68.dp).clip(RoundedCornerShape(8.dp)), contentScale = ContentScale.Crop)
                                         Spacer(Modifier.width(12.dp))
                                         Text("Images ${index + 1}", modifier = Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
                                         if (selectedImage) Text("✓", color = Color(0xFF2196F3), fontWeight = FontWeight.Bold)
