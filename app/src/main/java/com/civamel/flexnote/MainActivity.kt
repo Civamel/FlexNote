@@ -616,19 +616,19 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
         NavItem(tr("Themes", languageChoice), Icons.Default.Palette),
         NavItem(tr("Settings", languageChoice), Icons.Default.Settings)
     )
-    var themeChoice by remember { mutableIntStateOf(context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE).getInt("theme_choice", 0).coerceIn(0, 9)) }
+    var themeChoice by remember { mutableIntStateOf(context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE).getInt("theme_choice", 8).coerceIn(0, 9)) }
     var themeDraftChoice by remember { mutableIntStateOf(themeChoice) }
     var themeOriginalChoice by remember { mutableIntStateOf(themeChoice) }
     val themeNames = listOf("Paper", "Lavender", "Forest", "Sunset", "Midnight", "Rose", "Mint", "Sand", "Sky", "Plum")
-    val appHeaderColors = listOf(0xFFFBAC47L,0xFF8064B5L,0xFF477A55L,0xFFD87942L,0xFF292D35L,0xFFC45D78L,0xFF3C9B83L,0xFF9A7954L,0xFF3988C9L,0xFF7653A2L)
-    val appAccentColors = listOf(0xFF9A6A45L,0xFF6650A4L,0xFF376B45L,0xFFB85B2EL,0xFF454B58L,0xFFA84360L,0xFF287B68L,0xFF80613FL,0xFF276FA8L,0xFF63428FL)
+    val appHeaderColors = listOf(0xFFFBAC47L,0xFF8064B5L,0xFF477A55L,0xFFD87942L,0xFF292D35L,0xFFC45D78L,0xFF3C9B83L,0xFF9A7954L,0xFF176B8A,0xFF7653A2L)
+    val appAccentColors = listOf(0xFF9A6A45L,0xFF6650A4L,0xFF376B45L,0xFFB85B2EL,0xFF454B58L,0xFFA84360L,0xFF287B68L,0xFF80613FL,0xFF10536F,0xFF63428FL)
     val themeColors = listOf(
         Color(0xFFFFF7D6), Color(0xFFF1EAFE), Color(0xFFE8F4E8), Color(0xFFFFF0E5), Color(0xFF20242C),
-        Color(0xFFFFEAF0), Color(0xFFE4F5EF), Color(0xFFF5EBDD), Color(0xFFE7F0FF), Color(0xFFF0E8F7)
+        Color(0xFFFFEAF0), Color(0xFFE4F5EF), Color(0xFFF5EBDD), Color(0xFFE4F5F8), Color(0xFFF0E8F7)
     )
     val themeTextColors = listOf(
         Color(0xFF6B4B35), Color(0xFF392B58), Color(0xFF23452B), Color(0xFF633A20), Color(0xFFF4F4F5),
-        Color(0xFF71384B), Color(0xFF245744), Color(0xFF60472F), Color(0xFF29476D), Color(0xFF50365F)
+        Color(0xFF71384B), Color(0xFF245744), Color(0xFF60472F), Color(0xFF204653), Color(0xFF50365F)
     )
     val notes by dao.observeAll().collectAsState(initial = emptyList())
     LaunchedEffect(notes) { FlexNoteWidgetProvider.refreshAll(context) }
