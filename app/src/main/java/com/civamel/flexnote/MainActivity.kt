@@ -3084,26 +3084,26 @@ private val extendedTranslations = listOf(
 
 private fun localizedThemeCategory(name: String, languageIndex: Int): String {
     val translations = listOf(
-        listOf("Colors", "Images", "Ramadan", "Other Events", "Backgrounds", "Architecture", "Art", "Nature", "Paper"),
+        listOf("Colors", "Images", "Elegant", "Other Events", "Dop", "Architecture", "Art", "Nature", "Paper"),
         listOf("Warna", "Gambar", "Elegan", "Acara Lainnya", "Dop", "Arsitektur", "Seni", "Alam", "Kertas"),
-        listOf("Colores", "Imágenes", "Ramadán", "Otros eventos", "Fondos", "Arquitectura", "Arte", "Naturaleza", "Papel"),
-        listOf("Couleurs", "Images", "Ramadan", "Autres événements", "Arrière-plans", "Architecture", "Art", "Nature", "Papier"),
-        listOf("Farben", "Bilder", "Ramadan", "Andere Ereignisse", "Hintergründe", "Architektur", "Kunst", "Natur", "Papier"),
-        listOf("Cores", "Imagens", "Ramadã", "Outros eventos", "Planos de fundo", "Arquitetura", "Arte", "Natureza", "Papel"),
-        listOf("Colori", "Immagini", "Ramadan", "Altri eventi", "Sfondi", "Architettura", "Arte", "Natura", "Carta"),
-        listOf("色", "画像", "ラマダン", "その他のイベント", "背景", "建築", "アート", "自然", "紙"),
-        listOf("색상", "이미지", "라마단", "기타 이벤트", "배경", "건축", "예술", "자연", "종이"),
-        listOf("颜色", "图片", "斋月", "其他活动", "背景", "建筑", "艺术", "自然", "纸张"),
-        listOf("الألوان", "الصور", "رمضان", "مناسبات أخرى", "الخلفيات", "العمارة", "الفن", "الطبيعة", "الورق"),
-        listOf("रंग", "छवियाँ", "रमज़ान", "अन्य कार्यक्रम", "पृष्ठभूमि", "वास्तुकला", "कला", "प्रकृति", "कागज़"),
-        listOf("Renkler", "Görseller", "Ramazan", "Diğer etkinlikler", "Arka planlar", "Mimari", "Sanat", "Doğa", "Kâğıt"),
-        listOf("Цвета", "Изображения", "Рамадан", "Другие события", "Фоны", "Архитектура", "Искусство", "Природа", "Бумага"),
-        listOf("Kleuren", "Afbeeldingen", "Ramadan", "Andere evenementen", "Achtergronden", "Architectuur", "Kunst", "Natuur", "Papier"),
-        listOf("สี", "รูปภาพ", "รอมฎอน", "กิจกรรมอื่น ๆ", "พื้นหลัง", "สถาปัตยกรรม", "ศิลปะ", "ธรรมชาติ", "กระดาษ"),
-        listOf("Màu sắc", "Hình ảnh", "Ramadan", "Sự kiện khác", "Hình nền", "Kiến trúc", "Nghệ thuật", "Thiên nhiên", "Giấy"),
-        listOf("রং", "ছবি", "রমজান", "অন্যান্য অনুষ্ঠান", "পটভূমি", "স্থাপত্য", "শিল্প", "প্রকৃতি", "কাগজ"),
-        listOf("رنگ", "تصاویر", "رمضان", "دیگر تقریبات", "پس منظر", "فنِ تعمیر", "فن", "قدرت", "کاغذ"),
-        listOf("Kolory", "Obrazy", "Ramadan", "Inne wydarzenia", "Tła", "Architektura", "Sztuka", "Natura", "Papier")
+        listOf("Colores", "Imágenes", "Elegante", "Otros eventos", "Dop", "Arquitectura", "Arte", "Naturaleza", "Papel"),
+        listOf("Couleurs", "Images", "Élégant", "Autres événements", "Dop", "Architecture", "Art", "Nature", "Papier"),
+        listOf("Farben", "Bilder", "Elegant", "Andere Ereignisse", "Dop", "Architektur", "Kunst", "Natur", "Papier"),
+        listOf("Cores", "Imagens", "Elegante", "Outros eventos", "Dop", "Arquitetura", "Arte", "Natureza", "Papel"),
+        listOf("Colori", "Immagini", "Elegante", "Altri eventi", "Dop", "Architettura", "Arte", "Natura", "Carta"),
+        listOf("色", "画像", "エレガント", "その他のイベント", "Dop", "建築", "アート", "自然", "紙"),
+        listOf("색상", "이미지", "우아한", "기타 이벤트", "Dop", "건축", "예술", "자연", "종이"),
+        listOf("颜色", "图片", "优雅", "其他活动", "Dop", "建筑", "艺术", "自然", "纸张"),
+        listOf("الألوان", "الصور", "أنيق", "مناسبات أخرى", "Dop", "العمارة", "الفن", "الطبيعة", "الورق"),
+        listOf("रंग", "छवियाँ", "सुरुचिपूर्ण", "अन्य कार्यक्रम", "Dop", "वास्तुकला", "कला", "प्रकृति", "कागज़"),
+        listOf("Renkler", "Görseller", "Zarif", "Diğer etkinlikler", "Dop", "Mimari", "Sanat", "Doğa", "Kâğıt"),
+        listOf("Цвета", "Изображения", "Элегантный", "Другие события", "Dop", "Архитектура", "Искусство", "Природа", "Бумага"),
+        listOf("Kleuren", "Afbeeldingen", "Elegant", "Andere evenementen", "Dop", "Architectuur", "Kunst", "Natuur", "Papier"),
+        listOf("สี", "รูปภาพ", "หรูหรา", "กิจกรรมอื่น ๆ", "Dop", "สถาปัตยกรรม", "ศิลปะ", "ธรรมชาติ", "กระดาษ"),
+        listOf("Màu sắc", "Hình ảnh", "Thanh lịch", "Sự kiện khác", "Dop", "Kiến trúc", "Nghệ thuật", "Thiên nhiên", "Giấy"),
+        listOf("রং", "ছবি", "মার্জিত", "অন্যান্য অনুষ্ঠান", "Dop", "স্থাপত্য", "শিল্প", "প্রকৃতি", "কাগজ"),
+        listOf("الألوان", "الصور", "نفیس", "دیگر تقریبات", "Dop", "فنِ تعمیر", "فن", "قدرت", "کاغذ"),
+        listOf("Kolory", "Obrazy", "Elegancki", "Inne wydarzenia", "Dop", "Architektura", "Sztuka", "Natura", "Papier")
     )
     val source = listOf("Colors", "Images", "Ramadan", "Acara Lainnya", "Latar Belakang", "Arsitektur", "Seni", "Alam", "Kertas")
     val index = source.indexOf(name)
