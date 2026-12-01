@@ -96,7 +96,7 @@ internal fun VoiceRecorderDialog(onDismiss: () -> Unit) {
             recorder?.let { runCatching { it.reset(); it.release() } }
             recorder = null
             recording = false
-            errorMessage = "Tidak dapat memulai rekaman: ${error.localizedMessage ?: "izin mikrofon atau perangkat tidak tersedia"}"
+            errorMessage = "Unable to start recording: ${error.localizedMessage ?: "microphone permission or device unavailable"}"
         }
     }
 
@@ -108,7 +108,7 @@ internal fun VoiceRecorderDialog(onDismiss: () -> Unit) {
             if (file != null && file.exists() && file.length() > 0L) refreshRecordings()
         } catch (_: RuntimeException) {
             file?.delete()
-            errorMessage = "Rekaman terlalu singkat dan tidak dapat disimpan."
+            errorMessage = "Recording is too short and cannot be saved."
         } finally {
             current?.release()
             recorder = null
@@ -120,14 +120,14 @@ internal fun VoiceRecorderDialog(onDismiss: () -> Unit) {
 
     fun pauseRecording() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) {
-            errorMessage = "Jeda rekaman memerlukan Android 7.0 atau lebih baru."
+            errorMessage = "Pausing a recording requires Android 7.0 or later."
             return
         }
         runCatching {
             recorder?.pause()
             paused = true
         }.onFailure {
-            errorMessage = "Tidak dapat menjeda rekaman: ${it.localizedMessage ?: "kesalahan perangkat"}"
+            errorMessage = "Unable to pause recording: ${it.localizedMessage ?: "device error"}"
         }
     }
 
@@ -137,12 +137,12 @@ internal fun VoiceRecorderDialog(onDismiss: () -> Unit) {
             recorder?.resume()
             paused = false
         }.onFailure {
-            errorMessage = "Tidak dapat melanjutkan rekaman: ${it.localizedMessage ?: "kesalahan perangkat"}"
+            errorMessage = "Unable to resume recording: ${it.localizedMessage ?: "device error"}"
         }
     }
 
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (granted) startRecording() else errorMessage = "Izin mikrofon diperlukan untuk merekam suara."
+        if (granted) startRecording() else errorMessage = "Microphone permission is required to record audio."
     }
 
     LaunchedEffect(Unit) { refreshRecordings() }
@@ -168,7 +168,7 @@ internal fun VoiceRecorderDialog(onDismiss: () -> Unit) {
             player = null
             onDismiss()
         },
-        title = { Text("Rekaman suara") },
+        title = { Text("Voice recording") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -186,7 +186,7 @@ internal fun VoiceRecorderDialog(onDismiss: () -> Unit) {
                             color = MaterialTheme.colorScheme.primary
                         )
                         Text(
-                            if (paused) "Tekan Lanjutkan untuk meneruskan rekaman." else "Tekan Jeda untuk berhenti sementara.",
+                            if (paused) "Tekan Resume untuk meneruskan rekaman." else "Tekan Pause untuk berhenti sementara.",
                             style = MaterialTheme.typography.bodySmall
                         )
                     }
@@ -199,12 +199,12 @@ internal fun VoiceRecorderDialog(onDismiss: () -> Unit) {
                                     if (paused) Icons.Default.PlayArrow else Icons.Default.Pause,
                                     contentDescription = null
                                 )
-                                Text(if (paused) "  Lanjutkan" else "  Jeda")
+                                Text(if (paused) "  Resume" else "  Pause")
                             }
                         }
                         Button(onClick = { stopRecording() }) {
                             Icon(Icons.Default.Stop, contentDescription = null)
-                            Text("  Berhenti")
+                            Text("  Stop")
                         }
                     } else {
                         Button(onClick = {
@@ -212,14 +212,14 @@ internal fun VoiceRecorderDialog(onDismiss: () -> Unit) {
                             if (granted) startRecording() else permissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
                         }) {
                             Icon(Icons.Default.Mic, contentDescription = null)
-                            Text("  Mulai rekam")
+                            Text("  Start recording")
                         }
                     }
                 }
                 errorMessage?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-                Text("Rekaman tersimpan", style = MaterialTheme.typography.titleSmall)
+                Text("Saved recordings", style = MaterialTheme.typography.titleSmall)
                 if (recordings.isEmpty()) {
-                    Text("Belum ada rekaman.")
+                    Text("No recordings yet.")
                 } else {
                     LazyColumn(modifier = Modifier.fillMaxWidth().height(190.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         items(recordings, key = { it.name }) { file ->
@@ -252,13 +252,13 @@ internal fun VoiceRecorderDialog(onDismiss: () -> Unit) {
                                             player?.release()
                                             player = null
                                             playingName = null
-                                            errorMessage = "Tidak dapat memutar rekaman."
+                                            errorMessage = "Unable to play recording."
                                         }
                                     }
                                 }) {
                                     Icon(
                                         if (playingName == file.name) Icons.Default.Stop else Icons.Default.PlayArrow,
-                                        contentDescription = if (playingName == file.name) "Hentikan pemutaran" else "Putar rekaman"
+                                        contentDescription = if (playingName == file.name) "Stop playback" else "Play recording"
                                     )
                                 }
                                 IconButton(onClick = {
@@ -269,12 +269,12 @@ internal fun VoiceRecorderDialog(onDismiss: () -> Unit) {
                                         playingName = null
                                     }
                                     if (!file.delete()) {
-                                        errorMessage = "Rekaman tidak dapat dihapus."
+                                        errorMessage = "Recording could not be deleted."
                                     } else {
                                         refreshRecordings()
                                     }
                                 }) {
-                                    Icon(Icons.Default.Delete, contentDescription = "Hapus rekaman")
+                                    Icon(Icons.Default.Delete, contentDescription = "Delete recording")
                                 }
                             }
                         }
@@ -288,7 +288,7 @@ internal fun VoiceRecorderDialog(onDismiss: () -> Unit) {
                 player?.release()
                 player = null
                 onDismiss()
-            }) { Text("Selesai") }
+            }) { Text("Done") }
         }
     )
 }
