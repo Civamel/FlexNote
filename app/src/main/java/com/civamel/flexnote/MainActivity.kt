@@ -113,6 +113,10 @@ import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Save
+import androidx.compose.material.icons.filled.FormatPaint
+import androidx.compose.material.icons.filled.TextIncrease
+import androidx.compose.material.icons.filled.TextDecrease
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -743,6 +747,33 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
         reminderAt = null
         showEditor = true
     }
+    fun saveNoteNow() {
+        if (isSavingNote) return
+        isSavingNote = true
+        val old = editing
+        val savedTitle = title.trim()
+        val savedBody = bodyField.text
+        val savedCategory = category.trim().ifBlank { "Umum" }
+        val savedReminder = reminderAt
+        val savedSpans = encodeBodySpans(bodyField)
+        scope.launch {
+            try {
+                if (old == null) {
+                    val id = dao.insert(NoteEntity(title = savedTitle, body = savedBody, category = savedCategory, backgroundColor = noteColor, reminderAt = savedReminder, themeId = noteThemeId, headerColor = noteHeaderColor, lineColor = noteLineColor, textColor = noteTextColor, bodyFontSize = bodyFontSize, bodySpans = savedSpans))
+                    runCatching { ReminderScheduler.schedule(context, id, savedTitle, savedBody, savedReminder) }
+                } else {
+                    dao.update(old.copy(title = savedTitle, body = savedBody, category = savedCategory, backgroundColor = noteColor, reminderAt = savedReminder, themeId = noteThemeId, headerColor = noteHeaderColor, lineColor = noteLineColor, textColor = noteTextColor, bodyFontSize = bodyFontSize, bodySpans = savedSpans, updatedAt = System.currentTimeMillis()))
+                    runCatching { ReminderScheduler.schedule(context, old.id, savedTitle, savedBody, savedReminder) }
+                }
+                keyboardController?.hide()
+                focusManager.clearFocus()
+                showEditor = false
+            } catch (error: Exception) {
+                drawerNotice = "Gagal menyimpan catatan: " + (error.localizedMessage ?: "kesalahan database")
+            } finally { isSavingNote = false }
+        }
+    }
+
     fun startEdit(note: NoteEntity) {
         editing = note
         title = note.title
@@ -2376,14 +2407,20 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                             }
                         }
                     }
+                    Column(modifier = Modifier.fillMaxWidth()) {
                     Row(
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
                     ) {
-                        Text("☑  Checklist", color = Color(checklistTextColor))
+                        Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                            Icon(Icons.Default.Folder, contentDescription = "Kategori", tint = Color(checklistTextColor), modifier = Modifier.size(17.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text("CHECKLIST", color = Color(checklistTextColor), fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        }
                         Text(java.text.SimpleDateFormat("dd.MM.yyyy", java.util.Locale.getDefault()).format(java.util.Date()), color = Color(checklistTextColor), style = TextStyle(fontSize = 12.sp))
                     }
+                    HorizontalDivider(color = Color(checklistHeaderColor), thickness = 2.dp)
                     androidx.compose.foundation.text.BasicTextField(
                         value = checklistTitle,
                         onValueChange = { checklistTitle = it },
@@ -2392,6 +2429,8 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         singleLine = true,
                         decorationBox = { inner -> if (checklistTitle.isEmpty()) Text(tr("Title", languageChoice), color = Color(noteTextColor).copy(alpha = 0.48f), fontSize = 16.sp); inner() }
                     )
+                    HorizontalDivider(color = Color(checklistHeaderColor), thickness = 2.dp)
+                    }
                     Column(
                         modifier = Modifier.fillMaxWidth().weight(1f).padding(horizontal = 12.dp, vertical = 4.dp).verticalScroll(rememberScrollState()),
                         verticalArrangement = Arrangement.spacedBy(1.dp)
@@ -2491,7 +2530,10 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         IconButton(onClick = { checklistItems = if (checklistItems.isBlank()) "[ ] " else checklistItems + "\n[ ] " }, modifier = Modifier.size(36.dp)) {
                             Icon(Icons.Default.CheckBox, contentDescription = "Checklist item", tint = Color(0xFF676F91))
                         }
-                        IconButton(onClick = { checklistItems += if (checklistItems.isBlank()) "1. " else "\n1. " }, modifier = Modifier.size(36.dp)) {
+                        IconButton(onClick = {
+                            val next = (checklistItems.lines().mapNotNull { Regex("^\\s*(\\d+)\\.").find(it)?.groupValues?.get(1)?.toIntOrNull() }.maxOrNull() ?: 0) + 1
+                            checklistItems = if (checklistItems.isBlank()) "$next. " else checklistItems.trimEnd() + "\n$next. "
+                        }, modifier = Modifier.size(36.dp)) {
                             Image(painter = painterResource(R.drawable.fly_text_numbered), contentDescription = "Numbered list", modifier = Modifier.size(22.dp))
                         }
                         IconButton(onClick = { checklistItems += if (checklistItems.isBlank()) "• " else "\n• " }, modifier = Modifier.size(36.dp)) {
@@ -2541,47 +2583,13 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                             Icon(Icons.Default.ArrowBack, contentDescription = tr("Back", languageChoice), tint = Color(readableTextColor(noteHeaderColor)))
                         }
                         Spacer(modifier = Modifier.weight(1f))
-                        TextButton(enabled = !isSavingNote, onClick = {
-                            if (isSavingNote) return@TextButton
-                            isSavingNote = true
-                            val old = editing
-                            val savedTitle = title.trim()
-                            val savedBody = bodyField.text
-                            val savedCategory = category.trim().ifBlank { "Umum" }
-                            val savedReminder = reminderAt
-                            val savedSpans = encodeBodySpans(bodyField)
-                            scope.launch {
-                                try {
-                                    if (old == null) {
-                                        val id = dao.insert(NoteEntity(
-                                            title = savedTitle, body = savedBody, category = savedCategory,
-                                            backgroundColor = noteColor, reminderAt = savedReminder,
-                                            themeId = noteThemeId, headerColor = noteHeaderColor, lineColor = noteLineColor, textColor = noteTextColor,
-                                            bodyFontSize = bodyFontSize, bodySpans = savedSpans
-                                        ))
-                                        runCatching { ReminderScheduler.schedule(context, id, savedTitle, savedBody, savedReminder) }
-                                            .onFailure { drawerNotice = "Catatan tersimpan, tetapi pengingat tidak dapat dijadwalkan: ${it.localizedMessage ?: "izin alarm belum tersedia"}" }
-                                    } else {
-                                        dao.update(old.copy(
-                                            title = savedTitle, body = savedBody, category = savedCategory,
-                                            backgroundColor = noteColor, reminderAt = savedReminder,
-                                            themeId = noteThemeId, headerColor = noteHeaderColor, lineColor = noteLineColor, textColor = noteTextColor,
-                                            bodyFontSize = bodyFontSize, bodySpans = savedSpans,
-                                            updatedAt = System.currentTimeMillis()
-                                        ))
-                                        runCatching { ReminderScheduler.schedule(context, old.id, savedTitle, savedBody, savedReminder) }
-                                            .onFailure { drawerNotice = "Catatan tersimpan, tetapi pengingat tidak dapat dijadwalkan: ${it.localizedMessage ?: "izin alarm belum tersedia"}" }
-                                    }
-                                    keyboardController?.hide()
-                                    focusManager.clearFocus()
-                                    showEditor = false
-                                } catch (error: Exception) {
-                                    drawerNotice = "Gagal menyimpan catatan: " + (error.localizedMessage ?: "kesalahan database")
-                                } finally {
-                                    isSavingNote = false
-                                }
+                        IconButton(onClick = { saveNoteNow() }, enabled = !isSavingNote, modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(Color.White.copy(alpha = 0.22f)).padding(horizontal = 8.dp, vertical = 4.dp)) {
+                            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                Icon(Icons.Default.Save, contentDescription = "Simpan", tint = Color(readableTextColor(noteHeaderColor)), modifier = Modifier.size(20.dp))
+                                Spacer(Modifier.width(5.dp))
+                                Text(if (isSavingNote) "Menyimpan…" else "Simpan", color = Color(readableTextColor(noteHeaderColor)), fontSize = 13.sp, fontWeight = FontWeight.Bold)
                             }
-                        }) { Text(if (isSavingNote) "Menyimpan…" else tr("Save", languageChoice), color = Color(readableTextColor(noteHeaderColor)), style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Medium)) }
+                        }
                         Box {
                             IconButton(onClick = { noteEditorMenuExpanded = true }, modifier = Modifier.size(36.dp)) { Icon(Icons.Default.MoreVert, contentDescription = "More options", tint = Color(readableTextColor(noteHeaderColor))) }
                             DropdownMenu(expanded = noteEditorMenuExpanded, onDismissRequest = { noteEditorMenuExpanded = false }) {
@@ -2642,9 +2650,16 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
                     ) {
-                        TextButton(onClick = { categoryDraft = category; showCategoryPicker = true }, modifier = Modifier.height(32.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 6.dp, vertical = 0.dp)) { Text(category.ifBlank { "Umum" } + "  ⌄", color = Color(noteTextColor), fontSize = 14.sp) }
+                        TextButton(onClick = { categoryDraft = category; showCategoryPicker = true }, modifier = Modifier.height(32.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 6.dp, vertical = 0.dp)) {
+                            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                Icon(Icons.Default.Folder, contentDescription = "Kategori", tint = Color(noteTextColor), modifier = Modifier.size(17.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text(category.ifBlank { "Umum" }.uppercase(), color = Color(noteTextColor), fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                            }
+                        }
                         Text(java.text.SimpleDateFormat("dd.MM.yyyy", java.util.Locale.getDefault()).format(java.util.Date()), color = Color(noteTextColor), style = TextStyle(fontSize = 12.sp))
                     }
+                    HorizontalDivider(color = Color(noteHeaderColor), thickness = 2.dp)
                     androidx.compose.foundation.text.BasicTextField(
                         value = title,
                         onValueChange = { title = it },
@@ -2653,6 +2668,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         singleLine = true,
                         decorationBox = { inner -> if (title.isEmpty()) Text(tr("Title", languageChoice), color = Color(0xFFB4A99B), fontSize = 16.sp); inner() }
                     )
+                    HorizontalDivider(color = Color(noteHeaderColor), thickness = 2.dp)
                     androidx.compose.foundation.text.BasicTextField(
                         value = bodyField,
                         onValueChange = { bodyField = it; body = it.text },
@@ -2683,10 +2699,10 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         IconButton(onClick = { applyInlineStyle("italic") }, modifier = Modifier.size(36.dp)) { Image(painter = painterResource(R.drawable.fly_text_italic), contentDescription = "Italic", modifier = Modifier.size(22.dp)) }
                         IconButton(onClick = { applyInlineStyle("underline") }, modifier = Modifier.size(36.dp)) { Image(painter = painterResource(R.drawable.fly_text_underline), contentDescription = "Underline", modifier = Modifier.size(22.dp)) }
                         IconButton(onClick = { applyInlineStyle("strikethrough") }, modifier = Modifier.size(36.dp)) { Icon(Icons.Default.FormatStrikethrough, contentDescription = "Strikethrough", tint = Color(0xFF676F91)) }
-                        IconButton(onClick = { applyTextSize(-2f) }, modifier = Modifier.size(36.dp)) { Icon(Icons.Default.FormatSize, contentDescription = "Smaller text", tint = Color(0xFF676F91)) }
-                        IconButton(onClick = { applyTextSize(2f) }, modifier = Modifier.size(36.dp)) { Icon(Icons.Default.FormatColorText, contentDescription = "Larger text", tint = Color(0xFF676F91)) }
-                        IconButton(onClick = { applyInlineStyle("highlight") }, modifier = Modifier.size(36.dp)) { Icon(Icons.Default.BorderColor, contentDescription = "Highlight", tint = Color(0xFF676F91)) }
-                        IconButton(onClick = { showTextColorPicker = true }, modifier = Modifier.size(36.dp)) { Icon(Icons.Default.Palette, contentDescription = "Text color", tint = Color(0xFF676F91)) }
+                        IconButton(onClick = { applyTextSize(-2f) }, modifier = Modifier.size(38.dp)) { Icon(Icons.Default.TextDecrease, contentDescription = "Perkecil teks", tint = Color(0xFF2874C8), modifier = Modifier.size(25.dp)) }
+                        IconButton(onClick = { applyTextSize(2f) }, modifier = Modifier.size(38.dp)) { Icon(Icons.Default.TextIncrease, contentDescription = "Perbesar teks", tint = Color(0xFF16834A), modifier = Modifier.size(25.dp)) }
+                        IconButton(onClick = { applyInlineStyle("highlight") }, modifier = Modifier.size(38.dp)) { Icon(Icons.Default.FormatPaint, contentDescription = "Sorot teks", tint = Color(0xFFE3A000), modifier = Modifier.size(24.dp)) }
+                        IconButton(onClick = { showTextColorPicker = true }, modifier = Modifier.size(38.dp)) { Icon(Icons.Default.FormatColorText, contentDescription = "Warna teks", tint = Color(0xFFD04444), modifier = Modifier.size(24.dp)) }
                     }
                     Row(
                         modifier = Modifier.fillMaxWidth().background(Color.White).padding(horizontal = 4.dp, vertical = 3.dp).height(46.dp),
@@ -2694,7 +2710,11 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
                     ) {
                         IconButton(onClick = { themeTargetChecklist = false; themeCategory = "Warna"; themeDraftId = noteThemeId; showNoteColorPicker = true }, modifier = Modifier.size(36.dp)) { Icon(Icons.Default.Palette, contentDescription = "Theme & Color", tint = Color(noteHeaderColor)) }
-                        IconButton(onClick = { insertAtBodyCursor("\n") }, modifier = Modifier.size(36.dp)) { Icon(Icons.Default.KeyboardReturn, contentDescription = "New line", tint = Color(0xFF676F91)) }
+                        IconButton(onClick = { saveNoteNow() }, modifier = Modifier.size(40.dp)) {
+                            Box(modifier = Modifier.size(36.dp).clip(RoundedCornerShape(10.dp)).background(Color(noteHeaderColor).copy(alpha = 0.18f)), contentAlignment = androidx.compose.ui.Alignment.Center) {
+                                Icon(Icons.Default.Save, contentDescription = "Simpan catatan", tint = Color(noteTextColor), modifier = Modifier.size(23.dp))
+                            }
+                        }
                         IconButton(onClick = { insertAtBodyCursor("\n• ") }, modifier = Modifier.size(36.dp)) { Image(painter = painterResource(R.drawable.fly_text_bullet), contentDescription = "Bulleted list", modifier = Modifier.size(22.dp)) }
                         IconButton(onClick = { insertAtBodyCursor("\n1. ") }, modifier = Modifier.size(36.dp)) { Image(painter = painterResource(R.drawable.fly_text_numbered), contentDescription = "Numbered list", modifier = Modifier.size(22.dp)) }
                         IconButton(onClick = { launchVoiceInput() }, modifier = Modifier.size(36.dp)) {
