@@ -554,7 +554,7 @@ private val extendedTranslations = listOf(
         "Notes Saved" to "Notes Saved",
         "More options" to "More options",
         "Clear search" to "Clear search",
-        "Checklist options" to "Checklist options"
+        "Checklist options" to "Checklist options",
         "Recording paused" to "Recording paused",
         "Recording audio…" to "Recording audio…",
         "Record a voice memo and save it on this device." to "Record a voice memo and save it on this device.",
@@ -605,7 +605,7 @@ private val extendedTranslations = listOf(
         "Notes Saved" to "Catatan Tersimpan",
         "More options" to "Opsi lainnya",
         "Clear search" to "Hapus pencarian",
-        "Checklist options" to "Opsi checklist"
+        "Checklist options" to "Opsi checklist",
         "Recording paused" to "Rekaman dijeda",
         "Recording audio…" to "Sedang merekam suara…",
         "Record a voice memo and save it on this device." to "Rekam memo suara dan simpan di perangkat ini.",
@@ -656,7 +656,7 @@ private val extendedTranslations = listOf(
         "Notes Saved" to "Notas guardadas",
         "More options" to "Más opciones",
         "Clear search" to "Borrar búsqueda",
-        "Checklist options" to "Opciones de lista"
+        "Checklist options" to "Opciones de lista",
         "Recording paused" to "Grabación pausada",
         "Recording audio…" to "Grabando audio…",
         "Record a voice memo and save it on this device." to "Graba una nota de voz y guárdala en este dispositivo.",
@@ -707,7 +707,7 @@ private val extendedTranslations = listOf(
         "Notes Saved" to "Notes enregistrées",
         "More options" to "Plus d’options",
         "Clear search" to "Effacer la recherche",
-        "Checklist options" to "Options de liste"
+        "Checklist options" to "Options de liste",
         "Recording paused" to "Enregistrement en pause",
         "Recording audio…" to "Enregistrement audio…",
         "Record a voice memo and save it on this device." to "Enregistrez un mémo vocal et sauvegardez-le sur cet appareil.",
@@ -758,7 +758,7 @@ private val extendedTranslations = listOf(
         "Notes Saved" to "Notizen gespeichert",
         "More options" to "Weitere Optionen",
         "Clear search" to "Suche löschen",
-        "Checklist options" to "Checklistenoptionen"
+        "Checklist options" to "Checklistenoptionen",
         "Recording paused" to "Aufnahme pausiert",
         "Recording audio…" to "Audioaufnahme läuft…",
         "Record a voice memo and save it on this device." to "Nimm eine Sprachnotiz auf und speichere sie auf diesem Gerät.",
@@ -809,7 +809,7 @@ private val extendedTranslations = listOf(
         "Notes Saved" to "Notas salvas",
         "More options" to "Mais opções",
         "Clear search" to "Limpar pesquisa",
-        "Checklist options" to "Opções da lista"
+        "Checklist options" to "Opções da lista",
         "Recording paused" to "Gravação pausada",
         "Recording audio…" to "Gravando áudio…",
         "Record a voice memo and save it on this device." to "Grave um memorando de voz e salve neste dispositivo.",
@@ -860,7 +860,7 @@ private val extendedTranslations = listOf(
         "Notes Saved" to "Note salvate",
         "More options" to "Altre opzioni",
         "Clear search" to "Cancella ricerca",
-        "Checklist options" to "Opzioni elenco"
+        "Checklist options" to "Opzioni elenco",
         "Recording paused" to "Registrazione in pausa",
         "Recording audio…" to "Registrazione audio…",
         "Record a voice memo and save it on this device." to "Registra un memo vocale e salvalo su questo dispositivo.",
@@ -911,7 +911,7 @@ private val extendedTranslations = listOf(
         "Notes Saved" to "ノートを保存しました",
         "More options" to "その他のオプション",
         "Clear search" to "検索をクリア",
-        "Checklist options" to "チェックリストのオプション"
+        "Checklist options" to "チェックリストのオプション",
         "Recording paused" to "録音を一時停止中",
         "Recording audio…" to "音声を録音中…",
         "Record a voice memo and save it on this device." to "音声メモを録音してこの端末に保存します。",
@@ -962,7 +962,7 @@ private val extendedTranslations = listOf(
         "Notes Saved" to "메모 저장됨",
         "More options" to "더 많은 옵션",
         "Clear search" to "검색 지우기",
-        "Checklist options" to "체크리스트 옵션"
+        "Checklist options" to "체크리스트 옵션",
         "Recording paused" to "녹음 일시중지",
         "Recording audio…" to "오디오 녹음 중…",
         "Record a voice memo and save it on this device." to "음성 메모를 녹음하여 이 기기에 저장하세요.",
@@ -1013,7 +1013,7 @@ private val extendedTranslations = listOf(
         "Notes Saved" to "笔记已保存",
         "More options" to "更多选项",
         "Clear search" to "清除搜索",
-        "Checklist options" to "清单选项"
+        "Checklist options" to "清单选项",
         "Recording paused" to "录音已暂停",
         "Recording audio…" to "正在录音…",
         "Record a voice memo and save it on this device." to "录制语音备忘并保存到此设备。",
@@ -1064,7 +1064,7 @@ private val extendedTranslations = listOf(
         "Notes Saved" to "تم حفظ الملاحظات",
         "More options" to "خيارات إضافية",
         "Clear search" to "مسح البحث",
-        "Checklist options" to "خيارات القائمة"
+        "Checklist options" to "خيارات القائمة",
         "Recording paused" to "تم إيقاف التسجيل مؤقتًا",
         "Recording audio…" to "جارٍ تسجيل الصوت…",
         "Record a voice memo and save it on this device." to "سجّل مذكرة صوتية واحفظها على هذا الجهاز.",
@@ -1115,7 +1115,7 @@ private val extendedTranslations = listOf(
         "Notes Saved" to "नोट्स सहेजे गए",
         "More options" to "अधिक विकल्प",
         "Clear search" to "खोज साफ़ करें",
-        "Checklist options" to "सूची विकल्प"
+        "Checklist options" to "सूची विकल्प",
         "Recording paused" to "रिकॉर्डिंग रुकी हुई है",
         "Recording audio…" to "ऑडियो रिकॉर्ड हो रहा है…",
         "Record a voice memo and save it on this device." to "वॉइस मेमो रिकॉर्ड करें और इस डिवाइस पर सहेजें।",
@@ -1166,7 +1166,7 @@ private val extendedTranslations = listOf(
         "Notes Saved" to "Notlar kaydedildi",
         "More options" to "Diğer seçenekler",
         "Clear search" to "Aramayı temizle",
-        "Checklist options" to "Liste seçenekleri"
+        "Checklist options" to "Liste seçenekleri",
         "Recording paused" to "Kayıt duraklatıldı",
         "Recording audio…" to "Ses kaydediliyor…",
         "Record a voice memo and save it on this device." to "Sesli not kaydedin ve bu cihaza kaydedin.",
@@ -1217,7 +1217,7 @@ private val extendedTranslations = listOf(
         "Notes Saved" to "Заметки сохранены",
         "More options" to "Дополнительные параметры",
         "Clear search" to "Очистить поиск",
-        "Checklist options" to "Параметры списка"
+        "Checklist options" to "Параметры списка",
         "Recording paused" to "Запись приостановлена",
         "Recording audio…" to "Идёт запись аудио…",
         "Record a voice memo and save it on this device." to "Запишите голосовую заметку и сохраните её на этом устройстве.",
@@ -1268,7 +1268,7 @@ private val extendedTranslations = listOf(
         "Notes Saved" to "Notities opgeslagen",
         "More options" to "Meer opties",
         "Clear search" to "Zoekopdracht wissen",
-        "Checklist options" to "Checklistopties"
+        "Checklist options" to "Checklistopties",
         "Recording paused" to "Opname gepauzeerd",
         "Recording audio…" to "Audio opnemen…",
         "Record a voice memo and save it on this device." to "Neem een spraakmemo op en sla deze op dit apparaat op.",
@@ -1319,7 +1319,7 @@ private val extendedTranslations = listOf(
         "Notes Saved" to "บันทึกแล้ว",
         "More options" to "ตัวเลือกเพิ่มเติม",
         "Clear search" to "ล้างการค้นหา",
-        "Checklist options" to "ตัวเลือกรายการ"
+        "Checklist options" to "ตัวเลือกรายการ",
         "Recording paused" to "หยุดบันทึกชั่วคราว",
         "Recording audio…" to "กำลังบันทึกเสียง…",
         "Record a voice memo and save it on this device." to "บันทึกเสียงและจัดเก็บไว้ในอุปกรณ์นี้",
@@ -1370,7 +1370,7 @@ private val extendedTranslations = listOf(
         "Notes Saved" to "Đã lưu ghi chú",
         "More options" to "Tùy chọn khác",
         "Clear search" to "Xóa tìm kiếm",
-        "Checklist options" to "Tùy chọn danh sách"
+        "Checklist options" to "Tùy chọn danh sách",
         "Recording paused" to "Đã tạm dừng ghi âm",
         "Recording audio…" to "Đang ghi âm…",
         "Record a voice memo and save it on this device." to "Ghi âm ghi chú và lưu trên thiết bị này.",
@@ -1421,7 +1421,7 @@ private val extendedTranslations = listOf(
         "Notes Saved" to "নোট সংরক্ষিত",
         "More options" to "আরও বিকল্প",
         "Clear search" to "অনুসন্ধান মুছুন",
-        "Checklist options" to "তালিকার বিকল্প"
+        "Checklist options" to "তালিকার বিকল্প",
         "Recording paused" to "রেকর্ডিং বিরতি দেওয়া হয়েছে",
         "Recording audio…" to "অডিও রেকর্ড হচ্ছে…",
         "Record a voice memo and save it on this device." to "একটি ভয়েস মেমো রেকর্ড করে এই ডিভাইসে সংরক্ষণ করুন।",
@@ -1472,7 +1472,7 @@ private val extendedTranslations = listOf(
         "Notes Saved" to "نوٹس محفوظ ہو گئے",
         "More options" to "مزید اختیارات",
         "Clear search" to "تلاش صاف کریں",
-        "Checklist options" to "فہرست کے اختیارات"
+        "Checklist options" to "فہرست کے اختیارات",
         "Recording paused" to "ریکارڈنگ روک دی گئی",
         "Recording audio…" to "آڈیو ریکارڈ ہو رہی ہے…",
         "Record a voice memo and save it on this device." to "وائس میمو ریکارڈ کریں اور اس ڈیوائس پر محفوظ کریں۔",
@@ -1523,7 +1523,7 @@ private val extendedTranslations = listOf(
         "Notes Saved" to "Notatki zapisane",
         "More options" to "Więcej opcji",
         "Clear search" to "Wyczyść wyszukiwanie",
-        "Checklist options" to "Opcje listy"
+        "Checklist options" to "Opcje listy",
         "Recording paused" to "Nagrywanie wstrzymane",
         "Recording audio…" to "Nagrywanie dźwięku…",
         "Record a voice memo and save it on this device." to "Nagraj notatkę głosową i zapisz ją na tym urządzeniu.",
