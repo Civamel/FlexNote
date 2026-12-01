@@ -44,7 +44,7 @@ jobs:
           printf '%s' "$KEYSTORE_BASE64" | base64 --decode > app/upload-keystore.jks
           test -s app/upload-keystore.jks
 
-      - name: Build debug APK and signed release AAB
+      - name: Build signed release APK and AAB
         env:
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
@@ -53,7 +53,42 @@ jobs:
           test -n "$KEYSTORE_PASSWORD" || (echo "::error::Missing KEYSTORE_PASSWORD" && exit 1)
           test -n "$KEY_ALIAS" || (echo "::error::Missing KEY_ALIAS" && exit 1)
           test -n "$KEY_PASSWORD" || (echo "::error::Missing KEY_PASSWORD" && exit 1)
-          gradle --no-daemon --stacktrace :app:assembleDebug :app:bundleRelease
+          gradle --no-daemon --stacktrace :app:assembleRelease :app:bundleRelease
+
+      - name: Prepare release ZIP contents
+        run: |
+          mkdir -p release-package
+          cp app/build/outputs/apk/release/app-release.apk release-package/app-release.apk
+          cp app/build/outputs/bundle/release/app-release.aab release-package/app-release.aab
+          cat > release-package/README.txt <<'EOF'
+          FLEX NOTE - RELEASE PACKAGE
+
+          Contents:
+          - app-release.apk: Signed release APK for direct installation.
+          - app-release.aab: Signed Android App Bundle for Google Play Console.
+          - README.txt: This instruction file.
+
+          INSTALLATION:
+          Transfer app-release.apk to an Android device and open it to install.
+          You may need to allow installation from the file manager or browser.
+
+          GOOGLE PLAY:
+          Upload app-release.aab to the Google Play Console release track.
+          Do not rename or modify the signed APK/AAB after building.
+
+          APP:
+          Flex Note - Smart Notepad
+          Package: com.civamel.flexnote
+          EOF
+
+      - name: Upload release ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: FlexNote-Release-APK-AAB-README
+          path: release-package/
+          if-no-files-found: error
+          compression-level: 9
+
 
       - name: Upload APK and AAB
         uses: actions/upload-artifact@v4
