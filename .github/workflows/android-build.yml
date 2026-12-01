@@ -53,7 +53,7 @@ jobs:
           test -n "$KEYSTORE_PASSWORD" || (echo "::error::Missing KEYSTORE_PASSWORD" && exit 1)
           test -n "$KEY_ALIAS" || (echo "::error::Missing KEY_ALIAS" && exit 1)
           test -n "$KEY_PASSWORD" || (echo "::error::Missing KEY_PASSWORD" && exit 1)
-          gradle --no-daemon :app:assembleDebug :app:bundleRelease
+          gradle --no-daemon --stacktrace :app:assembleDebug :app:bundleRelease
 
       - name: Upload APK and AAB
         uses: actions/upload-artifact@v4
