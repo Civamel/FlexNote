@@ -2149,12 +2149,6 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     Text(tr("A simple space for notes, ideas, and checklists.", languageChoice))
                     Card(modifier = Modifier.fillMaxWidth()) {
                         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(tr("Your data", languageChoice), style = MaterialTheme.typography.titleMedium)
-                            Text(tr("Notes and checklists are stored locally on this device. They remain available when you reopen the app.", languageChoice))
-                        }
-                    }
-                    Card(modifier = Modifier.fillMaxWidth()) {
-                        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(tr("Language", languageChoice), style = MaterialTheme.typography.titleMedium)
                             Text("${tr("Current language", languageChoice)}: ${languages[languageChoice]}")
                             TextButton(onClick = { showLanguagePicker = true }) { Text(tr("Choose language", languageChoice)) }
