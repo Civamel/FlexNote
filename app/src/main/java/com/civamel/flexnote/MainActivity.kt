@@ -4863,7 +4863,6 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                             }
                         }
                     }
-                    }
                     if (appThemeCategory == "Colors") {
                         LazyColumn(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                             items(themeNames.size) { index ->
