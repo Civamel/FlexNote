@@ -596,7 +596,10 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
         NavItem(tr("Settings", languageChoice), Icons.Default.Settings)
     )
     var themeChoice by remember { mutableIntStateOf(context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE).getInt("theme_choice", 0).coerceIn(0, 9)) }
+    var themeDraftChoice by remember { mutableIntStateOf(themeChoice) }
     val themeNames = listOf("Paper", "Lavender", "Forest", "Sunset", "Midnight", "Rose", "Mint", "Sand", "Sky", "Plum")
+    val appHeaderColors = listOf(0xFFFBAC47L,0xFF8064B5L,0xFF477A55L,0xFFD87942L,0xFF292D35L,0xFFC45D78L,0xFF3C9B83L,0xFF9A7954L,0xFF3988C9L,0xFF7653A2L)
+    val appAccentColors = listOf(0xFF9A6A45L,0xFF6650A4L,0xFF376B45L,0xFFB85B2EL,0xFF454B58L,0xFFA84360L,0xFF287B68L,0xFF80613FL,0xFF276FA8L,0xFF63428FL)
     val themeColors = listOf(
         Color(0xFFFFF7D6), Color(0xFFF1EAFE), Color(0xFFE8F4E8), Color(0xFFFFF0E5), Color(0xFF20242C),
         Color(0xFFFFEAF0), Color(0xFFE4F5EF), Color(0xFFF5EBDD), Color(0xFFE7F0FF), Color(0xFFF0E8F7)
@@ -1074,16 +1077,21 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
         gesturesEnabled = !showEditor && !showChecklistEditor,
         drawerContent = {
             ModalDrawerSheet(
-                modifier = Modifier.fillMaxHeight().fillMaxWidth(),
-                drawerContainerColor = Color.White
+                modifier = Modifier.fillMaxHeight().fillMaxWidth(0.5f),
+                drawerContainerColor = themeColors[themeChoice]
             ) {
                 Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-                    Column(
-                        modifier = Modifier.fillMaxWidth().padding(start = 10.dp, top = 20.dp, end = 10.dp, bottom = 16.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    Row(
+                        modifier = Modifier.fillMaxWidth().background(Color(appHeaderColors[themeChoice].toLong())).padding(start = 12.dp, top = 12.dp, end = 6.dp, bottom = 12.dp),
+                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
                     ) {
-                        Text("Flex Note", color = Color(0xFF292929), fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
-                        Text("Catatan, ide, dan daftar dalam satu tempat", color = Color(0xFF777777), fontSize = 12.sp)
+                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text("Flex Note", color = Color(readableTextColor(appHeaderColors[themeChoice].toInt())), fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+                            Text("Catatan, ide, dan daftar dalam satu tempat", color = Color(readableTextColor(appHeaderColors[themeChoice].toInt())).copy(alpha = 0.8f), fontSize = 10.sp)
+                        }
+                        IconButton(onClick = { scope.launch { drawerState.close() } }, modifier = Modifier.size(34.dp)) {
+                            Icon(Icons.Default.Close, contentDescription = "Tutup panel", tint = Color(readableTextColor(appHeaderColors[themeChoice].toInt())))
+                        }
                     }
                     HorizontalDivider(color = Color(0xFFE7E7E7), modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp))
                     items.forEachIndexed { index, item ->
@@ -1166,7 +1174,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     }
                     Text(barTitle, color = Color.White, style = TextStyle(fontSize = 18.sp, fontWeight = FontWeight.Medium))
                 },
-                colors = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(containerColor = Color(0xFFFBAC47), titleContentColor = Color.White, navigationIconContentColor = Color.White, actionIconContentColor = Color.White),
+                colors = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(containerColor = Color(appHeaderColors[themeChoice].toLong()), titleContentColor = Color(readableTextColor(appHeaderColors[themeChoice].toInt())), navigationIconContentColor = Color(readableTextColor(appHeaderColors[themeChoice].toInt())), actionIconContentColor = Color(readableTextColor(appHeaderColors[themeChoice].toInt()))),
                 navigationIcon = {
                     IconButton(
                         onClick = {
@@ -1214,7 +1222,8 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                         .edit().putBoolean("note_list_view", isListView).apply()
                                     homeOverflow = false
                                 }
-                                OverflowRow(Icons.Default.Palette, "Warna & Latar Belakang") {
+                                OverflowRow(Icons.Default.Palette, "Tema Aplikasi") {
+                                    themeDraftChoice = themeChoice
                                     selected = 2
                                     showArchived = false
                                     homeOverflow = false
@@ -1315,7 +1324,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         }
                     }
                 }
-                FloatingActionButton(onClick = { showCreateMenu = !showCreateMenu }, modifier = Modifier.size(56.dp), containerColor = Color(0xFF9A6A45), contentColor = Color.White) {
+                FloatingActionButton(onClick = { showCreateMenu = !showCreateMenu }, modifier = Modifier.size(56.dp), containerColor = Color(appAccentColors[themeChoice].toLong()), contentColor = Color(readableTextColor(appAccentColors[themeChoice].toInt()))) {
                     Icon(if (showCreateMenu) Icons.Default.Close else Icons.Default.Add, contentDescription = if (showCreateMenu) tr("Close create menu", languageChoice) else tr("Create", languageChoice), modifier = Modifier.size(24.dp))
                 }
             }
@@ -1871,22 +1880,40 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                     }
                 }
                 2 -> {
-                    Text(tr("Choose a theme", languageChoice), style = MaterialTheme.typography.titleMedium)
-                    LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text("Pilih tampilan untuk seluruh aplikasi", style = MaterialTheme.typography.bodyMedium)
+                    LazyColumn(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                         items(themeNames.size) { index ->
+                            val selectedTheme = themeDraftChoice == index
                             Card(
-                                modifier = Modifier.fillMaxWidth().clickable { themeChoice = index; context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE).edit().putInt("theme_choice", index).apply() },
+                                modifier = Modifier.fillMaxWidth().clickable { themeDraftChoice = index },
+                                shape = RoundedCornerShape(12.dp),
                                 colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = themeColors[index])
                             ) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth().padding(16.dp),
-                                    horizontalArrangement = Arrangement.SpaceBetween
-                                ) {
-                                    Text(themeNames[index], color = themeTextColors[index])
-                                    Text(if (themeChoice == index) tr("Selected ✓", languageChoice) else tr("Choose", languageChoice), color = themeTextColors[index])
+                                Column(modifier = Modifier.fillMaxWidth()) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth().background(Color(appHeaderColors[index].toLong())).padding(horizontal = 14.dp, vertical = 10.dp),
+                                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                                    ) {
+                                        Text("Flex Note", modifier = Modifier.weight(1f), color = Color(readableTextColor(appHeaderColors[index].toInt())), fontWeight = FontWeight.Bold)
+                                        if (selectedTheme) Text("✓", color = Color(readableTextColor(appHeaderColors[index].toInt())), fontWeight = FontWeight.Bold)
+                                    }
+                                    Row(modifier = Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                        Text(themeNames[index], modifier = Modifier.weight(1f), color = themeTextColors[index], fontWeight = FontWeight.SemiBold)
+                                        Surface(color = Color(appAccentColors[index].toLong()), shape = RoundedCornerShape(18.dp)) {
+                                            Text(if (selectedTheme) "Pratinjau aktif" else "Pilih", modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp), color = Color(readableTextColor(appAccentColors[index].toInt())), fontSize = 11.sp)
+                                        }
+                                    }
                                 }
                             }
                         }
+                    }
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        OutlinedButton(onClick = { themeDraftChoice = themeChoice; selected = 0 }, modifier = Modifier.weight(1f)) { Text("BATAL") }
+                        Button(onClick = {
+                            themeChoice = themeDraftChoice
+                            context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE).edit().putInt("theme_choice", themeChoice).apply()
+                            selected = 0
+                        }, modifier = Modifier.weight(1.2f)) { Icon(Icons.Default.Save, contentDescription = null, modifier = Modifier.size(18.dp)); Spacer(Modifier.width(7.dp)); Text("SIMPAN") }
                     }
                 }
                 else -> {
