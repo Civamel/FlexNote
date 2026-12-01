@@ -870,118 +870,6 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
         body = updated.text
     }
 
-    fun applyInlineStyle(kind: String) {
-        val selection = bodyField.selection
-        val start = minOf(selection.start, selection.end).coerceIn(0, bodyField.text.length)
-        val end = maxOf(selection.start, selection.end).coerceIn(0, bodyField.text.length)
-        if (start == end) {
-            when (kind) {
-                "bold" -> bodyBold = !bodyBold
-                "italic" -> bodyItalic = !bodyItalic
-                "underline" -> bodyUnderline = !bodyUnderline
-                "strikethrough" -> bodyStrike = !bodyStrike
-            }
-            return
-        }
-        val ranges = bodyField.annotatedString.spanStyles.filter { it.start < end && it.end > start }
-        val alreadyApplied = ranges.isNotEmpty() && ranges.all { range ->
-            when (kind) {
-                "bold" -> range.item.fontWeight == FontWeight.Bold
-                "italic" -> range.item.fontStyle == FontStyle.Italic
-                "underline" -> range.item.textDecoration?.contains(TextDecoration.Underline) == true
-                "strikethrough" -> range.item.textDecoration?.contains(TextDecoration.LineThrough) == true
-                else -> range.item.background != Color.Transparent && range.item.background != Color.Unspecified
-            }
-        }
-        val style = when (kind) {
-            "bold" -> SpanStyle(fontWeight = if (alreadyApplied) FontWeight.Normal else FontWeight.Bold)
-            "italic" -> SpanStyle(fontStyle = if (alreadyApplied) FontStyle.Normal else FontStyle.Italic)
-            "underline" -> SpanStyle(textDecoration = if (alreadyApplied) TextDecoration.None else TextDecoration.Underline)
-            "strikethrough" -> SpanStyle(textDecoration = if (alreadyApplied) TextDecoration.None else TextDecoration.LineThrough)
-            else -> SpanStyle(background = if (alreadyApplied) Color.Transparent else Color(0xFFFFF176))
-        }
-        val styled = buildAnnotatedString { append(bodyField.annotatedString); addStyle(style, start, end) }
-        bodyField = bodyField.copy(annotatedString = styled)
-        body = bodyField.text
-    }
-
-    fun applyPendingTypingStyles(value: TextFieldValue): TextFieldValue {
-        val oldText = bodyField.text
-        val newText = value.text
-        if (oldText == newText) return value
-        var prefix = 0
-        while (prefix < oldText.length && prefix < newText.length && oldText[prefix] == newText[prefix]) prefix++
-        var suffix = 0
-        while (suffix < oldText.length - prefix && suffix < newText.length - prefix && oldText[oldText.length - 1 - suffix] == newText[newText.length - 1 - suffix]) suffix++
-        val end = newText.length - suffix
-        if (end <= prefix) return value
-        val style = SpanStyle(
-            fontWeight = if (bodyBold) FontWeight.Bold else FontWeight.Normal,
-            fontStyle = if (bodyItalic) FontStyle.Italic else FontStyle.Normal,
-            textDecoration = when {
-                bodyUnderline && bodyStrike -> TextDecoration.combine(listOf(TextDecoration.Underline, TextDecoration.LineThrough))
-                bodyUnderline -> TextDecoration.Underline
-                bodyStrike -> TextDecoration.LineThrough
-                else -> TextDecoration.None
-            },
-            color = if (bodyTypingColor != noteTextColor) Color(bodyTypingColor) else Color.Unspecified
-        )
-        val styled = buildAnnotatedString { append(value.annotatedString); addStyle(style, prefix, end) }
-        return value.copy(annotatedString = styled)
-    }
-
-    fun applyTextColor(colorValue: Int) {
-        bodyTypingColor = colorValue
-        val selection = textColorSelection.takeIf { it.start != it.end } ?: bodyField.selection
-        val start = minOf(selection.start, selection.end).coerceIn(0, bodyField.text.length)
-        val end = maxOf(selection.start, selection.end).coerceIn(0, bodyField.text.length)
-        if (start == end) return
-        val styled = buildAnnotatedString {
-            append(bodyField.annotatedString)
-            addStyle(SpanStyle(color = Color(colorValue)), start, end)
-        }
-        bodyField = bodyField.copy(annotatedString = styled)
-        body = bodyField.text
-        textColorSelection = TextRange.Zero
-    }
-
-    fun applyPendingTextColor(value: TextFieldValue): TextFieldValue {
-        if (value.text == bodyField.text || bodyTypingColor == noteTextColor) return value
-        val oldText = bodyField.text
-        val newText = value.text
-        var prefix = 0
-        while (prefix < oldText.length && prefix < newText.length && oldText[prefix] == newText[prefix]) prefix++
-        var suffix = 0
-        while (suffix < oldText.length - prefix && suffix < newText.length - prefix && oldText[oldText.length - 1 - suffix] == newText[newText.length - 1 - suffix]) suffix++
-        val end = newText.length - suffix
-        if (end <= prefix) return value
-        val styled = buildAnnotatedString {
-            append(value.annotatedString)
-            addStyle(SpanStyle(color = Color(bodyTypingColor)), prefix, end)
-        }
-        return value.copy(annotatedString = styled)
-    }
-
-    fun applyTextSize(delta: Float) {
-        val selection = bodyField.selection
-        val start = minOf(selection.start, selection.end).coerceIn(0, bodyField.text.length)
-        val end = maxOf(selection.start, selection.end).coerceIn(0, bodyField.text.length)
-        if (start == end) {
-            bodyFontSize = (bodyFontSize + delta).coerceIn(12f, 32f)
-            return
-        }
-        val currentSize = bodyField.annotatedString.spanStyles
-            .lastOrNull { it.start < end && it.end > start && it.item.fontSize != TextUnit.Unspecified }
-            ?.item?.fontSize?.value ?: bodyFontSize
-        val nextSize = (currentSize + delta).coerceIn(10f, 40f)
-        val styled = buildAnnotatedString {
-            append(bodyField.annotatedString)
-            addStyle(SpanStyle(fontSize = nextSize.sp), start, end)
-        }
-        bodyField = bodyField.copy(annotatedString = styled)
-        body = bodyField.text
-    }
-
     fun startNewNote() {
         editing = null
         title = ""
@@ -2397,31 +2285,6 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
         }
     }
 
-    if (showTextColorPicker) {
-        val textColors = listOf(0xFF202124L, 0xFFD32F2FL, 0xFFE65100L, 0xFFF9A825L, 0xFF2E7D32L, 0xFF00897BL, 0xFF1976D2L, 0xFF3949ABL, 0xFF8E24AAL, 0xFFAD1457L).map { it.toInt() }
-        AlertDialog(
-            onDismissRequest = { showTextColorPicker = false },
-            title = { Text(if (languageChoice == 1) "Colors teks" else "Text color") },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    textColors.chunked(5).forEach { colorRow ->
-                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            colorRow.forEach { colorValue ->
-                                Surface(
-                                    modifier = Modifier.size(38.dp).clickable { applyTextColor(colorValue); showTextColorPicker = false },
-                                    shape = androidx.compose.foundation.shape.CircleShape,
-                                    color = Color(colorValue),
-                                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFD0D4D8))
-                                ) {}
-                            }
-                        }
-                    }
-                }
-            },
-            confirmButton = { TextButton(onClick = { showTextColorPicker = false }) { Text(if (languageChoice == 1) "Close" else "Close") } }
-        )
-    }
-
     if (showLanguagePicker) {
         Dialog(
             onDismissRequest = { showLanguagePicker = false },
@@ -2994,7 +2857,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                         HorizontalDivider(color = Color(noteHeaderColor), thickness = 2.dp)
                         androidx.compose.foundation.text.BasicTextField(
                             value = bodyField,
-                            onValueChange = { val formatted = applyPendingTypingStyles(it); val colored = applyPendingTextColor(formatted); val continued = continueNumberedLine(colored); bodyField = continued; body = continued.text },
+                            onValueChange = { val continued = continueNumberedLine(it); bodyField = continued; body = continued.text },
                             modifier = Modifier.fillMaxWidth().weight(1f).padding(horizontal = 8.dp, vertical = 4.dp)
                                 .drawBehind {
                                     val step = 23.5.dp.toPx()
