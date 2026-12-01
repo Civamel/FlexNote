@@ -177,6 +177,7 @@ import com.civamel.flexnote.data.NoteDao
 import com.civamel.flexnote.data.NoteEntity
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.async
 
 private val elegantFontFamily = FontFamily(Font(R.font.elegant))
 
@@ -195,14 +196,20 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         applyImmersiveNavigation()
-        val database = FlexNoteDatabase.getInstance(applicationContext)
         setContent {
             MaterialTheme {
-                var showSplashScreen by remember { mutableStateOf(true) }
-                if (showSplashScreen) {
-                    FlexNoteSplashScreen(onFinished = { showSplashScreen = false })
+                var database by remember { mutableStateOf<FlexNoteDatabase?>(null) }
+                LaunchedEffect(Unit) {
+                    val databaseDeferred = async(Dispatchers.IO) {
+                        FlexNoteDatabase.getInstance(applicationContext)
+                    }
+                    delay(7000)
+                    database = databaseDeferred.await()
+                }
+                if (database == null) {
+                    FlexNoteSplashScreen()
                 } else {
-                    FlexNoteApp(database.noteDao(), database.checklistDao())
+                    FlexNoteApp(database!!.noteDao(), database!!.checklistDao())
                 }
             }
         }
@@ -3533,16 +3540,12 @@ private fun DrawerMenuRow(
 }
 
 @Composable
-private fun FlexNoteSplashScreen(onFinished: () -> Unit) {
+private fun FlexNoteSplashScreen() {
     val loadingProgress by animateFloatAsState(
         targetValue = 1f,
-        animationSpec = tween(durationMillis = 6000),
+        animationSpec = tween(durationMillis = 7000),
         label = "splash_loading_progress"
     )
-    LaunchedEffect(Unit) {
-        delay(6000)
-        onFinished()
-    }
     Box(
         modifier = Modifier.fillMaxSize().background(Color(0xFFB9F0F5)),
         contentAlignment = androidx.compose.ui.Alignment.Center
