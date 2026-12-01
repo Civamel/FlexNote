@@ -5599,6 +5599,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
                             Text("  " + tr("Add item", languageChoice))
                         }
                         HorizontalDivider(color = Color(0xFFE8DCCB), thickness = 0.7.dp)
+                        }
                     }
                     Row(
                         modifier = Modifier.fillMaxWidth().background(Color.White).padding(horizontal = 4.dp, vertical = 3.dp).height(46.dp),
