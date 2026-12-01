@@ -4348,7 +4348,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
             modifier = Modifier.fillMaxSize().background(themeColors[themeChoice]).drawBehind { appThemeBitmap?.let { drawImage(it.asImageBitmap(), dstSize = IntSize(size.width.toInt(), size.height.toInt())) } }.padding(padding).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            if (selected != 0 && selected != 2) {
+            if (selected != 0 && selected != 2 && selected != 4) {
                 Text(
                     text = when (selected) {
                         1 -> tr("Your checklists", languageChoice)
@@ -4828,7 +4828,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
                     } else {
                         LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             if (trashedNotes.isNotEmpty()) {
-                                item { Text(trashText("notesHeader", languageChoice), style = MaterialTheme.typography.labelLarge, color = Color(0xFF777777)) }
+                                item { androidx.compose.material3.Surface(shape = RoundedCornerShape(8.dp), color = Color(appHeaderColors[themeChoice].toLong())) { Text(trashText("notesHeader", languageChoice), modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp), style = MaterialTheme.typography.labelLarge, color = Color(readableTextColor(appHeaderColors[themeChoice].toInt()))) } }
                                 items(trashedNotes, key = { "note-${it.id}" }) { note ->
                                     Card(modifier = Modifier.fillMaxWidth()) {
                                         Column(modifier = Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -4849,7 +4849,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
                                 }
                             }
                             if (trashedChecklists.isNotEmpty()) {
-                                item { Text(trashText("checklistsHeader", languageChoice), style = MaterialTheme.typography.labelLarge, color = Color(0xFF777777)) }
+                                item { androidx.compose.material3.Surface(shape = RoundedCornerShape(8.dp), color = Color(appHeaderColors[themeChoice].toLong())) { Text(trashText("checklistsHeader", languageChoice), modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp), style = MaterialTheme.typography.labelLarge, color = Color(readableTextColor(appHeaderColors[themeChoice].toInt()))) } }
                                 items(trashedChecklists, key = { "checklist-${it.id}" }) { list ->
                                     Card(modifier = Modifier.fillMaxWidth()) {
                                         Column(modifier = Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -5010,13 +5010,13 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
                             verticalArrangement = Arrangement.spacedBy(2.dp)
                         ) {
                             @Composable
-                            fun SettingsEntry(icon: ImageVector?, title: String, description: String, onClick: () -> Unit, customIcon: (@Composable () -> Unit)? = null) {
+                            fun SettingsEntry(icon: ImageVector?, title: String, description: String, customIcon: (@Composable () -> Unit)? = null, onClick: () -> Unit) {
                                 Row(
                                     modifier = Modifier.fillMaxWidth().clickable(onClick = onClick)
                                         .padding(horizontal = 8.dp, vertical = 8.dp),
                                     verticalAlignment = androidx.compose.ui.Alignment.Top
                                 ) {
-                                    Box(modifier = Modifier.padding(top = 2.dp).size(24.dp), contentAlignment = Alignment.Center) {
+                                    Box(modifier = Modifier.padding(top = 2.dp).size(24.dp), contentAlignment = androidx.compose.ui.Alignment.Center) {
                                         if (customIcon != null) customIcon()
                                         else if (icon != null) Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp),
                                             tint = Color(readableTextColor(themeColors[themeChoice].toArgb())))
@@ -5037,17 +5037,17 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
                                 onClick = { showLanguagePicker = true },
                                 customIcon = {
                                     val iconTint = Color(readableTextColor(themeColors[themeChoice].toArgb()))
-                                    Box(modifier = Modifier.size(24.dp), contentAlignment = Alignment.Center) {
-                                        Box(modifier = Modifier.align(Alignment.Center).padding(start = 5.dp, top = 3.dp)
+                                    Box(modifier = Modifier.size(24.dp), contentAlignment = androidx.compose.ui.Alignment.Center) {
+                                        Box(modifier = Modifier.align(androidx.compose.ui.Alignment.Center).padding(start = 5.dp, top = 3.dp)
                                             .size(width = 16.dp, height = 19.dp)
                                             .border(1.5.dp, iconTint, RoundedCornerShape(3.dp)))
-                                        Box(modifier = Modifier.align(Alignment.Center).padding(end = 5.dp, bottom = 3.dp)
+                                        Box(modifier = Modifier.align(androidx.compose.ui.Alignment.Center).padding(end = 5.dp, bottom = 3.dp)
                                             .size(width = 16.dp, height = 19.dp)
                                             .background(iconTint, RoundedCornerShape(3.dp)),
-                                            contentAlignment = Alignment.Center) {
+                                            contentAlignment = androidx.compose.ui.Alignment.Center) {
                                             Text("G", color = themeColors[themeChoice], fontSize = 13.sp, fontWeight = FontWeight.Bold)
                                         }
-                                        Text("文", modifier = Modifier.align(Alignment.BottomEnd).padding(end = 1.dp, bottom = 1.dp),
+                                        Text("文", modifier = Modifier.align(androidx.compose.ui.Alignment.BottomEnd).padding(end = 1.dp, bottom = 1.dp),
                                             color = iconTint, fontSize = 9.sp, fontWeight = FontWeight.Bold)
                                     }
                                 }
@@ -5545,9 +5545,10 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
                                 BasicTextField(
                                     value = label,
                                     onValueChange = { value ->
+                                        val capitalized = value.replaceFirstChar { if (it.isLowerCase()) it.titlecase() else it.toString() }
                                         val updated = draftRows.toMutableList()
                                         val prefix = if (checked) "[x] " else if (uncheckedPrefix) "[ ] " else ""
-                                        updated[index] = prefix + value
+                                        updated[index] = prefix + capitalized
                                         checklistItems = updated.joinToString("\n")
                                     },
                                     modifier = Modifier.weight(1f).focusRequester(itemFocusRequester).padding(horizontal = 8.dp, vertical = 3.dp).drawBehind {
@@ -5555,7 +5556,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
                                     },
                                     textStyle = TextStyle(fontSize = 14.sp, color = Color(checklistTextColor), fontWeight = FontWeight.Bold, lineHeight = 14.sp),
                                     singleLine = true,
-                                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Done),
+                                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(capitalization = androidx.compose.ui.text.input.KeyboardCapitalization.Sentences, imeAction = androidx.compose.ui.text.input.ImeAction.Done),
                                     keyboardActions = androidx.compose.foundation.text.KeyboardActions(onDone = {
                                         val updated = draftRows.toMutableList()
                                         val number = (Regex("^\\s*(\\d+)\\.").find(label)?.groupValues?.get(1)?.toIntOrNull() ?: 0) + 1
@@ -5795,10 +5796,11 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
                         HorizontalDivider(color = Color(noteHeaderColor), thickness = 2.dp)
                         androidx.compose.foundation.text.BasicTextField(
                             value = title,
-                            onValueChange = { title = it },
+                            onValueChange = { title = it.replaceFirstChar { ch -> if (ch.isLowerCase()) ch.titlecase() else ch.toString() } },
                             modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp),
                             textStyle = TextStyle(fontSize = 16.sp, color = Color(noteTextColor), fontWeight = FontWeight.Bold),
                             singleLine = true,
+                            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(capitalization = androidx.compose.ui.text.input.KeyboardCapitalization.Sentences),
                             decorationBox = { inner -> if (title.isEmpty()) Text(tr("Title", languageChoice), color = Color(0xFF8A8178), fontSize = 16.sp); inner() }
                         )
                         HorizontalDivider(color = Color(noteHeaderColor), thickness = 2.dp)
@@ -5815,6 +5817,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
                                     }
                                 }.verticalScroll(rememberScrollState()),
                             textStyle = TextStyle(fontSize = bodyFontSize.sp, color = Color(noteTextColor), lineHeight = (bodyFontSize * 1.75f).sp),
+                            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(capitalization = androidx.compose.ui.text.input.KeyboardCapitalization.Sentences),
                             decorationBox = { inner ->
                                 Column {
                                     if (body.isEmpty()) Text(tr("Write a note…", languageChoice), color = Color(0xFF8A8178), fontSize = 16.sp)
