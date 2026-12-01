@@ -1342,9 +1342,9 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
             Column(horizontalAlignment = androidx.compose.ui.Alignment.End, verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (showCreateMenu) {
                     Card(
-                        modifier = Modifier.widthIn(min = 216.dp, max = 240.dp).padding(bottom = 4.dp),
+                        modifier = Modifier.widthIn(min = 216.dp, max = 240.dp).padding(bottom = 4.dp).border(1.dp, Color(appHeaderColors[themeChoice]), androidx.compose.foundation.shape.RoundedCornerShape(18.dp)),
                         shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp),
-                        colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = Color(0xFFFFF8EF)),
+                        colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = themeColors[themeChoice]),
                         elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 6.dp)
                     ) {
                         Column(
@@ -1357,9 +1357,9 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                 modifier = Modifier.fillMaxWidth().height(44.dp),
                                 contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp, vertical = 0.dp)
                             ) {
-                                Icon(Icons.Default.NoteAdd, contentDescription = null, modifier = Modifier.size(20.dp), tint = Color(0xFF9A6A45))
+                                Icon(Icons.Default.NoteAdd, contentDescription = null, modifier = Modifier.size(20.dp), tint = themeTextColors[themeChoice])
                                 Spacer(Modifier.width(12.dp))
-                                Text(tr("Note", languageChoice), modifier = Modifier.weight(1f), color = Color(0xFF65594F), style = MaterialTheme.typography.labelLarge)
+                                Text(tr("Note", languageChoice), modifier = Modifier.weight(1f), color = themeTextColors[themeChoice], style = MaterialTheme.typography.labelLarge)
                             }
                             androidx.compose.material3.TextButton(
                                 onClick = {
