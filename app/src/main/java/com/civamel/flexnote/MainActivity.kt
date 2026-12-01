@@ -1540,8 +1540,9 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                     else -> 0xFFFBAC47.toInt()
                                 }
                                 val cardTextColor = readableTextColor(cardColor.value.toLong().toInt())
+                                val cardHeaderTextColor = readableTextColor(cardHeaderColor)
                                 Card(
-                                    modifier = Modifier.fillMaxWidth().height(110.dp).clickable {
+                                    modifier = Modifier.fillMaxWidth().height(121.dp).clickable {
                                         when (item) {
                                             is NoteEntity -> openNote(item)
                                             is ChecklistEntity -> {
@@ -1564,28 +1565,26 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                     colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = cardColor)
                                 ) {
                                     Column(modifier = Modifier.fillMaxSize()) {
-                                        // The narrow top band mirrors the selected editor theme for this individual note/checklist.
-                                        Box(
-                                            modifier = Modifier.fillMaxWidth().height(18.dp)
-                                                .background(Color(cardHeaderColor))
-                                        )
-                                        Column(modifier = Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 6.dp)) {
+                                        Column(modifier = Modifier.fillMaxSize()) {
                                         Row(
-                                            modifier = Modifier.fillMaxWidth().height(30.dp),
+                                            modifier = Modifier.fillMaxWidth().height(42.dp)
+                                                .background(Color(cardHeaderColor))
+                                                .padding(start = 10.dp, end = 4.dp),
                                             verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
                                         ) {
                                             Icon(
                                                 if (isNote) Icons.Default.NoteAdd else Icons.Default.CheckBox,
                                                 contentDescription = if (isNote) tr("Note", languageChoice) else tr("Checklist", languageChoice),
-                                                modifier = Modifier.size(23.dp),
-                                                tint = Color(cardTextColor)
+                                                modifier = Modifier.size(22.dp),
+                                                tint = Color(cardHeaderTextColor)
                                             )
                                             Text(
-                                                if (isNote) tr("Note", languageChoice) else tr("Checklist", languageChoice),
-                                                modifier = Modifier.padding(start = 6.dp).weight(1f),
-                                                style = TextStyle(fontSize = 10.sp, fontWeight = FontWeight.Medium),
-                                                color = Color(cardTextColor),
-                                                maxLines = 1
+                                                cardTitle,
+                                                modifier = Modifier.padding(start = 8.dp).weight(1f),
+                                                style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Bold),
+                                                color = Color(cardHeaderTextColor),
+                                                maxLines = 1,
+                                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                                             )
                                             Box {
                                                 var showHomeItemMenu by remember(item) { mutableStateOf(false) }
@@ -1643,13 +1642,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                                 }
                                             }
                                         }
-                                        Text(
-                                            cardTitle,
-                                            modifier = Modifier.padding(top = 1.dp),
-                                            style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.SemiBold),
-                                            color = Color(cardTextColor),
-                                            maxLines = 1
-                                        )
+                                        Column(modifier = Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 6.dp)) {
                                         val preview = when (item) {
                                             is NoteEntity -> item.body
                                             is ChecklistEntity -> item.items.lines().filter { it.isNotBlank() }.take(2).joinToString(" • ") { it.removePrefix("✓ ") }
@@ -1677,6 +1670,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao) {
                                             color = Color(cardTextColor),
                                             style = TextStyle(fontSize = 9.sp)
                                         )
+                                        }
                                         }
                                     }
                                 }
