@@ -3634,6 +3634,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
     var searchExpanded by remember { mutableStateOf(false) }
     var isListView by remember { mutableStateOf(context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE).getBoolean("note_list_view", false)) }
     var homeOverflow by remember { mutableStateOf(false) }
+    var showSettingsPanel by remember { mutableStateOf(false) }
     var noteMenuId by remember { mutableStateOf(-1L) }
     val languages = listOf("English", "Bahasa Indonesia", "Español", "Français", "Deutsch", "Português", "Italiano", "日本語", "한국어", "中文", "العربية", "हिन्दी", "Türkçe", "Русский", "Nederlands", "ไทย", "Tiếng Việt", "বাংলা", "اردو", "Polski")
     var languageChoice by remember { mutableIntStateOf(context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE).getInt("language_choice", 0).coerceIn(0, 19)) }
@@ -4066,76 +4067,175 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
                 modifier = Modifier.fillMaxHeight().fillMaxWidth(0.5f),
                 drawerContainerColor = themeColors[themeChoice]
             ) {
-                Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().background(Color(appHeaderColors[themeChoice].toLong())).padding(start = 12.dp, top = 12.dp, end = 6.dp, bottom = 12.dp),
-                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
-                    ) {
-                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text("Flex Note", color = Color(readableTextColor(appHeaderColors[themeChoice].toInt())), fontSize = 18.sp, fontWeight = FontWeight.SemiBold, fontFamily = elegantFontFamily)
-                            Text(tr("Notes, ideas, and lists in one place", languageChoice), color = Color(readableTextColor(appHeaderColors[themeChoice].toInt())).copy(alpha = 0.8f), fontSize = 10.sp)
+                    if (showSettingsPanel) {
+                        Column(modifier = Modifier.fillMaxSize()) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth()
+                                    .background(Color(appHeaderColors[themeChoice].toLong()))
+                                    .padding(start = 12.dp, top = 12.dp, end = 6.dp, bottom = 12.dp),
+                                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    tr("Settings", languageChoice),
+                                    modifier = Modifier.weight(1f),
+                                    color = Color(readableTextColor(appHeaderColors[themeChoice].toInt())),
+                                    fontSize = 18.sp,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                                IconButton(
+                                    onClick = {
+                                        showSettingsPanel = false
+                                        scope.launch { drawerState.close() }
+                                    },
+                                    modifier = Modifier.size(34.dp)
+                                ) {
+                                    Icon(Icons.Default.Close, contentDescription = tr("Close", languageChoice),
+                                        tint = Color(readableTextColor(appHeaderColors[themeChoice].toInt())))
+                                }
+                            }
+                            HorizontalDivider(color = Color(0xFFE7E7E7), modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp))
+                            Column(
+                                modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
+                                    .padding(horizontal = 8.dp),
+                                verticalArrangement = Arrangement.spacedBy(2.dp)
+                            ) {
+                                @Composable
+                                fun SettingsEntry(icon: ImageVector?, title: String, description: String, customIcon: (@Composable () -> Unit)? = null, onClick: () -> Unit) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick)
+                                            .padding(horizontal = 8.dp, vertical = 8.dp),
+                                        verticalAlignment = androidx.compose.ui.Alignment.Top
+                                    ) {
+                                        Box(modifier = Modifier.padding(top = 2.dp).size(24.dp), contentAlignment = androidx.compose.ui.Alignment.Center) {
+                                            if (customIcon != null) customIcon()
+                                            else if (icon != null) Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp),
+                                                tint = Color(readableTextColor(themeColors[themeChoice].toArgb())))
+                                        }
+                                        Spacer(Modifier.width(10.dp))
+                                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                            Text(title, fontSize = 14.sp, fontWeight = FontWeight.Medium,
+                                                color = Color(readableTextColor(themeColors[themeChoice].toArgb())))
+                                            Text(description, fontSize = 11.sp, lineHeight = 14.sp,
+                                                color = Color(readableTextColor(themeColors[themeChoice].toArgb())).copy(alpha = 0.68f))
+                                        }
+                                    }
+                                }
+                                SettingsEntry(
+                                    null,
+                                    tr("Language", languageChoice),
+                                    "${tr("Current language", languageChoice)}: ${languages[languageChoice]}",
+                                    onClick = { showLanguagePicker = true },
+                                    customIcon = {
+                                        val iconTint = Color(readableTextColor(themeColors[themeChoice].toArgb()))
+                                        Box(modifier = Modifier.size(24.dp), contentAlignment = androidx.compose.ui.Alignment.Center) {
+                                            Box(modifier = Modifier.align(androidx.compose.ui.Alignment.Center).padding(start = 5.dp, top = 3.dp)
+                                                .size(width = 16.dp, height = 19.dp)
+                                                .border(1.5.dp, iconTint, RoundedCornerShape(3.dp)))
+                                            Box(modifier = Modifier.align(androidx.compose.ui.Alignment.Center).padding(end = 5.dp, bottom = 3.dp)
+                                                .size(width = 16.dp, height = 19.dp)
+                                                .background(iconTint, RoundedCornerShape(3.dp)),
+                                                contentAlignment = androidx.compose.ui.Alignment.Center) {
+                                                Text("G", color = themeColors[themeChoice], fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                                            }
+                                            Text("文", modifier = Modifier.align(androidx.compose.ui.Alignment.BottomEnd).padding(end = 1.dp, bottom = 1.dp),
+                                                color = iconTint, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                                        }
+                                    }
+                                )
+                                SettingsEntry(
+                                    Icons.Default.Palette,
+                                    tr("Appearance", languageChoice),
+                                    "${tr("Current theme", languageChoice)}: ${localizedThemeName(themeChoice, languageChoice)}"
+                                ) {
+                                    themeOriginalChoice = themeChoice
+                                    themeDraftChoice = themeChoice
+                                    showSettingsPanel = false
+                                    selected = 2
+                                    scope.launch { drawerState.close() }
+                                }
+                                SettingsEntry(
+                                    Icons.Default.Description,
+                                    tr("About Flex Note", languageChoice),
+                                    tr("Organize everyday thoughts with notes, categories, archives, and checklists.", languageChoice) + "  •  Version 1.0"
+                                ) { }
+                            }
                         }
-                        IconButton(onClick = { scope.launch { drawerState.close() } }, modifier = Modifier.size(34.dp)) {
-                            Icon(Icons.Default.Close, contentDescription = tr("Close panel", languageChoice), tint = Color(readableTextColor(appHeaderColors[themeChoice].toInt())))
-                        }
-                    }
-                    HorizontalDivider(color = Color(0xFFE7E7E7), modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp))
-                    items.forEachIndexed { index, item ->
-                        if (index >= 2) {
-                            DrawerMenuRow(item.icon, item.label, selected = selected == index) {
+                    } else {
+                        Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth().background(Color(appHeaderColors[themeChoice].toLong())).padding(start = 12.dp, top = 12.dp, end = 6.dp, bottom = 12.dp),
+                                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                            ) {
+                                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    Text("Flex Note", color = Color(readableTextColor(appHeaderColors[themeChoice].toInt())), fontSize = 18.sp, fontWeight = FontWeight.SemiBold, fontFamily = elegantFontFamily)
+                                    Text(tr("Notes, ideas, and lists in one place", languageChoice), color = Color(readableTextColor(appHeaderColors[themeChoice].toInt())).copy(alpha = 0.8f), fontSize = 10.sp)
+                                }
+                                IconButton(onClick = { scope.launch { drawerState.close() } }, modifier = Modifier.size(34.dp)) {
+                                    Icon(Icons.Default.Close, contentDescription = tr("Close panel", languageChoice), tint = Color(readableTextColor(appHeaderColors[themeChoice].toInt())))
+                                }
+                            }
+                            HorizontalDivider(color = Color(0xFFE7E7E7), modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp))
+                            items.forEachIndexed { index, item ->
+                                if (index >= 2) {
+                                    DrawerMenuRow(item.icon, item.label, selected = selected == index) {
+                                        if (index == 3) {
+                                            showSettingsPanel = true
+                                        } else {
+                                            scope.launch { drawerState.close() }
+                                            if (index == 2) { themeOriginalChoice = themeChoice; themeDraftChoice = themeChoice }
+                                            selected = index
+                                            showArchived = false
+                                            searchExpanded = false
+                                            noteSearch = ""
+                                            showCreateMenu = false
+                                        }
+                                    }
+                                }
+                            }
+                            HorizontalDivider(color = Color(0xFFE7E7E7), modifier = Modifier.padding(horizontal = 18.dp, vertical = 8.dp))
+                            DrawerMenuRow(Icons.Default.Delete, tr("Trash", languageChoice)) {
                                 scope.launch { drawerState.close() }
-                                if (index == 2) { themeOriginalChoice = themeChoice; themeDraftChoice = themeChoice }
-                                selected = index
                                 showArchived = false
-                                searchExpanded = false
-                                noteSearch = ""
-                                showCreateMenu = false
+                                selected = 4
+                            }
+                            DrawerMenuRow(Icons.Default.Sync, tr("Sync account", languageChoice)) {
+                                scope.launch { drawerState.close() }
+                                selected = 3
+                                drawerNotice = tr("Account sync is not available yet. Your notes are currently stored on this device.", languageChoice)
+                            }
+                            DrawerMenuRow(Icons.Default.CloudUpload, tr("Back up data", languageChoice)) {
+                                scope.launch { drawerState.close() }
+                                val stamp = java.text.SimpleDateFormat("yyyyMMdd-HHmm", java.util.Locale.getDefault()).format(java.util.Date())
+                                backupLauncher.launch("FlexNote-backup-$stamp.json")
+                            }
+                            DrawerMenuRow(Icons.Default.CloudDownload, tr("Restore data", languageChoice)) {
+                                scope.launch { drawerState.close() }
+                                restoreLauncher.launch(arrayOf("application/json", "text/plain"))
+                            }
+                            DrawerMenuRow(Icons.Default.Widgets, tr("Widget", languageChoice)) {
+                                scope.launch { drawerState.close() }
+                                val widgetManager = android.appwidget.AppWidgetManager.getInstance(context)
+                                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O &&
+                                    widgetManager.isRequestPinAppWidgetSupported
+                                ) {
+                                    val requested = widgetManager.requestPinAppWidget(
+                                        android.content.ComponentName(context, FlexNoteWidgetProvider::class.java),
+                                        null,
+                                        null
+                                    )
+                                    if (!requested) drawerNotice = tr("Could not add widget. Add Flex Note from your home screen widget list.", languageChoice)
+                                } else {
+                                    drawerNotice = tr("Open the Widgets list on your home screen, then choose Flex Note to add it.", languageChoice)
+                                }
+                            }
+                            HorizontalDivider(color = Color(0xFFE7E7E7), modifier = Modifier.padding(top = 14.dp, bottom = 18.dp))
+                            DrawerMenuRow(Icons.Default.Help, tr("Help center", languageChoice)) {
+                                scope.launch { drawerState.close() }
+                                selected = 3
+                                drawerNotice = tr("Use the + button to create a note, voice note, or checklist.", languageChoice)
                             }
                         }
                     }
-                    HorizontalDivider(color = Color(0xFFE7E7E7), modifier = Modifier.padding(horizontal = 18.dp, vertical = 8.dp))
-                    DrawerMenuRow(Icons.Default.Delete, tr("Trash", languageChoice)) {
-                        scope.launch { drawerState.close() }
-                        showArchived = false
-                        selected = 4
-                    }
-                    DrawerMenuRow(Icons.Default.Sync, tr("Sync account", languageChoice)) {
-                        scope.launch { drawerState.close() }
-                        selected = 3
-                        drawerNotice = tr("Account sync is not available yet. Your notes are currently stored on this device.", languageChoice)
-                    }
-                    DrawerMenuRow(Icons.Default.CloudUpload, tr("Back up data", languageChoice)) {
-                        scope.launch { drawerState.close() }
-                        val stamp = java.text.SimpleDateFormat("yyyyMMdd-HHmm", java.util.Locale.getDefault()).format(java.util.Date())
-                        backupLauncher.launch("FlexNote-backup-$stamp.json")
-                    }
-                    DrawerMenuRow(Icons.Default.CloudDownload, tr("Restore data", languageChoice)) {
-                        scope.launch { drawerState.close() }
-                        restoreLauncher.launch(arrayOf("application/json", "text/plain"))
-                    }
-                    DrawerMenuRow(Icons.Default.Widgets, tr("Widget", languageChoice)) {
-                        scope.launch { drawerState.close() }
-                        val widgetManager = android.appwidget.AppWidgetManager.getInstance(context)
-                        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O &&
-                            widgetManager.isRequestPinAppWidgetSupported
-                        ) {
-                            val requested = widgetManager.requestPinAppWidget(
-                                android.content.ComponentName(context, FlexNoteWidgetProvider::class.java),
-                                null,
-                                null
-                            )
-                            if (!requested) drawerNotice = tr("Could not add widget. Add Flex Note from your home screen widget list.", languageChoice)
-                        } else {
-                            drawerNotice = tr("Open the Widgets list on your home screen, then choose Flex Note to add it.", languageChoice)
-                        }
-                    }
-                    HorizontalDivider(color = Color(0xFFE7E7E7), modifier = Modifier.padding(top = 14.dp, bottom = 18.dp))
-                    DrawerMenuRow(Icons.Default.Help, tr("Help center", languageChoice)) {
-                        scope.launch { drawerState.close() }
-                        selected = 3
-                        drawerNotice = tr("Use the + button to create a note, voice note, or checklist.", languageChoice)
-                    }
-                }
             }
         }
     ) {
@@ -4190,6 +4290,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
                             if (selected != 0 || showArchived) {
                                 if (showArchived) showArchived = false else selected = 0
                             } else {
+                                showSettingsPanel = false
                                 scope.launch { drawerState.open() }
                             }
                         }
@@ -4250,8 +4351,10 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
                                     homeOverflow = false
                                 }
                                 OverflowRow(Icons.Default.Settings, tr("Settings", languageChoice)) {
-                                    selected = 3
+                                    selected = 0
+                                    showSettingsPanel = true
                                     homeOverflow = false
+                                    scope.launch { drawerState.open() }
                                 }
                                 OverflowRow(Icons.Default.Help, tr("Help center", languageChoice)) {
                                     selected = 3
@@ -4940,111 +5043,6 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
                     }
                 }
                 3 -> { /* Pengaturan ditampilkan melalui panel terbaru. */ }
-            }
-        }
-    }
-
-    if (selected == 3 && !showEditor && !showChecklistEditor) {
-        Dialog(
-            onDismissRequest = { selected = 0 },
-            properties = DialogProperties(usePlatformDefaultWidth = false)
-        ) {
-            Box(
-                modifier = Modifier.fillMaxSize()
-                    .background(themeColors[themeChoice])
-                    .clickable { selected = 0 }
-            ) {
-                ModalDrawerSheet(
-                    modifier = Modifier.align(androidx.compose.ui.Alignment.CenterEnd)
-                        .fillMaxHeight()
-                        .fillMaxWidth(0.5f),
-                    drawerContainerColor = themeColors[themeChoice]
-                ) {
-                    Column(modifier = Modifier.fillMaxSize()) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth()
-                                .background(Color(appHeaderColors[themeChoice].toLong()))
-                                .padding(start = 12.dp, top = 12.dp, end = 6.dp, bottom = 12.dp),
-                            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
-                        ) {
-                            Text(
-                                tr("Settings", languageChoice),
-                                modifier = Modifier.weight(1f),
-                                color = Color(readableTextColor(appHeaderColors[themeChoice].toInt())),
-                                fontSize = 18.sp,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                            IconButton(onClick = { selected = 0 }, modifier = Modifier.size(34.dp)) {
-                                Icon(Icons.Default.Close, contentDescription = tr("Close", languageChoice),
-                                    tint = Color(readableTextColor(appHeaderColors[themeChoice].toInt())))
-                            }
-                        }
-                        HorizontalDivider(color = Color(0xFFE7E7E7), modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp))
-                        Column(
-                            modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
-                                .padding(horizontal = 8.dp),
-                            verticalArrangement = Arrangement.spacedBy(2.dp)
-                        ) {
-                            @Composable
-                            fun SettingsEntry(icon: ImageVector?, title: String, description: String, customIcon: (@Composable () -> Unit)? = null, onClick: () -> Unit) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth().clickable(onClick = onClick)
-                                        .padding(horizontal = 8.dp, vertical = 8.dp),
-                                    verticalAlignment = androidx.compose.ui.Alignment.Top
-                                ) {
-                                    Box(modifier = Modifier.padding(top = 2.dp).size(24.dp), contentAlignment = androidx.compose.ui.Alignment.Center) {
-                                        if (customIcon != null) customIcon()
-                                        else if (icon != null) Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp),
-                                            tint = Color(readableTextColor(themeColors[themeChoice].toArgb())))
-                                    }
-                                    Spacer(Modifier.width(10.dp))
-                                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                        Text(title, fontSize = 14.sp, fontWeight = FontWeight.Medium,
-                                            color = Color(readableTextColor(themeColors[themeChoice].toArgb())))
-                                        Text(description, fontSize = 11.sp, lineHeight = 14.sp,
-                                            color = Color(readableTextColor(themeColors[themeChoice].toArgb())).copy(alpha = 0.68f))
-                                    }
-                                }
-                            }
-                            SettingsEntry(
-                                null,
-                                tr("Language", languageChoice),
-                                "${tr("Current language", languageChoice)}: ${languages[languageChoice]}",
-                                onClick = { showLanguagePicker = true },
-                                customIcon = {
-                                    val iconTint = Color(readableTextColor(themeColors[themeChoice].toArgb()))
-                                    Box(modifier = Modifier.size(24.dp), contentAlignment = androidx.compose.ui.Alignment.Center) {
-                                        Box(modifier = Modifier.align(androidx.compose.ui.Alignment.Center).padding(start = 5.dp, top = 3.dp)
-                                            .size(width = 16.dp, height = 19.dp)
-                                            .border(1.5.dp, iconTint, RoundedCornerShape(3.dp)))
-                                        Box(modifier = Modifier.align(androidx.compose.ui.Alignment.Center).padding(end = 5.dp, bottom = 3.dp)
-                                            .size(width = 16.dp, height = 19.dp)
-                                            .background(iconTint, RoundedCornerShape(3.dp)),
-                                            contentAlignment = androidx.compose.ui.Alignment.Center) {
-                                            Text("G", color = themeColors[themeChoice], fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                                        }
-                                        Text("文", modifier = Modifier.align(androidx.compose.ui.Alignment.BottomEnd).padding(end = 1.dp, bottom = 1.dp),
-                                            color = iconTint, fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                                    }
-                                }
-                            )
-                            SettingsEntry(
-                                Icons.Default.Palette,
-                                tr("Appearance", languageChoice),
-                                "${tr("Current theme", languageChoice)}: ${localizedThemeName(themeChoice, languageChoice)}"
-                            ) {
-                                themeOriginalChoice = themeChoice
-                                themeDraftChoice = themeChoice
-                                selected = 2
-                            }
-                            SettingsEntry(
-                                Icons.Default.Description,
-                                tr("About Flex Note", languageChoice),
-                                tr("Organize everyday thoughts with notes, categories, archives, and checklists.", languageChoice) + "  •  Version 1.0"
-                            ) { }
-                        }
-                    }
-                }
             }
         }
     }
