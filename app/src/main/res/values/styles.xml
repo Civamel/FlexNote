@@ -2,7 +2,7 @@
 <resources>
     <style name="Theme.FlexNote.Starting" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/flex_note_splash_bg</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/flex_note_uploaded_logo</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/flex_note_splash_icon</item>
         <item name="postSplashScreenTheme">@style/Theme.FlexNote</item>
     </style>
 
