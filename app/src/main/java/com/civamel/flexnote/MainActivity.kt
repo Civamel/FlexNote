@@ -3736,7 +3736,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
     var themeOriginalChoice by remember { mutableIntStateOf(themeChoice) }
     var themeImageChoice by remember { mutableIntStateOf(context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE).getInt("app_theme_image", 4).coerceIn(-1, 59)) }
     var themeDraftImageChoice by remember { mutableIntStateOf(themeImageChoice.coerceAtLeast(0)) }
-    var editorImageChoice by remember { mutableIntStateOf(context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE).getInt("editor_theme_image", 4).coerceIn(-1, 59)) }
+    var editorImageChoice by remember { mutableIntStateOf(context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE).getInt("editor_theme_image", -1).coerceIn(-1, 59)) }
     var noteBackgroundImageIndex by remember { mutableIntStateOf(-2) }
     var checklistBackgroundImageIndex by remember { mutableIntStateOf(-2) }
     val themeNames = listOf("Paper", "Lavender", "Forest", "Sunset", "Midnight", "Rose", "Mint", "Sand", "Sky", "Plum")
@@ -3788,26 +3788,26 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
     var noteEditorMenuExpanded by remember { mutableStateOf(false) }
     var showNoteColorPicker by remember { mutableStateOf(false) }
     var themeTargetChecklist by remember { mutableStateOf(false) }
-    var themeCategory by remember { mutableStateOf("Colors") }
+    var themeCategory by remember { mutableStateOf("Kertas") }
     var appThemeCategory by remember { mutableStateOf("Images") }
     LaunchedEffect(selected) { if (selected == 2) appThemeCategory = "Images" }
     var themeDraftEditorImage by remember { mutableIntStateOf(editorImageChoice.coerceAtLeast(0)) }
-    var themeDraftId by remember { mutableIntStateOf(2) }
-    var noteThemeId by remember { mutableIntStateOf(2) }
-    var noteHeaderColor by remember { mutableIntStateOf(0xFFFBAC47.toInt()) }
-    var noteLineColor by remember { mutableIntStateOf(0xFFFFD369.toInt()) }
+    var themeDraftId by remember { mutableIntStateOf(42) }
+    var noteThemeId by remember { mutableIntStateOf(42) }
+    var noteHeaderColor by remember { mutableIntStateOf(0xFFCCA982.toInt()) }
+    var noteLineColor by remember { mutableIntStateOf(themeRuleColor(themePaperColor(editorThemes.first { it.id == 42 }), 0xFFCCA982.toInt())) }
     var noteTextColor by remember { mutableIntStateOf(0xFF000000.toInt()) }
-    var checklistColor by remember { mutableIntStateOf(0xFFFFEDDE.toInt()) }
-    var checklistThemeId by remember { mutableIntStateOf(2) }
-    var checklistHeaderColor by remember { mutableIntStateOf(0xFFFBAC47.toInt()) }
-    var checklistLineColor by remember { mutableIntStateOf(0xFFFFD369.toInt()) }
+    var checklistColor by remember { mutableIntStateOf(themePaperColor(editorThemes.first { it.id == 42 })) }
+    var checklistThemeId by remember { mutableIntStateOf(42) }
+    var checklistHeaderColor by remember { mutableIntStateOf(0xFFCCA982.toInt()) }
+    var checklistLineColor by remember { mutableIntStateOf(themeRuleColor(themePaperColor(editorThemes.first { it.id == 42 }), 0xFFCCA982.toInt())) }
     var checklistTextColor by remember { mutableIntStateOf(0xFF000000.toInt()) }
     var showTextColorPicker by remember { mutableStateOf(false) }
     var textColorSelection by remember { mutableStateOf(TextRange.Zero) }
     var bodyTypingColor by remember { mutableIntStateOf(noteTextColor) }
     var showSavedOverlay by remember { mutableStateOf(false) }
     var lastBackPress by remember { mutableStateOf(0L) }
-    var noteColor by remember { mutableIntStateOf(0xFFFFF1B8.toInt()) }
+    var noteColor by remember { mutableIntStateOf(themePaperColor(editorThemes.first { it.id == 42 })) }
     var reminderAt by remember { mutableStateOf<Long?>(null) }
     var bodyBold by remember { mutableStateOf(false) }
     var bodyItalic by remember { mutableStateOf(false) }
