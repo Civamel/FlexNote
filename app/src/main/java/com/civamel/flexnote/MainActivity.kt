@@ -4151,11 +4151,14 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
         gesturesEnabled = !showEditor && !showChecklistEditor,
         drawerContent = {
             ModalDrawerSheet(
-                modifier = Modifier.fillMaxHeight().fillMaxWidth(0.5f),
+                modifier = Modifier
+                    .fillMaxWidth(0.5f)
+                    .padding(vertical = 12.dp),
+                drawerShape = RoundedCornerShape(22.dp),
                 drawerContainerColor = themeColors[themeChoice]
             ) {
                     if (showSettingsPanel) {
-                        Column(modifier = Modifier.fillMaxSize()) {
+                        Column(modifier = Modifier.fillMaxWidth()) {
                             Row(
                                 modifier = Modifier.fillMaxWidth()
                                     .background(Color(appHeaderColors[themeChoice].toLong()))
@@ -4248,7 +4251,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
                             }
                         }
                     } else {
-                        Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                        Column(modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
                             Row(
                                 modifier = Modifier.fillMaxWidth().background(Color(appHeaderColors[themeChoice].toLong())).padding(start = 12.dp, top = 12.dp, end = 6.dp, bottom = 12.dp),
                                 verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
