@@ -332,7 +332,7 @@ class MainActivity : ComponentActivity() {
                 val startupProgress by animateFloatAsState(
                     targetValue = if (startupProgressFinalizing) 1f else 0.92f,
                     animationSpec = tween(
-                        durationMillis = if (startupProgressFinalizing) 180 else 4000,
+                        durationMillis = if (startupProgressFinalizing) 180 else 6000,
                         easing = LinearEasing
                     ),
                     label = "databaseStartupProgress"
@@ -343,11 +343,11 @@ class MainActivity : ComponentActivity() {
                     withFrameNanos { }
                     nativeSplashReady = true
 
-                    // Database initialization and the minimum four-second display run together.
+                    // Database initialization and the minimum six-second display run together.
                     val databaseTask = async(Dispatchers.IO) {
                         FlexNoteDatabase.getInstance(applicationContext)
                     }
-                    delay(4000L)
+                    delay(6000L)
                     database = databaseTask.await()
 
                     // Complete the final part of the progress animation before opening Home.
@@ -3734,9 +3734,9 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
     var themeChoice by remember { mutableIntStateOf(context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE).getInt("theme_choice", 8).coerceIn(0, 9)) }
     var themeDraftChoice by remember { mutableIntStateOf(themeChoice) }
     var themeOriginalChoice by remember { mutableIntStateOf(themeChoice) }
-    var themeImageChoice by remember { mutableIntStateOf(context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE).getInt("app_theme_image", -1).coerceIn(-1, 59)) }
+    var themeImageChoice by remember { mutableIntStateOf(context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE).getInt("app_theme_image", 4).coerceIn(-1, 59)) }
     var themeDraftImageChoice by remember { mutableIntStateOf(themeImageChoice.coerceAtLeast(0)) }
-    var editorImageChoice by remember { mutableIntStateOf(context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE).getInt("editor_theme_image", -1).coerceIn(-1, 59)) }
+    var editorImageChoice by remember { mutableIntStateOf(context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE).getInt("editor_theme_image", 4).coerceIn(-1, 59)) }
     var noteBackgroundImageIndex by remember { mutableIntStateOf(-2) }
     var checklistBackgroundImageIndex by remember { mutableIntStateOf(-2) }
     val themeNames = listOf("Paper", "Lavender", "Forest", "Sunset", "Midnight", "Rose", "Mint", "Sand", "Sky", "Plum")
@@ -5467,7 +5467,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
                                     val existing = editingChecklist
                                     if (existing == null) checklistDao.insert(ChecklistEntity(title = checklistTitle.trim(), items = lines, backgroundColor = checklistColor, themeId = checklistThemeId, headerColor = checklistHeaderColor, lineColor = checklistLineColor, textColor = checklistTextColor, backgroundImageIndex = checklistBackgroundImageIndex))
                                     else checklistDao.update(existing.copy(title = checklistTitle.trim(), items = lines, backgroundColor = checklistColor, themeId = checklistThemeId, headerColor = checklistHeaderColor, lineColor = checklistLineColor, textColor = checklistTextColor, backgroundImageIndex = checklistBackgroundImageIndex, updatedAt = System.currentTimeMillis()))
-                                    selected = 1
+                                    selected = 0
                                     editingChecklist = null
                                     showChecklistEditor = false
                                 } catch (error: Exception) {
