@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.foundation.Image
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.res.painterResource
@@ -53,8 +54,10 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.runtime.DisposableEffect
 import com.google.android.libraries.ads.mobile.sdk.MobileAds
@@ -168,10 +171,12 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -185,6 +190,7 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.Alignment
 import com.civamel.flexnote.data.ChecklistEntity
 import com.civamel.flexnote.data.ChecklistDao
 import com.civamel.flexnote.data.FlexNoteDatabase
@@ -244,9 +250,57 @@ private fun FlexNoteBannerAd(adsInitialized: Boolean) {
 
 
 
+@Composable
+private fun FlexNoteStartupLoadingScreen(progress: Float) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color(0xFFB9F0F5)),
+        contentAlignment = Alignment.Center
+    ) {
+        // Keep the logo exactly centered, matching the native Android SplashScreen.
+        Image(
+            painter = painterResource(id = R.drawable.flex_note_uploaded_logo),
+            contentDescription = "Flex Note",
+            modifier = Modifier.size(84.dp),
+            contentScale = ContentScale.Fit
+        )
+
+        // Only the title and the real, animated progress bar are added below the logo.
+        Column(
+            modifier = Modifier
+                .align(Alignment.Center)
+                .offset(y = 82.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                text = "Flexible Note",
+                color = Color(0xFF174F67),
+                fontSize = 18.sp,
+                fontWeight = FontWeight.SemiBold
+            )
+            Spacer(modifier = Modifier.height(18.dp))
+            Box(
+                modifier = Modifier
+                    .width(190.dp)
+                    .height(7.dp)
+                    .clip(CircleShape)
+                    .background(Color(0xFF83D8E8))
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth(progress.coerceIn(0f, 1f))
+                        .fillMaxSize()
+                        .background(Color.White)
+                )
+            }
+        }
+    }
+}
+
 class MainActivity : ComponentActivity() {
     @Volatile
-    private var startupComplete = false
+    private var nativeSplashReady = false
 
     @Suppress("DEPRECATION")
     private fun applyImmersiveNavigation() {
@@ -261,33 +315,66 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashScreen = installSplashScreen()
-        val splashStartTime = SystemClock.elapsedRealtime()
-        splashScreen.setKeepOnScreenCondition { !startupComplete }
+        splashScreen.setKeepOnScreenCondition { !nativeSplashReady }
 
         super.onCreate(savedInstanceState)
         applyImmersiveNavigation()
 
-        lifecycleScope.launch {
-            val database = withContext(Dispatchers.IO) {
-                FlexNoteDatabase.getInstance(applicationContext)
-            }
-            val remainingSplashTime = 7000L - (SystemClock.elapsedRealtime() - splashStartTime)
-            if (remainingSplashTime > 0L) delay(remainingSplashTime)
+        // Compose takes over as soon as its first frame is ready. Its loading screen
+        // uses the same background and same 84dp logo as the native splash screen.
+        setContent {
+            MaterialTheme {
+                var database by remember { mutableStateOf<FlexNoteDatabase?>(null) }
+                var startupProgressFinalizing by remember { mutableStateOf(false) }
+                var startupFinished by remember { mutableStateOf(false) }
+                var adsInitialized by remember { mutableStateOf(false) }
 
-            startupComplete = true
-            setContent {
-                MaterialTheme {
-                    var adsInitialized by remember { mutableStateOf(false) }
-                    LaunchedEffect(Unit) {
-                        withContext(Dispatchers.IO) {
-                            MobileAds.initialize(
-                                this@MainActivity,
-                                InitializationConfig.Builder(FLEX_NOTE_ADMOB_APP_ID).build()
-                            ) { }
-                        }
-                        adsInitialized = true
+                val startupProgress by animateFloatAsState(
+                    targetValue = if (startupProgressFinalizing) 1f else 0.92f,
+                    animationSpec = tween(
+                        durationMillis = if (startupProgressFinalizing) 180 else 4000,
+                        easing = LinearEasing
+                    ),
+                    label = "databaseStartupProgress"
+                )
+
+                LaunchedEffect(Unit) {
+                    // Release the native splash only after Compose has produced a frame.
+                    withFrameNanos { }
+                    nativeSplashReady = true
+
+                    // Database initialization and the minimum four-second display run together.
+                    val databaseTask = async(Dispatchers.IO) {
+                        FlexNoteDatabase.getInstance(applicationContext)
                     }
-                    FlexNoteApp(database.noteDao(), database.checklistDao(), adsInitialized)
+                    delay(4000L)
+                    database = databaseTask.await()
+
+                    // Complete the final part of the progress animation before opening Home.
+                    startupProgressFinalizing = true
+                    delay(200L)
+                    startupFinished = true
+                }
+
+                LaunchedEffect(Unit) {
+                    withContext(Dispatchers.IO) {
+                        MobileAds.initialize(
+                            this@MainActivity,
+                            InitializationConfig.Builder(FLEX_NOTE_ADMOB_APP_ID).build()
+                        ) { }
+                    }
+                    adsInitialized = true
+                }
+
+                val readyDatabase = database
+                if (startupFinished && readyDatabase != null) {
+                    FlexNoteApp(
+                        readyDatabase.noteDao(),
+                        readyDatabase.checklistDao(),
+                        adsInitialized
+                    )
+                } else {
+                    FlexNoteStartupLoadingScreen(progress = startupProgress)
                 }
             }
         }
