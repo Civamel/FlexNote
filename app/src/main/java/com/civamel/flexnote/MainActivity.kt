@@ -3864,7 +3864,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
         bodyField = TextFieldValue("")
         noteColor = 0xFFE4F5F8.toInt()
         noteBackgroundImageIndex = editorImageChoice
-        noteThemeId = 4; noteHeaderColor = 0xFF176B8A.toInt(); noteLineColor = 0xFFB5DFE8.toInt(); noteTextColor = 0xFF204653.toInt()
+        noteThemeId = 4; noteHeaderColor = 0xFF176B8A.toInt(); noteLineColor = 0xFFB5DFE8.toInt(); noteTextColor = 0xFF000000.toInt()
         bodyTypingColor = noteTextColor
         bodyBold = false; bodyItalic = false; bodyUnderline = false; bodyStrike = false; bodyFontSize = 18f; bodyHighlightColor = 0
         reminderAt = null
@@ -3918,8 +3918,8 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
         body = note.body
         bodyField = restoreBodyField(note.body, note.bodySpans)
         noteColor = note.backgroundColor
-        bodyTypingColor = note.textColor
-        noteThemeId = note.themeId; noteHeaderColor = note.headerColor; noteLineColor = note.lineColor; noteTextColor = note.textColor
+        bodyTypingColor = 0xFF000000.toInt()
+        noteThemeId = note.themeId; noteHeaderColor = note.headerColor; noteLineColor = note.lineColor; noteTextColor = 0xFF000000.toInt()
         noteBackgroundImageIndex = note.backgroundImageIndex
         bodyBold = note.bodyBold; bodyItalic = note.bodyItalic; bodyUnderline = note.bodyUnderline; bodyStrike = false
         bodyFontSize = note.bodyFontSize.coerceIn(12f, 32f); bodyHighlightColor = note.bodyHighlightColor
@@ -4516,7 +4516,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
                                     editingChecklist = null
                                     checklistTitle = ""
                                     checklistItems = ""
-                                    checklistColor = 0xFFE4F5F8.toInt(); checklistThemeId = 4; checklistHeaderColor = 0xFF176B8A.toInt(); checklistLineColor = 0xFFB5DFE8.toInt(); checklistTextColor = 0xFF204653.toInt()
+                                    checklistColor = 0xFFE4F5F8.toInt(); checklistThemeId = 4; checklistHeaderColor = 0xFF176B8A.toInt(); checklistLineColor = 0xFFB5DFE8.toInt(); checklistTextColor = 0xFF000000.toInt()
                                     checklistBackgroundImageIndex = editorImageChoice
                                     showChecklistEditor = true
                                 },
@@ -4682,7 +4682,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
                                                 checklistThemeId = item.themeId
                                                 checklistHeaderColor = item.headerColor
                                                 checklistLineColor = item.lineColor
-                                                checklistTextColor = item.textColor
+                                                checklistTextColor = 0xFF000000.toInt()
                                                 checklistBackgroundImageIndex = item.backgroundImageIndex
                                                 showChecklistEditor = true
                                             }
@@ -4769,7 +4769,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
                                                                 checklistThemeId = item.themeId
                                                                 checklistHeaderColor = item.headerColor
                                                                 checklistLineColor = item.lineColor
-                                                                checklistTextColor = item.textColor
+                                                                checklistTextColor = 0xFF000000.toInt()
                                                                 checklistBackgroundImageIndex = item.backgroundImageIndex
                                                                 showChecklistEditor = true
                                                                 showHomeItemMenu = false
@@ -4923,7 +4923,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
                                                         editingChecklist = list
                                                         checklistTitle = list.title
                                                         checklistItems = list.items.lines().joinToString("\n") { if (it.startsWith("✓ ")) "[x] ${it.removePrefix("✓ ")}" else it }
-                                                        checklistColor = list.backgroundColor; checklistThemeId = list.themeId; checklistHeaderColor = list.headerColor; checklistLineColor = list.lineColor; checklistTextColor = list.textColor; checklistBackgroundImageIndex = list.backgroundImageIndex
+                                                        checklistColor = list.backgroundColor; checklistThemeId = list.themeId; checklistHeaderColor = list.headerColor; checklistLineColor = list.lineColor; checklistTextColor = 0xFF000000.toInt(); checklistBackgroundImageIndex = list.backgroundImageIndex
                                                         showChecklistEditor = true
                                                     }
                                                 )
@@ -5252,10 +5252,10 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
                             val ink = readableTextColor(paper)
                             if (themeTargetChecklist) {
                                 checklistThemeId = chosen.id; checklistColor = paper; checklistHeaderColor = chosen.header
-                                checklistLineColor = line; checklistTextColor = ink
+                                checklistLineColor = line; checklistTextColor = 0xFF000000.toInt()
                             } else {
                                 noteThemeId = chosen.id; noteColor = paper; noteHeaderColor = chosen.header
-                                noteLineColor = line; noteTextColor = ink
+                                noteLineColor = line; noteTextColor = 0xFF000000.toInt()
                             }
                         }
                         showNoteColorPicker = false
@@ -5451,7 +5451,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
                         }, modifier = Modifier.size(36.dp)) {
                             Icon(Icons.Default.ArrowBack, contentDescription = tr("Back", languageChoice), tint = Color(readableTextColor(checklistHeaderColor)))
                         }
-                        Text("Flex Note", color = Color(readableTextColor(checklistHeaderColor)), fontSize = 22.sp,
+                        Text("Flex Note", color = Color.Black, fontSize = 22.sp,
                             fontFamily = elegantFontFamily, fontWeight = FontWeight.ExtraBold)
                         Spacer(modifier = Modifier.weight(1f))
                         IconButton(onClick = {
@@ -5548,12 +5548,12 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
                         Box(
                             modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(Color(checklistHeaderColor)).border(2.dp, Color(checklistHeaderColor), RoundedCornerShape(12.dp)).padding(horizontal = 13.dp, vertical = 9.dp)
                         ) {
-                            Text(tr("CHECKLIST", languageChoice), color = Color(readableTextColor(checklistHeaderColor)), fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                            Text(tr("CHECKLIST", languageChoice), color = Color.Black, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                         }
                         Box(
                             modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(Color(checklistHeaderColor)).border(2.dp, Color(checklistHeaderColor), RoundedCornerShape(12.dp)).padding(horizontal = 13.dp, vertical = 9.dp)
                         ) {
-                            Text(java.text.SimpleDateFormat("dd.MM.yyyy", java.util.Locale.getDefault()).format(java.util.Date()), color = Color(readableTextColor(checklistHeaderColor)), style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Bold))
+                            Text(java.text.SimpleDateFormat("dd.MM.yyyy", java.util.Locale.getDefault()).format(java.util.Date()), color = Color.Black, style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Bold))
                         }
                     }
                     HorizontalDivider(color = Color(checklistHeaderColor), thickness = 2.dp)
@@ -5570,7 +5570,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
                             modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp),
                             textStyle = TextStyle(fontSize = 16.sp, color = Color(checklistTextColor), fontWeight = FontWeight.Bold),
                             singleLine = true,
-                            decorationBox = { inner -> if (checklistTitle.isEmpty()) Text(tr("Title", languageChoice), color = Color(0xFF8A8178), fontSize = 16.sp); inner() }
+                            decorationBox = { inner -> if (checklistTitle.isEmpty()) Text(tr("Title", languageChoice), color = Color.Black, fontSize = 16.sp); inner() }
                         )
                         HorizontalDivider(color = Color(checklistHeaderColor), thickness = 2.dp)
                         Column(
@@ -5629,7 +5629,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
                                         checklistFocusTarget = index + 1
                                     }),
                                     decorationBox = { inner ->
-                                        if (label.isEmpty()) Text(tr("Write a checklist item…", languageChoice), color = Color(checklistTextColor).copy(alpha = 0.48f), fontSize = 14.sp)
+                                        if (label.isEmpty()) Text(tr("Write a checklist item…", languageChoice), color = Color.Black, fontSize = 14.sp)
                                         inner()
                                     }
                                 )
@@ -5756,7 +5756,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
                         }, modifier = Modifier.size(40.dp)) {
                             Icon(Icons.Default.ArrowBack, contentDescription = tr("Back", languageChoice), tint = Color(readableTextColor(noteHeaderColor)))
                         }
-                        Text("Flex Note", color = Color(readableTextColor(noteHeaderColor)), fontSize = 22.sp,
+                        Text("Flex Note", color = Color.Black, fontSize = 22.sp,
                             fontFamily = elegantFontFamily, fontWeight = FontWeight.ExtraBold)
                         Spacer(modifier = Modifier.weight(1f))
                         IconButton(onClick = { saveNoteNow() }, enabled = !isSavingNote, modifier = Modifier.size(42.dp)) {
@@ -5837,7 +5837,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
                                 contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 0.dp)
                             ) {
                                 Text(reminderAt?.let { "⏰  " + java.text.SimpleDateFormat("dd MMM yyyy, HH:mm", java.util.Locale.getDefault()).format(java.util.Date(it)) } ?: "⏰  " + tr("Set reminder", languageChoice),
-                                    color = Color(readableTextColor(noteHeaderColor)), fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                    color = Color.Black, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                             }
                             if (reminderAt != null) {
                                 TextButton(onClick = { reminderAt = null }, contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 0.dp)) {
@@ -5849,7 +5849,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
                             modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(Color(noteHeaderColor)).border(2.dp, Color(noteHeaderColor), RoundedCornerShape(12.dp)).padding(horizontal = 13.dp, vertical = 10.dp)
                         ) {
                             Text(java.text.SimpleDateFormat("dd.MM.yyyy", java.util.Locale.getDefault()).format(java.util.Date()),
-                                color = Color(readableTextColor(noteHeaderColor)), style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Bold))
+                                color = Color.Black, style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Bold))
                         }
                     }
                     Column(
@@ -5865,7 +5865,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
                             textStyle = TextStyle(fontSize = 16.sp, color = Color(noteTextColor), fontWeight = FontWeight.Bold),
                             singleLine = true,
                             keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(capitalization = androidx.compose.ui.text.input.KeyboardCapitalization.Sentences),
-                            decorationBox = { inner -> if (title.isEmpty()) Text(tr("Title", languageChoice), color = Color(0xFF8A8178), fontSize = 16.sp); inner() }
+                            decorationBox = { inner -> if (title.isEmpty()) Text(tr("Title", languageChoice), color = Color.Black, fontSize = 16.sp); inner() }
                         )
                         HorizontalDivider(color = Color(noteHeaderColor), thickness = 2.dp)
                         androidx.compose.foundation.text.BasicTextField(
@@ -5884,7 +5884,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
                             keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(capitalization = androidx.compose.ui.text.input.KeyboardCapitalization.Sentences),
                             decorationBox = { inner ->
                                 Column {
-                                    if (body.isEmpty()) Text(tr("Write a note…", languageChoice), color = Color(0xFF8A8178), fontSize = 16.sp)
+                                    if (body.isEmpty()) Text(tr("Write a note…", languageChoice), color = Color.Black, fontSize = 16.sp)
                                     inner()
                                 }
                             }
