@@ -33,6 +33,10 @@ internal fun languageIndexForLocale(locale: Locale): Int = when (locale.language
 }
 
 internal fun deviceLanguageIndex(context: Context): Int {
+    val savedChoice = context.getSharedPreferences("flexnote_settings", Context.MODE_PRIVATE)
+        .getInt("language_choice", -1)
+    if (savedChoice in 0..19) return savedChoice
+
     val locales = context.resources.configuration.locales
     val locale = locales.get(0) ?: Locale.getDefault()
     return languageIndexForLocale(locale)
