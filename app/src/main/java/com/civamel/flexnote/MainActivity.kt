@@ -3725,7 +3725,10 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
     var showSettingsPanel by remember { mutableStateOf(false) }
     var noteMenuId by remember { mutableStateOf(-1L) }
     val languages = listOf("English", "Bahasa Indonesia", "Español", "Français", "Deutsch", "Português", "Italiano", "日本語", "한국어", "中文", "العربية", "हिन्दी", "Türkçe", "Русский", "Nederlands", "ไทย", "Tiếng Việt", "বাংলা", "اردو", "Polski")
-    val languageChoice = languageIndexForLocale(configuration.locales.get(0) ?: java.util.Locale.getDefault())
+    var languagePreference by remember { mutableIntStateOf(context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE).getInt("language_choice", -1).coerceIn(-1, 19)) }
+    var showLanguagePicker by remember { mutableStateOf(false) }
+    val deviceLanguageChoice = languageIndexForLocale(configuration.locales.get(0) ?: java.util.Locale.getDefault())
+    val languageChoice = if (languagePreference == -1) deviceLanguageChoice else languagePreference
     val items = listOf(
         NavItem(tr("Notes", languageChoice), Icons.Default.Description),
         NavItem(tr("Checklist", languageChoice), Icons.Default.CheckBox),
@@ -4214,8 +4217,8 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
                                 SettingsEntry(
                                     null,
                                     tr("Language", languageChoice),
-                                    "${tr("Current language", languageChoice)}: ${languages[languageChoice]}",
-                                    onClick = null,
+                                    "${tr("Current language", languageChoice)}: ${languages[languageChoice]} • ${if (languagePreference == -1) "Automatic" else "Manual"}",
+                                    onClick = { showLanguagePicker = true },
                                     customIcon = {
                                         val iconTint = Color(readableTextColor(themeColors[themeChoice].toArgb()))
                                         Box(modifier = Modifier.size(24.dp), contentAlignment = androidx.compose.ui.Alignment.Center) {
@@ -5337,6 +5340,44 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
     }
 
     }
+    if (showLanguagePicker) {
+        AlertDialog(
+            onDismissRequest = { showLanguagePicker = false },
+            title = { Text(tr("Choose language", languageChoice)) },
+            text = {
+                Column(modifier = Modifier.fillMaxWidth().heightIn(max = 420.dp).verticalScroll(rememberScrollState())) {
+                    TextButton(
+                        onClick = {
+                            languagePreference = -1
+                            context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE)
+                                .edit().putInt("language_choice", -1).apply()
+                            showLanguagePicker = false
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("${if (languagePreference == -1) "✓  " else "    "}${tr("Automatic (device language)", languageChoice)}", modifier = Modifier.fillMaxWidth())
+                    }
+                    languages.forEachIndexed { index, language ->
+                        TextButton(
+                            onClick = {
+                                languagePreference = index
+                                context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE)
+                                    .edit().putInt("language_choice", index).apply()
+                                showLanguagePicker = false
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text("${if (languagePreference == index) "✓  " else "    "}$language", modifier = Modifier.fillMaxWidth())
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showLanguagePicker = false }) { Text(tr("Close", languageChoice)) }
+            }
+        )
+    }
+
     if (drawerNotice != null) {
         AlertDialog(
             onDismissRequest = { drawerNotice = null },
