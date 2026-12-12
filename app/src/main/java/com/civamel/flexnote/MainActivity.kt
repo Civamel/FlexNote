@@ -184,6 +184,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -3708,11 +3709,11 @@ private fun DrawerMenuRow(
 @Composable
 private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized: Boolean) {
     val context = LocalContext.current
+    val configuration = LocalConfiguration.current
     val keyboardController = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
     val imeVisible = WindowInsets.ime.getBottom(LocalDensity.current) > 0
     var selected by remember { mutableIntStateOf(0) }
-    var showLanguagePicker by remember { mutableStateOf(false) }
     var showNavigationMenu by remember { mutableStateOf(false) }
     var drawerNotice by remember { mutableStateOf<String?>(null) }
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
@@ -3724,7 +3725,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
     var showSettingsPanel by remember { mutableStateOf(false) }
     var noteMenuId by remember { mutableStateOf(-1L) }
     val languages = listOf("English", "Bahasa Indonesia", "Español", "Français", "Deutsch", "Português", "Italiano", "日本語", "한국어", "中文", "العربية", "हिन्दी", "Türkçe", "Русский", "Nederlands", "ไทย", "Tiếng Việt", "বাংলা", "اردو", "Polski")
-    var languageChoice by remember { mutableIntStateOf(context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE).getInt("language_choice", 0).coerceIn(0, 19)) }
+    val languageChoice = languageIndexForLocale(configuration.locales.get(0) ?: java.util.Locale.getDefault())
     val items = listOf(
         NavItem(tr("Notes", languageChoice), Icons.Default.Description),
         NavItem(tr("Checklist", languageChoice), Icons.Default.CheckBox),
@@ -4190,9 +4191,9 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
                                 verticalArrangement = Arrangement.spacedBy(2.dp)
                             ) {
                                 @Composable
-                                fun SettingsEntry(icon: ImageVector?, title: String, description: String, customIcon: (@Composable () -> Unit)? = null, onClick: () -> Unit) {
+                                fun SettingsEntry(icon: ImageVector?, title: String, description: String, customIcon: (@Composable () -> Unit)? = null, onClick: (() -> Unit)? = null) {
                                     Row(
-                                        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick)
+                                        modifier = Modifier.fillMaxWidth().clickable(enabled = onClick != null) { onClick?.invoke() }
                                             .padding(horizontal = 8.dp, vertical = 8.dp),
                                         verticalAlignment = androidx.compose.ui.Alignment.Top
                                     ) {
@@ -4214,7 +4215,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
                                     null,
                                     tr("Language", languageChoice),
                                     "${tr("Current language", languageChoice)}: ${languages[languageChoice]}",
-                                    onClick = { showLanguagePicker = true },
+                                    onClick = null,
                                     customIcon = {
                                         val iconTint = Color(readableTextColor(themeColors[themeChoice].toArgb()))
                                         Box(modifier = Modifier.size(24.dp), contentAlignment = androidx.compose.ui.Alignment.Center) {
@@ -5260,72 +5261,6 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
                         }
                         showNoteColorPicker = false
                     }, modifier = Modifier.weight(1.3f).height(46.dp)) { Text(tr("APPLY", languageChoice)) }
-                }
-            }
-        }
-    }
-
-    if (showLanguagePicker) {
-        Dialog(
-            onDismissRequest = { showLanguagePicker = false },
-            properties = DialogProperties(usePlatformDefaultWidth = false)
-        ) {
-            Box(
-                modifier = Modifier.fillMaxSize()
-                    .background(Color.Black.copy(alpha = 0.38f))
-                    .clickable { showLanguagePicker = false }
-            ) {
-                androidx.compose.animation.AnimatedVisibility(
-                    visible = true,
-                    modifier = Modifier.align(androidx.compose.ui.Alignment.CenterEnd),
-                    enter = androidx.compose.animation.slideInHorizontally(initialOffsetX = { it }) +
-                        androidx.compose.animation.fadeIn(),
-                    exit = androidx.compose.animation.slideOutHorizontally(targetOffsetX = { it }) +
-                        androidx.compose.animation.fadeOut()
-                ) {
-                    Column(
-                        modifier = Modifier.fillMaxHeight()
-                            .fillMaxWidth(0.5f)
-                            .background(themeColors[themeChoice])
-                            .clickable(enabled = false) {}
-                            .padding(12.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth().height(44.dp),
-                            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
-                        ) {
-                            Text(tr("Choose language", languageChoice), modifier = Modifier.weight(1f),
-                                style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                            IconButton(onClick = { showLanguagePicker = false }) {
-                                Icon(Icons.Default.Close, contentDescription = tr("Close", languageChoice))
-                            }
-                        }
-                        HorizontalDivider()
-                        LazyColumn(
-                            modifier = Modifier.weight(1f),
-                            verticalArrangement = Arrangement.spacedBy(2.dp)
-                        ) {
-                            items(languages) { language ->
-                                TextButton(
-                                    onClick = {
-                                        languageChoice = languages.indexOf(language)
-                                        context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE)
-                                            .edit().putInt("language_choice", languageChoice).apply()
-                                        FlexNoteWidgetProvider.refreshAll(context)
-                                        showLanguagePicker = false
-                                    },
-                                    modifier = Modifier.fillMaxWidth()
-                                ) {
-                                    Text(
-                                        if (languages.indexOf(language) == languageChoice) "✓ $language" else language,
-                                        modifier = Modifier.fillMaxWidth(),
-                                        textAlign = androidx.compose.ui.text.style.TextAlign.Start
-                                    )
-                                }
-                            }
-                        }
-                    }
                 }
             }
         }
