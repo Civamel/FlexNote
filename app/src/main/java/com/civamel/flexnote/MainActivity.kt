@@ -5341,41 +5341,74 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
 
     }
     if (showLanguagePicker) {
-        AlertDialog(
+        Dialog(
             onDismissRequest = { showLanguagePicker = false },
-            title = { Text(tr("Choose language", languageChoice)) },
-            text = {
-                Column(modifier = Modifier.fillMaxWidth().height(420.dp).verticalScroll(rememberScrollState())) {
-                    TextButton(
-                        onClick = {
-                            languagePreference = -1
-                            context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE)
-                                .edit().putInt("language_choice", -1).apply()
-                            showLanguagePicker = false
-                        },
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text("${if (languagePreference == -1) "✓  " else "    "}${tr("Automatic (device language)", languageChoice)}", modifier = Modifier.fillMaxWidth())
-                    }
-                    languages.forEachIndexed { index, language ->
-                        TextButton(
-                            onClick = {
-                                languagePreference = index
-                                context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE)
-                                    .edit().putInt("language_choice", index).apply()
-                                showLanguagePicker = false
-                            },
-                            modifier = Modifier.fillMaxWidth()
+            properties = DialogProperties(usePlatformDefaultWidth = false)
+        ) {
+            BoxWithConstraints(
+                modifier = Modifier.fillMaxWidth(),
+                contentAlignment = Alignment.Center
+            ) {
+                Surface(
+                    modifier = Modifier.width(maxWidth * 0.7f),
+                    shape = RoundedCornerShape(22.dp),
+                    color = themeColors[themeChoice],
+                    tonalElevation = 8.dp
+                ) {
+                    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 12.dp)) {
+                        Text(
+                            tr("Choose language", languageChoice),
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp),
+                            color = Color.Black,
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Column(
+                            modifier = Modifier.fillMaxWidth().height(420.dp).verticalScroll(rememberScrollState())
                         ) {
-                            Text("${if (languagePreference == index) "✓  " else "    "}$language", modifier = Modifier.fillMaxWidth())
+                            TextButton(
+                                onClick = {
+                                    languagePreference = -1
+                                    context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE)
+                                        .edit().putInt("language_choice", -1).apply()
+                                    showLanguagePicker = false
+                                },
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Text(
+                                    "${if (languagePreference == -1) "✓  " else "    "}${tr("Automatic (device language)", languageChoice)}",
+                                    modifier = Modifier.fillMaxWidth(),
+                                    color = Color.Black
+                                )
+                            }
+                            languages.forEachIndexed { index, language ->
+                                TextButton(
+                                    onClick = {
+                                        languagePreference = index
+                                        context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE)
+                                            .edit().putInt("language_choice", index).apply()
+                                        showLanguagePicker = false
+                                    },
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Text(
+                                        "${if (languagePreference == index) "✓  " else "    "}$language",
+                                        modifier = Modifier.fillMaxWidth(),
+                                        color = Color.Black
+                                    )
+                                }
+                            }
+                        }
+                        TextButton(
+                            onClick = { showLanguagePicker = false },
+                            modifier = Modifier.align(Alignment.End)
+                        ) {
+                            Text(tr("Close", languageChoice), color = Color.Black)
                         }
                     }
                 }
-            },
-            confirmButton = {
-                TextButton(onClick = { showLanguagePicker = false }) { Text(tr("Close", languageChoice)) }
             }
-        )
+        }
     }
 
     if (drawerNotice != null) {
