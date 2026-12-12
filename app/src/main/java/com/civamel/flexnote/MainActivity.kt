@@ -3723,6 +3723,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
     var isListView by remember { mutableStateOf(context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE).getBoolean("note_list_view", false)) }
     var homeOverflow by remember { mutableStateOf(false) }
     var showSettingsPanel by remember { mutableStateOf(false) }
+    var showRecommendationDialog by remember { mutableStateOf(false) }
     var noteMenuId by remember { mutableStateOf(-1L) }
     val languages = listOf("English", "Bahasa Indonesia", "Español", "Français", "Deutsch", "Português", "Italiano", "日本語", "한국어", "中文", "العربية", "हिन्दी", "Türkçe", "Русский", "Nederlands", "ไทย", "Tiếng Việt", "বাংলা", "اردو", "Polski")
     var languagePreference by remember { mutableIntStateOf(context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE).getInt("language_choice", -1).coerceIn(-1, 19)) }
@@ -4150,6 +4151,84 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
         }
     )
 
+
+    val recommendationTitle = when (languageChoice) {
+        1 -> "Rekomendasikan ke Teman"; 2 -> "Recomendar a amigos"; 3 -> "Recommander à des amis"
+        4 -> "Freunden empfehlen"; 5 -> "Recomendar a amigos"; 6 -> "Consiglia agli amici"
+        7 -> "友達におすすめ"; 8 -> "친구에게 추천하기"; 9 -> "推荐给朋友"; 10 -> "اقترح التطبيق على الأصدقاء"
+        11 -> "दोस्तों को सुझाएं"; 12 -> "Arkadaşlarına öner"; 13 -> "Порекомендовать друзьям"
+        14 -> "Aan vrienden aanbevelen"; 15 -> "แนะนำให้เพื่อน"; 16 -> "Giới thiệu cho bạn bè"
+        17 -> "বন্ধুদের সুপারিশ করুন"; 18 -> "دوستوں کو تجویز کریں"; 19 -> "Poleć znajomym"
+        else -> "Recommend to Friends"
+    }
+    val recommendationMessage = when (languageChoice) {
+        1 -> "Jika Anda menyukai aplikasi kami, silakan rekomendasikan kepada teman-teman Anda~"
+        2 -> "Si te gusta nuestra aplicación, recomiéndala a tus amigos~"
+        3 -> "Si notre application vous plaît, recommandez-la à vos amis~"
+        4 -> "Wenn Ihnen unsere App gefällt, empfehlen Sie sie bitte Ihren Freunden~"
+        5 -> "Se você gosta do nosso aplicativo, recomende-o aos seus amigos~"
+        6 -> "Se ti piace la nostra app, consigliala ai tuoi amici~"
+        7 -> "アプリを気に入っていただけたら、ぜひ友達にもおすすめしてください~"
+        8 -> "앱이 마음에 드신다면 친구들에게도 추천해 주세요~"
+        9 -> "如果您喜欢我们的应用，请推荐给您的朋友~"
+        10 -> "إذا أعجبك تطبيقنا، يُرجى اقتراحه على أصدقائك~"
+        11 -> "अगर आपको हमारा ऐप पसंद है, तो इसे अपने दोस्तों को सुझाएं~"
+        12 -> "Uygulamamızı beğendiyseniz arkadaşlarınıza önerin~"
+        13 -> "Если вам нравится наше приложение, порекомендуйте его друзьям~"
+        14 -> "Vind je onze app leuk? Beveel deze dan aan bij je vrienden~"
+        15 -> "หากคุณชอบแอปของเรา โปรดแนะนำให้เพื่อนของคุณ~"
+        16 -> "Nếu bạn thích ứng dụng của chúng tôi, hãy giới thiệu cho bạn bè nhé~"
+        17 -> "আপনি আমাদের অ্যাপ পছন্দ করলে বন্ধুদের কাছে সুপারিশ করুন~"
+        18 -> "اگر آپ کو ہماری ایپ پسند ہے تو اسے اپنے دوستوں کو تجویز کریں~"
+        19 -> "Jeśli podoba Ci się nasza aplikacja, poleć ją znajomym~"
+        else -> "If you enjoy our app, please recommend it to your friends~"
+    }
+    if (showRecommendationDialog) {
+        AlertDialog(
+            onDismissRequest = { showRecommendationDialog = false },
+            containerColor = Color.White,
+            title = { Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                IconButton(onClick = { showRecommendationDialog = false }) {
+                    Icon(Icons.Default.Close, contentDescription = tr("Close", languageChoice), tint = Color.Gray)
+                }
+            } },
+            text = {
+                Column(horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
+                    Box(modifier = Modifier.fillMaxWidth().height(150.dp).background(Color(0xFFE5F4FC), RoundedCornerShape(24.dp)),
+                        contentAlignment = androidx.compose.ui.Alignment.Center) {
+                        Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                            listOf(Color(0xFF69C9D8), Color(0xFFB58ADB), Color(0xFFE99A80), Color(0xFF7D9EDB)).forEach { tint ->
+                                Box(modifier = Modifier.padding(4.dp).size(48.dp).background(Color.White, CircleShape),
+                                    contentAlignment = androidx.compose.ui.Alignment.Center) {
+                                    Icon(Icons.Default.Person, contentDescription = null, tint = tint, modifier = Modifier.size(32.dp))
+                                }
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(22.dp))
+                    Text(recommendationMessage, color = Color.Black, fontSize = 18.sp, lineHeight = 25.sp,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showRecommendationDialog = false
+                        val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                            type = "text/plain"
+                            putExtra(Intent.EXTRA_SUBJECT, recommendationTitle)
+                            putExtra(Intent.EXTRA_TEXT, "Flex Note")
+                        }
+                        context.startActivity(Intent.createChooser(sendIntent, recommendationTitle))
+                    },
+                    colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = Color(0xFFE53935), contentColor = Color.White),
+                    modifier = Modifier.fillMaxWidth().height(58.dp),
+                    shape = RoundedCornerShape(18.dp)
+                ) { Text(recommendationTitle, fontSize = 17.sp, fontWeight = FontWeight.Bold) }
+            }
+        )
+    }
+
     ModalNavigationDrawer(
         drawerState = drawerState,
         gesturesEnabled = !showEditor && !showChecklistEditor,
@@ -4306,6 +4385,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
                                 scope.launch { drawerState.close() }
                                 restoreLauncher.launch(arrayOf("application/json", "text/plain"))
                             }
+                            DrawerMenuRow(Icons.Default.Share, tr("Recommend to Friends", languageChoice)) { showRecommendationDialog = true }
                             DrawerMenuRow(Icons.Default.Widgets, tr("Widget", languageChoice)) {
                                 scope.launch { drawerState.close() }
                                 val widgetManager = android.appwidget.AppWidgetManager.getInstance(context)
