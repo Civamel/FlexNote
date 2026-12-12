@@ -5345,7 +5345,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
             onDismissRequest = { showLanguagePicker = false },
             title = { Text(tr("Choose language", languageChoice)) },
             text = {
-                Column(modifier = Modifier.fillMaxWidth().heightIn(max = 420.dp).verticalScroll(rememberScrollState())) {
+                Column(modifier = Modifier.fillMaxWidth().height(420.dp).verticalScroll(rememberScrollState())) {
                     TextButton(
                         onClick = {
                             languagePreference = -1
