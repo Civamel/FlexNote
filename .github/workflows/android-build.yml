@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -38,7 +38,7 @@ jobs:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
         run: |
           if [ -z "$KEYSTORE_BASE64" ]; then
-            echo "::error::Missing GitHub Actions secret KEYSTORE_BASE64"
+            echo "::error::Missing GitHub Actions secret ANDROID_KEYSTORE_BASE64"
             exit 1
           fi
           printf '%s' "$KEYSTORE_BASE64" | base64 --decode > app/upload-keystore.jks
@@ -50,42 +50,28 @@ jobs:
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          test -n "$KEYSTORE_PASSWORD" || (echo "::error::Missing KEYSTORE_PASSWORD" && exit 1)
-          test -n "$KEY_ALIAS" || (echo "::error::Missing KEY_ALIAS" && exit 1)
-          test -n "$KEY_PASSWORD" || (echo "::error::Missing KEY_PASSWORD" && exit 1)
+          test -n "$KEYSTORE_PASSWORD" || (echo "::error::Missing ANDROID_KEYSTORE_PASSWORD" && exit 1)
+          test -n "$KEY_ALIAS" || (echo "::error::Missing ANDROID_KEY_ALIAS" && exit 1)
+          test -n "$KEY_PASSWORD" || (echo "::error::Missing ANDROID_KEY_PASSWORD" && exit 1)
           gradle --no-daemon --stacktrace :app:assembleRelease :app:bundleRelease
 
-      - name: Prepare release ZIP contents
+      - name: Verify signed release APK
         run: |
-          mkdir -p release-package
-          cp app/build/outputs/apk/release/app-release.apk release-package/app-release.apk
-          cp app/build/outputs/bundle/release/app-release.aab release-package/app-release.aab
-          cat > release-package/README.txt <<'EOF'
-          FLEX NOTE - RELEASE PACKAGE
+          test -s app/build/outputs/apk/release/app-release.apk
+          ls -lh app/build/outputs/apk/release/app-release.apk
 
-          Contents:
-          - app-release.apk: Signed release APK for direct installation.
-          - app-release.aab: Signed Android App Bundle for Google Play Console.
-          - README.txt: This instruction file.
-
-          INSTALLATION:
-          Transfer app-release.apk to an Android device and open it to install.
-          You may need to allow installation from the file manager or browser.
-
-          GOOGLE PLAY:
-          Upload app-release.aab to the Google Play Console release track.
-          Do not rename or modify the signed APK/AAB after building.
-
-          APP:
-          Flex Note - Smart Notepad
-          Package: com.civamel.flexnote
-          EOF
-
-      - name: Upload release ZIP
-        uses: actions/upload-artifact@v4
+      - name: Publish APK to GitHub Release
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: softprops/action-gh-release@v2
         with:
-          name: FlexNote-Release-APK-AAB-README
-          path: release-package/
-          if-no-files-found: error
-          compression-level: 9
-
+          tag_name: latest
+          name: Latest FlexNote APK
+          target_commitish: ${{ github.sha }}
+          body: |
+            APK release terbaru FlexNote.
+            File APK akan diperbarui otomatis setiap build main berhasil.
+            Android App Bundle tetap dibuat dalam proses build untuk kebutuhan distribusi Play Store.
+          files: app/build/outputs/apk/release/app-release.apk
+          overwrite_files: true
+          fail_on_unmatched_files: true
+          make_latest: true
