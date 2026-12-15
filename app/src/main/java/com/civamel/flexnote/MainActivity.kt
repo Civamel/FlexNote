@@ -44,6 +44,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
@@ -179,6 +180,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.draw.clip
@@ -251,6 +253,97 @@ private fun FlexNoteBannerAd(adsInitialized: Boolean) {
 }
 
 
+
+
+
+private data class FlexNotePromoApp(
+    val title: String, val logo: String, val packageId: String,
+    val rating: String, val size: String, val description: String
+)
+
+private val flexNotePromoApps = listOf(
+    FlexNotePromoApp("Ultra HD Wallpaper 4K 8K", "Logo UHD Wallpaper.png", "com.civamel.ultrahdwallpaper", "4,6", "18 MB",
+        "Tersedia 10.000+ HD Wallpaper Temukan koleksi wallpaper berkualitas Ultra HD untuk membuat tampilan ponsel lebih tajam, elegan, dan menarik. Ubah suasana layar sesuai selera Anda"),
+    FlexNotePromoApp("Target Menabung", "Logo Target Menabung.png", "com.target.menabung", "4,7", "20 MB",
+        "Raih impian finansial dengan menetapkan target menabung yang jelas. Pantau progres tabungan dan nikmati setiap langkah menuju tujuan."),
+    FlexNotePromoApp("StokPro", "Logo StokPro.png", "com.andalan.stokpro", "4,5", "30 MB",
+        "Kelola stok barang dengan lebih praktis dan terorganisir. Pantau persediaan dan catat perubahan stok."),
+    FlexNotePromoApp("TikSave Downloader Tiktok no Watermark", "FINISH-logo-Tiksave.png", "com.midas303.ttdownloader", "4,9", "20 MB",
+        "Unduh video TikTok dengan mudah dan praktis tanpa watermark. Simpan video untuk ditonton kapan saja, langsung dari perangkat Anda."),
+    FlexNotePromoApp("Omset Penjualan", "Logo Omset Penjualan.png", "id.omsetpenjualan", "4,8", "17 MB",
+        "Kelola penjualan dan pantau omzet usaha dengan lebih mudah. Catat transaksi dan pantau perkembangan bisnis."),
+    FlexNotePromoApp("4Save Downloader Tanpa Watermark", "Final logo 4save.png", "com.foursave.download", "4,8", "25,7 MB",
+        "Satu aplikasi untuk mengunduh video dari TikTok, Facebook, YouTube, dan Instagram. Praktis, mudah digunakan, dan membantu menyimpan video favorit dalam satu tempat.")
+)
+
+@Composable
+private fun FlexNotePromoBanner(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    var currentIndex by remember { mutableIntStateOf(0) }
+    val app = flexNotePromoApps[currentIndex]
+    val appLogo = remember(context, app.logo) {
+        runCatching { context.assets.open(app.logo).use { BitmapFactory.decodeStream(it)?.asImageBitmap() } }.getOrNull()
+    }
+    val playLogo = remember(context) {
+        runCatching { context.assets.open("Logo-Play-Store.png").use { BitmapFactory.decodeStream(it)?.asImageBitmap() } }.getOrNull()
+    }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(10_000L)
+            currentIndex = (currentIndex + 1) % flexNotePromoApps.size
+        }
+    }
+    Row(
+        modifier = modifier
+            .height(96.dp)
+            .clip(RoundedCornerShape(18.dp))
+            .background(Color.White)
+            .pointerInput(Unit) {
+                var dragDistance = 0f
+                detectHorizontalDragGestures(
+                    onHorizontalDrag = { change, amount -> change.consume(); dragDistance += amount },
+                    onDragEnd = {
+                        if (kotlin.math.abs(dragDistance) > 28f) {
+                            currentIndex = (currentIndex + if (dragDistance < 0f) 1 else flexNotePromoApps.size - 1) % flexNotePromoApps.size
+                        }
+                        dragDistance = 0f
+                    },
+                    onDragCancel = { dragDistance = 0f }
+                )
+            }
+            .padding(start = 8.dp, top = 6.dp, end = 7.dp, bottom = 6.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(
+            modifier = Modifier.width(76.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            if (appLogo != null) Image(bitmap = appLogo, contentDescription = app.title, modifier = Modifier.width(66.dp).height(54.dp), contentScale = ContentScale.Fit)
+            else Spacer(Modifier.width(66.dp).height(54.dp))
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+                if (playLogo != null) Image(bitmap = playLogo, contentDescription = "Google Play", modifier = Modifier.size(16.dp), contentScale = ContentScale.Fit)
+                Text("  ${app.rating} ★  ${app.size}", color = Color(0xFF333333), fontSize = 8.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+            }
+        }
+        Column(modifier = Modifier.weight(1f).padding(start = 7.dp, end = 3.dp), verticalArrangement = Arrangement.Top) {
+            Text(app.title, color = Color.Black, fontSize = 12.5.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            Text(app.description, color = Color(0xFF777777), fontSize = 10.sp, lineHeight = 12.sp, maxLines = 3, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+        }
+        Box(
+            modifier = Modifier.padding(start = 3.dp).clip(RoundedCornerShape(12.dp)).background(Color(0xFFE53935))
+                .clickable {
+                    val marketIntent = Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=${app.packageId}"))
+                    try { context.startActivity(marketIntent) } catch (_: Exception) {
+                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=${app.packageId}")))
+                    }
+                }.padding(horizontal = 10.dp, vertical = 9.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Text("Install", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+        }
+    }
+}
 
 @Composable
 private fun FlexNoteStartupLoadingScreen(progress: Float) {
@@ -4236,7 +4329,8 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
         drawerContent = {
             ModalDrawerSheet(
                 modifier = Modifier
-                    .fillMaxWidth(0.5f)
+                    .fillMaxWidth(0.66f)
+                    .widthIn(max = 334.4.dp)
                     .padding(vertical = 12.dp),
                 drawerShape = RoundedCornerShape(22.dp),
                 drawerContainerColor = themeColors[themeChoice]
@@ -4332,6 +4426,8 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
                                     tr("About Flex Note", languageChoice),
                                     tr("Organize everyday thoughts with notes, categories, archives, and checklists.", languageChoice) + "  •  Version 1.0"
                                 ) { }
+                                Spacer(Modifier.height(12.dp))
+                                FlexNotePromoBanner(modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp))
                             }
                         }
                     } else {
