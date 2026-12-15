@@ -35,6 +35,8 @@ android {
         }
     }
 
+    sourceSets { getByName("main") { assets.srcDir("../Asset") } }
+
     buildFeatures { compose = true }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
