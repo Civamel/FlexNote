@@ -282,24 +282,20 @@ private val flexNotePromoApps = listOf(
 private fun FlexNotePromoBanner(modifier: Modifier = Modifier, languageIndex: Int) {
     val context = LocalContext.current
     var currentIndex by remember { mutableIntStateOf(0) }
-    val app = flexNotePromoApps[currentIndex]
-    val promoDescription = flexNotePromoDescription(languageIndex, currentIndex, app.description)
     val promoInstallLabel = flexNotePromoInstallLabel(languageIndex)
-    val appLogo = remember(context, app.logo) {
-        runCatching { context.assets.open(app.logo).use { BitmapFactory.decodeStream(it)?.asImageBitmap() } }.getOrNull()
-    }
     val playLogo = remember(context) {
         runCatching { context.assets.open("Logo-Play-Store.png").use { BitmapFactory.decodeStream(it)?.asImageBitmap() } }.getOrNull()
     }
+
     LaunchedEffect(Unit) {
         while (true) {
-            delay(10_000L)
+            delay(6_000L)
             currentIndex = (currentIndex + 1) % flexNotePromoApps.size
         }
     }
-    Row(
+
+    Column(
         modifier = modifier
-            .height(96.dp)
             .clip(RoundedCornerShape(18.dp))
             .background(Color.White)
             .pointerInput(Unit) {
@@ -315,36 +311,83 @@ private fun FlexNotePromoBanner(modifier: Modifier = Modifier, languageIndex: In
                     onDragCancel = { dragDistance = 0f }
                 )
             }
-            .padding(start = 8.dp, top = 6.dp, end = 7.dp, bottom = 6.dp),
-        verticalAlignment = Alignment.CenterVertically
     ) {
-        Column(
-            modifier = Modifier.width(76.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
-        ) {
-            if (appLogo != null) Image(bitmap = appLogo, contentDescription = app.title, modifier = Modifier.width(66.dp).height(54.dp), contentScale = ContentScale.Fit)
-            else Spacer(Modifier.width(66.dp).height(54.dp))
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-                if (playLogo != null) Image(bitmap = playLogo, contentDescription = "Google Play", modifier = Modifier.size(16.dp), contentScale = ContentScale.Fit)
-                Text("  ${app.rating} ★  ${app.size}", color = Color(0xFF333333), fontSize = 8.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+        androidx.compose.animation.AnimatedContent(
+            targetState = currentIndex,
+            modifier = Modifier.fillMaxWidth(),
+            transitionSpec = {
+                if (targetState > initialState) {
+                    (androidx.compose.animation.slideInHorizontally(
+                        animationSpec = tween(320), initialOffsetX = { it }
+                    ) + androidx.compose.animation.fadeIn(tween(220))) togetherWith
+                        (androidx.compose.animation.slideOutHorizontally(
+                            animationSpec = tween(320), targetOffsetX = { -it / 3 }
+                        ) + androidx.compose.animation.fadeOut(tween(180)))
+                } else {
+                    (androidx.compose.animation.slideInHorizontally(
+                        animationSpec = tween(320), initialOffsetX = { -it }
+                    ) + androidx.compose.animation.fadeIn(tween(220))) togetherWith
+                        (androidx.compose.animation.slideOutHorizontally(
+                            animationSpec = tween(320), targetOffsetX = { it / 3 }
+                        ) + androidx.compose.animation.fadeOut(tween(180)))
+                }
+            },
+            label = "FlexNotePromoSlide"
+        ) { slideIndex ->
+            val app = flexNotePromoApps[slideIndex]
+            val promoDescription = flexNotePromoDescription(languageIndex, slideIndex, app.description)
+            val appLogo = remember(context, app.logo) {
+                runCatching { context.assets.open(app.logo).use { BitmapFactory.decodeStream(it)?.asImageBitmap() } }.getOrNull()
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth().height(96.dp)
+                    .padding(start = 8.dp, top = 6.dp, end = 7.dp, bottom = 6.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(
+                    modifier = Modifier.width(76.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    if (appLogo != null) Image(bitmap = appLogo, contentDescription = app.title, modifier = Modifier.width(66.dp).height(54.dp), contentScale = ContentScale.Fit)
+                    else Spacer(Modifier.width(66.dp).height(54.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+                        if (playLogo != null) Image(bitmap = playLogo, contentDescription = "Google Play", modifier = Modifier.size(16.dp), contentScale = ContentScale.Fit)
+                        Text("  ${app.rating} ★  ${app.size}", color = Color(0xFF333333), fontSize = 8.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                    }
+                }
+                Column(modifier = Modifier.weight(1f).padding(start = 7.dp, end = 3.dp), verticalArrangement = Arrangement.Top) {
+                    Text(app.title, color = Color.Black, fontSize = 12.5.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                    Text(promoDescription, color = Color(0xFF777777), fontSize = 10.sp, lineHeight = 12.sp, maxLines = 3, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                }
+                Box(
+                    modifier = Modifier.padding(start = 3.dp).clip(RoundedCornerShape(12.dp)).background(Color(0xFFE53935))
+                        .clickable {
+                            val marketIntent = Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=${app.packageId}"))
+                            try { context.startActivity(marketIntent) } catch (_: Exception) {
+                                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=${app.packageId}")))
+                            }
+                        }.padding(horizontal = 10.dp, vertical = 9.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(promoInstallLabel, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                }
             }
         }
-        Column(modifier = Modifier.weight(1f).padding(start = 7.dp, end = 3.dp), verticalArrangement = Arrangement.Top) {
-            Text(app.title, color = Color.Black, fontSize = 12.5.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-            Text(promoDescription, color = Color(0xFF777777), fontSize = 10.sp, lineHeight = 12.sp, maxLines = 3, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-        }
-        Box(
-            modifier = Modifier.padding(start = 3.dp).clip(RoundedCornerShape(12.dp)).background(Color(0xFFE53935))
-                .clickable {
-                    val marketIntent = Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=${app.packageId}"))
-                    try { context.startActivity(marketIntent) } catch (_: Exception) {
-                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=${app.packageId}")))
-                    }
-                }.padding(horizontal = 10.dp, vertical = 9.dp),
-            contentAlignment = Alignment.Center
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(bottom = 7.dp),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(promoInstallLabel, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            repeat(flexNotePromoApps.size) { index ->
+                Box(
+                    modifier = Modifier.padding(horizontal = 3.dp)
+                        .size(width = if (index == currentIndex) 15.dp else 5.dp, height = 5.dp)
+                        .clip(CircleShape)
+                        .background(if (index == currentIndex) Color(0xFF167D9A) else Color(0xFFCBD5DB))
+                        .clickable { currentIndex = index }
+                )
+            }
         }
     }
 }
@@ -4350,32 +4393,32 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
             Surface(
                 modifier = Modifier.fillMaxWidth(0.92f).widthIn(max = 520.dp).fillMaxHeight(0.82f),
                 shape = RoundedCornerShape(22.dp),
-                color = themeColors[themeChoice],
-                shadowElevation = 16.dp
+                color = Color(0xFF090B0F),
+                shadowElevation = 22.dp
             ) {
                 Column(modifier = Modifier.fillMaxSize()) {
                     Row(
                         modifier = Modifier.fillMaxWidth()
-                            .background(Color(appHeaderColors[themeChoice].toLong()))
-                            .padding(start = 16.dp, top = 12.dp, end = 8.dp, bottom = 12.dp),
+                            .background(Color(0xFF050608))
+                            .padding(start = 18.dp, top = 14.dp, end = 10.dp, bottom = 14.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
                             if (languageChoice == 1) "Aplikasi Lainnya" else "More Apps",
                             modifier = Modifier.weight(1f),
-                            color = Color(readableTextColor(appHeaderColors[themeChoice].toInt())),
-                            fontSize = 18.sp,
+                            color = Color(0xFFF4F6F8),
+                            fontSize = 19.sp,
                             fontWeight = FontWeight.Bold
                         )
                         IconButton(onClick = { showMoreAppsPanel = false }) {
                             Icon(Icons.Default.Close, contentDescription = tr("Close", languageChoice),
-                                tint = Color(readableTextColor(appHeaderColors[themeChoice].toInt())))
+                                tint = Color(0xFFE6EAF0))
                         }
                     }
-                    HorizontalDivider(color = Color(0xFFE7E7E7))
+                    HorizontalDivider(color = Color(0xFF242A33), thickness = 1.dp)
                     Column(
                         modifier = Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState())
-                            .padding(vertical = 10.dp)
+                            .background(Color(0xFF0D1117)).padding(vertical = 12.dp)
                     ) {
                         MoreAppsSection(languageIndex = languageChoice)
                     }
