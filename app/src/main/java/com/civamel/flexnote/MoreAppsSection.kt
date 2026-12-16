@@ -16,14 +16,18 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,6 +41,7 @@ import coil.compose.AsyncImage
 import com.google.firebase.FirebaseApp
 import com.google.firebase.FirebaseOptions
 import com.google.firebase.firestore.FirebaseFirestore
+import kotlinx.coroutines.delay
 
 private data class MoreAppItem(
     val name: String,
@@ -48,6 +53,7 @@ private data class MoreAppItem(
 
 private data class MoreAppsState(
     val items: List<MoreAppItem> = emptyList(),
+    val loading: Boolean = true,
     val error: String? = null
 )
 
@@ -70,87 +76,87 @@ fun MoreAppsSection(languageIndex: Int) {
         }.getOrNull()
     }
 
+    var retryCount by remember { mutableIntStateOf(0) }
     var state by remember { mutableStateOf(MoreAppsState()) }
-    DisposableEffect(firestore) {
+
+    DisposableEffect(firestore, retryCount) {
+        state = MoreAppsState(loading = true)
         if (firestore == null) {
-            state = MoreAppsState(error = "Firebase More Apps belum dapat diinisialisasi.")
+            state = MoreAppsState(loading = false, error = "Firebase More Apps belum dapat diinisialisasi.")
             onDispose { }
         } else {
             val registration = firestore.collection("apps")
-                .orderBy("order")
                 .addSnapshotListener { snapshot, listenerError ->
-                    if (listenerError != null) {
-                        val message = listenerError.localizedMessage ?: "Gagal memuat daftar aplikasi."
-                        state = MoreAppsState(error = message)
-                    } else {
-                        val items = snapshot?.documents.orEmpty().mapNotNull { document ->
-                            val name = document.getString("name")?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
-                            val packageId = document.getString("packageId")?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
-                            MoreAppItem(
-                                name = name,
-                                description = document.getString("description").orEmpty(),
-                                packageId = packageId,
-                                logoUrl = document.getString("logoUrl").orEmpty(),
-                                order = document.getLong("order") ?: Long.MAX_VALUE
-                            )
-                        }.sortedBy { it.order }
-                        state = MoreAppsState(items = items)
+                    when {
+                        listenerError != null -> {
+                            val message = listenerError.localizedMessage ?: "Gagal memuat daftar aplikasi."
+                            state = MoreAppsState(loading = false, error = message)
+                        }
+                        snapshot == null -> {
+                            state = MoreAppsState(loading = false, error = "Server tidak mengirim data aplikasi. Periksa koneksi internet lalu coba lagi.")
+                        }
+                        else -> {
+                            val items = snapshot.documents.mapNotNull { document ->
+                                val name = document.getString("name")?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+                                val packageId = document.getString("packageId")?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+                                MoreAppItem(
+                                    name = name,
+                                    description = document.getString("description").orEmpty(),
+                                    packageId = packageId,
+                                    logoUrl = document.getString("logoUrl").orEmpty(),
+                                    order = document.getLong("order") ?: Long.MAX_VALUE
+                                )
+                            }.sortedWith(compareBy<MoreAppItem> { it.order }.thenBy { it.name.lowercase() })
+                            state = MoreAppsState(items = items, loading = false)
+                        }
                     }
                 }
             onDispose { registration.remove() }
         }
     }
 
-    val heading = when (languageIndex) {
-        1 -> "Aplikasi Lainnya"
-        2 -> "Más aplicaciones"
-        3 -> "Plus d'applications"
-        4 -> "Weitere Apps"
-        5 -> "Mais aplicativos"
-        6 -> "Altre app"
-        7 -> "その他のアプリ"
-        8 -> "더 많은 앱"
-        9 -> "更多应用"
-        10 -> "المزيد من التطبيقات"
-        11 -> "और ऐप्स"
-        12 -> "Diğer uygulamalar"
-        13 -> "Другие приложения"
-        14 -> "Meer apps"
-        15 -> "แอปเพิ่มเติม"
-        16 -> "Ứng dụng khác"
-        17 -> "আরও অ্যাপ"
-        18 -> "برنامه‌های بیشتر"
-        19 -> "Więcej aplikacji"
-        else -> "More Apps"
+    LaunchedEffect(retryCount) {
+        delay(15_000L)
+        if (state.loading) {
+            state = MoreAppsState(
+                loading = false,
+                error = "Koneksi ke daftar aplikasi terlalu lama. Periksa internet lalu tekan Coba Lagi."
+            )
+        }
     }
 
-    Column(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        Text(
-            text = heading,
-            color = MaterialTheme.colorScheme.onSurface,
-            fontSize = 14.sp,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(start = 4.dp, top = 4.dp, bottom = 2.dp)
+    val errorMessage = state.error
+    when {
+        state.loading -> Row(
+            modifier = Modifier.fillMaxWidth().padding(18.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center
+        ) {
+            CircularProgressIndicator(modifier = Modifier.size(22.dp), strokeWidth = 2.dp)
+            Text("Memuat aplikasi...", color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontSize = 13.sp, modifier = Modifier.padding(start = 12.dp))
+        }
+        errorMessage != null -> Column(
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text("Tidak dapat memuat aplikasi.", color = MaterialTheme.colorScheme.error,
+                fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+            Text(errorMessage, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+            TextButton(onClick = { retryCount++ }) { Text("Coba Lagi") }
+        }
+        state.items.isEmpty() -> Text(
+            "Belum ada aplikasi yang ditambahkan.",
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            fontSize = 13.sp,
+            modifier = Modifier.fillMaxWidth().padding(16.dp)
         )
-
-        val errorMessage = state.error
-        when {
-            errorMessage != null -> Text(
-                text = errorMessage,
-                color = MaterialTheme.colorScheme.error,
-                fontSize = 11.sp,
-                modifier = Modifier.padding(horizontal = 4.dp)
-            )
-            state.items.isEmpty() -> Text(
-                text = "Memuat aplikasi...",
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                fontSize = 11.sp,
-                modifier = Modifier.padding(horizontal = 4.dp)
-            )
-            else -> state.items.forEach { app ->
+        else -> Column(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            state.items.forEach { app ->
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(14.dp),
@@ -214,7 +220,7 @@ fun MoreAppsSection(languageIndex: Int) {
                     }
                 }
             }
+            Spacer(Modifier.height(4.dp))
         }
-        Spacer(Modifier.height(4.dp))
     }
 }

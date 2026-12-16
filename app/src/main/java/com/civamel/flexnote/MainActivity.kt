@@ -4542,22 +4542,6 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
                                 restoreLauncher.launch(arrayOf("application/json", "text/plain"))
                             }
                             DrawerMenuRow(Icons.Default.Share, tr("Recommend to Friends", languageChoice)) { showRecommendationDialog = true }
-                            DrawerMenuRow(Icons.Default.Widgets, tr("Widget", languageChoice)) {
-                                scope.launch { drawerState.close() }
-                                val widgetManager = android.appwidget.AppWidgetManager.getInstance(context)
-                                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O &&
-                                    widgetManager.isRequestPinAppWidgetSupported
-                                ) {
-                                    val requested = widgetManager.requestPinAppWidget(
-                                        android.content.ComponentName(context, FlexNoteWidgetProvider::class.java),
-                                        null,
-                                        null
-                                    )
-                                    if (!requested) drawerNotice = tr("Could not add widget. Add Flex Note from your home screen widget list.", languageChoice)
-                                } else {
-                                    drawerNotice = tr("Open the Widgets list on your home screen, then choose Flex Note to add it.", languageChoice)
-                                }
-                            }
                             DrawerMenuRow(Icons.Default.Widgets, if (languageChoice == 1) "Aplikasi Lainnya" else "More Apps") {
                                 scope.launch { drawerState.close() }
                                 showMoreAppsPanel = true
@@ -4672,10 +4656,6 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
                                     showArchived = false
                                     homeOverflow = false
                                 }
-                                OverflowRow(Icons.Default.Sync, tr("Sort", languageChoice)) {
-                                    sortAlphabetically = !sortAlphabetically
-                                    homeOverflow = false
-                                }
                                 HorizontalDivider(color = Color(0xFFD6D6D6), thickness = 1.dp, modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp))
                                 OverflowRow(Icons.Default.DeleteOutline, tr("Trash", languageChoice)) {
                                     showArchived = false
@@ -4688,9 +4668,9 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
                                     homeOverflow = false
                                     scope.launch { drawerState.open() }
                                 }
-                                OverflowRow(Icons.Default.GridView, tr("Other apps", languageChoice)) {
-                                    drawerNotice = tr("More apps will be available later.", languageChoice)
+                                OverflowRow(Icons.Default.GridView, if (languageChoice == 1) "Aplikasi Lainnya" else "More Apps") {
                                     homeOverflow = false
+                                    showMoreAppsPanel = true
                                 }
                             }
                         }
