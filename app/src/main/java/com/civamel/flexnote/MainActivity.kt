@@ -190,7 +190,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -3837,7 +3836,6 @@ private fun DrawerMenuRow(
 private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized: Boolean) {
     val context = LocalContext.current
     val hostActivity = context as? ComponentActivity
-    val configuration = LocalConfiguration.current
     val keyboardController = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
     val imeVisible = WindowInsets.ime.getBottom(LocalDensity.current) > 0
@@ -3857,7 +3855,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
     val languages = listOf("English", "Bahasa Indonesia", "Español", "Français", "Deutsch", "Português", "Italiano", "日本語", "한국어", "中文", "العربية", "हिन्दी", "Türkçe", "Русский", "Nederlands", "ไทย", "Tiếng Việt", "বাংলা", "اردو", "Polski")
     var languagePreference by remember { mutableIntStateOf(loadLanguagePreference(context)) }
     var showLanguagePicker by remember { mutableStateOf(false) }
-    val deviceLanguageChoice = deviceLanguageIndex(context)
+    val deviceLanguageChoice = deviceLanguageIndex()
     val languageChoice = if (languagePreference == -1) deviceLanguageChoice else languagePreference
     val items = listOf(
         NavItem(tr("Notes", languageChoice), Icons.Default.Description),
