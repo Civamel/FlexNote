@@ -4375,12 +4375,12 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
             properties = DialogProperties(usePlatformDefaultWidth = false)
         ) {
             Surface(
-                modifier = Modifier.fillMaxWidth(0.92f).widthIn(max = 520.dp).fillMaxHeight(0.984f),
+                modifier = Modifier.fillMaxWidth(0.92f).widthIn(max = 520.dp).fillMaxHeight(0.8856f),
                 shape = RoundedCornerShape(30.dp),
-                color = Color(0xFF00C853),
+                color = Color(0xFF426B4D),
                 shadowElevation = 22.dp
             ) {
-                MoreAppsSection(languageIndex = languageChoice)
+                MoreAppsSection(languageIndex = languageChoice, onClose = { showMoreAppsPanel = false })
             }
         }
     }

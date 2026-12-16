@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Apps
@@ -72,13 +73,23 @@ private data class MoreAppsState(
 )
 
 private val playGreen = Color(0xFF00B94F)
+private val moreAppsFrameTop = Color(0xFF557B60)
+private val moreAppsFrameBottom = Color(0xFF426B4D)
+private val moreAppsCloseYellow = Color(0xFFFFD54F)
+private val moreAppsCloseShape = GenericShape { size, _ ->
+    moveTo(size.width * 0.16f, 0f)
+    lineTo(size.width, 0f)
+    lineTo(size.width * 0.84f, size.height)
+    lineTo(0f, size.height)
+    close()
+}
 private val playBlue = Color(0xFF1769D2)
 private val playTitle = Color(0xFF101010)
 private val playDescription = Color(0xFF294579)
 private val playPill = Color(0xFFE9ECEF)
 
 @Composable
-fun MoreAppsSection(languageIndex: Int) {
+fun MoreAppsSection(languageIndex: Int, onClose: () -> Unit) {
     val context = LocalContext.current
     val playStoreLogo = remember(context) {
         runCatching {
@@ -166,12 +177,13 @@ fun MoreAppsSection(languageIndex: Int) {
     Box(
         modifier = Modifier.fillMaxSize()
             .clip(RoundedCornerShape(30.dp))
-            .background(Brush.verticalGradient(listOf(Color(0xFF00D45B), Color(0xFF00A944))))
+            .background(Brush.verticalGradient(listOf(moreAppsFrameTop, moreAppsFrameBottom)))
             .padding(7.dp)
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
             Row(
-                modifier = Modifier.fillMaxWidth().height(55.dp).padding(horizontal = 16.dp),
+                modifier = Modifier.fillMaxWidth().height(55.dp)
+                    .background(moreAppsFrameTop).padding(horizontal = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.Center
             ) {
@@ -203,7 +215,7 @@ fun MoreAppsSection(languageIndex: Int) {
                     .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp, bottomStart = 23.dp, bottomEnd = 23.dp))
                     .background(Color.White)
                     .verticalScroll(rememberScrollState())
-                    .padding(start = 10.dp, end = 10.dp, top = 12.dp, bottom = 16.dp)
+                    .padding(start = 10.dp, end = 10.dp, top = 12.dp, bottom = 54.dp)
             ) {
                 when {
                     state.loading -> Row(
@@ -336,6 +348,17 @@ fun MoreAppsSection(languageIndex: Int) {
                     }
                 }
             }
+        }
+        Box(
+            modifier = Modifier.align(Alignment.BottomEnd)
+                .padding(end = 1.dp, bottom = 1.dp)
+                .width(104.dp).height(36.dp)
+                .clip(moreAppsCloseShape)
+                .background(moreAppsCloseYellow)
+                .clickable(onClick = onClose),
+            contentAlignment = Alignment.Center
+        ) {
+            Text("CLOSE", color = Color(0xFF111111), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
         }
     }
 }
