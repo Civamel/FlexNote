@@ -41,3 +41,32 @@ internal fun deviceLanguageIndex(context: Context): Int {
     val locale = locales.get(0) ?: Locale.getDefault()
     return languageIndexForLocale(locale)
 }
+
+
+/** Localized labels for the current automatic/manual language mode. */
+internal fun languageModeLabel(isAutomatic: Boolean, languageIndex: Int): String {
+    val labels = listOf(
+        listOf("Automatic", "Manual"),
+        listOf("Otomatis", "Manual"),
+        listOf("Automático", "Manual"),
+        listOf("Automatique", "Manuel"),
+        listOf("Automatisch", "Manuell"),
+        listOf("Automático", "Manual"),
+        listOf("Automatico", "Manuale"),
+        listOf("自動", "手動"),
+        listOf("자동", "수동"),
+        listOf("自动", "手动"),
+        listOf("تلقائي", "يدوي"),
+        listOf("स्वचालित", "मैन्युअल"),
+        listOf("Otomatik", "Manuel"),
+        listOf("Автоматически", "Вручную"),
+        listOf("Automatisch", "Handmatig"),
+        listOf("อัตโนมัติ", "กำหนดเอง"),
+        listOf("Tự động", "Thủ công"),
+        listOf("স্বয়ংক্রিয়", "ম্যানুয়াল"),
+        listOf("خودکار", "دستی"),
+        listOf("Automatyczny", "Ręczny")
+    )
+    return labels.getOrNull(languageIndex)?.get(if (isAutomatic) 0 else 1)
+        ?: if (isAutomatic) "Automatic" else "Manual"
+}
