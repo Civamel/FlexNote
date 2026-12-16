@@ -39,6 +39,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
@@ -75,7 +76,7 @@ private val playGreen = Color(0xFF00B94F)
 private val moreAppsFrameTop = Color(0xFF702A3A)
 private val moreAppsFrameBottom = Color(0xFF702A3A)
 private val moreAppsCloseYellow = Color(0xFFFFD54F)
-private val moreAppsCloseShape = RoundedCornerShape(topStart = 16.dp, topEnd = 0.dp, bottomEnd = 0.dp, bottomStart = 16.dp)
+private val moreAppsCloseShape = RoundedCornerShape(7.dp)
 private val playBlue = Color(0xFF1769D2)
 private val playTitle = Color(0xFF101010)
 private val playDescription = Color(0xFF294579)
@@ -344,7 +345,9 @@ fun MoreAppsSection(languageIndex: Int, onClose: () -> Unit) {
         }
         Box(
             modifier = Modifier.align(Alignment.BottomEnd)
-                .width(104.dp).height(36.dp)
+                .padding(end = 10.dp, bottom = 10.dp)
+                .width(94.dp).height(32.dp)
+                .shadow(4.dp, moreAppsCloseShape)
                 .clip(moreAppsCloseShape)
                 .background(moreAppsCloseYellow)
                 .clickable(onClick = onClose),
