@@ -53,7 +53,7 @@ internal fun loadLanguagePreference(context: Context): Int {
     return preferences.getInt("language_choice", -1).coerceIn(-1, 19)
 }
 
-internal fun deviceLanguageIndex(context: Context): Int {
+internal fun deviceLanguageIndex(): Int {
     val systemLocale = LocaleList.getDefault().get(0) ?: Locale.getDefault()
     return languageIndexForLocale(systemLocale)
 }
