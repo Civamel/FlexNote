@@ -27,7 +27,7 @@ class FlexNoteWidgetProvider : AppWidgetProvider() {
         private fun refresh(context: Context, manager: AppWidgetManager, ids: IntArray) {
             if (ids.isEmpty()) return
             CoroutineScope(Dispatchers.IO).launch {
-                val languageIndex = deviceLanguageIndex(context)
+                val languageIndex = deviceLanguageIndex()
                 val notes = runCatching {
                     FlexNoteDatabase.getInstance(context).noteDao().getAll()
                         .filter { !it.isDeleted && !it.isArchived }
