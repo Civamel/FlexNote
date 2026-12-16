@@ -20,12 +20,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.produceState
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.awaitDispose
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -71,32 +70,35 @@ fun MoreAppsSection(languageIndex: Int) {
         }.getOrNull()
     }
 
-    val state by produceState(initialValue = MoreAppsState(), key1 = firestore) {
+    var state by remember { mutableStateOf(MoreAppsState()) }
+    DisposableEffect(firestore) {
         if (firestore == null) {
-            value = MoreAppsState(error = "Firebase More Apps belum dapat diinisialisasi.")
-            return@produceState
-        }
-        val registration = firestore.collection("apps")
-            .orderBy("order")
-            .addSnapshotListener { snapshot, error ->
-                if (error != null) {
-                    value = MoreAppsState(error = error.localizedMessage ?: "Gagal memuat daftar aplikasi.")
-                } else {
-                    val items = snapshot?.documents.orEmpty().mapNotNull { document ->
-                        val name = document.getString("name")?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
-                        val packageId = document.getString("packageId")?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
-                        MoreAppItem(
-                            name = name,
-                            description = document.getString("description").orEmpty(),
-                            packageId = packageId,
-                            logoUrl = document.getString("logoUrl").orEmpty(),
-                            order = document.getLong("order") ?: Long.MAX_VALUE
-                        )
-                    }.sortedBy { it.order }
-                    value = MoreAppsState(items = items)
+            state = MoreAppsState(error = "Firebase More Apps belum dapat diinisialisasi.")
+            onDispose { }
+        } else {
+            val registration = firestore.collection("apps")
+                .orderBy("order")
+                .addSnapshotListener { snapshot, listenerError ->
+                    if (listenerError != null) {
+                        val message = listenerError.localizedMessage ?: "Gagal memuat daftar aplikasi."
+                        state = MoreAppsState(error = message)
+                    } else {
+                        val items = snapshot?.documents.orEmpty().mapNotNull { document ->
+                            val name = document.getString("name")?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+                            val packageId = document.getString("packageId")?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+                            MoreAppItem(
+                                name = name,
+                                description = document.getString("description").orEmpty(),
+                                packageId = packageId,
+                                logoUrl = document.getString("logoUrl").orEmpty(),
+                                order = document.getLong("order") ?: Long.MAX_VALUE
+                            )
+                        }.sortedBy { it.order }
+                        state = MoreAppsState(items = items)
+                    }
                 }
-            }
-        awaitDispose { registration.remove() }
+            onDispose { registration.remove() }
+        }
     }
 
     val heading = when (languageIndex) {
