@@ -4825,7 +4825,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
                             ) {
                                 Text(
                                     tr("No notes or checklists yet. Tap + to create one.", languageChoice)
-                                        .replace(Regex("(?<=[.!?。])\\s*"), "\\n"),
+                                        .replace(Regex("(?<=[.!?。])\\s*"), "\n"),
                                     modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 20.dp),
                                     color = Color(0xFF252525),
                                     fontSize = 15.sp,
