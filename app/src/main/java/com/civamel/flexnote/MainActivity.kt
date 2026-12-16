@@ -4468,9 +4468,8 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
                                 showArchived = false
                                 selected = 4
                             }
-                             DrawerMenuRow(Icons.Default.Translate, tr("Language", languageChoice)) {
-                                 showLanguagePicker = true
-                             }
+                            DrawerMenuRow(Icons.Default.Translate, tr("Language", languageChoice)) {
+                                showLanguagePicker = true
                             }
                             DrawerMenuRow(Icons.Default.CloudUpload, tr("Back up data", languageChoice)) {
                                 scope.launch { drawerState.close() }
