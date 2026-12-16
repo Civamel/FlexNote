@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Apps
@@ -73,16 +72,10 @@ private data class MoreAppsState(
 )
 
 private val playGreen = Color(0xFF00B94F)
-private val moreAppsFrameTop = Color(0xFF557B60)
-private val moreAppsFrameBottom = Color(0xFF426B4D)
+private val moreAppsFrameTop = Color(0xFF824653)
+private val moreAppsFrameBottom = Color(0xFF6B3440)
 private val moreAppsCloseYellow = Color(0xFFFFD54F)
-private val moreAppsCloseShape = GenericShape { size, _ ->
-    moveTo(size.width * 0.16f, 0f)
-    lineTo(size.width, 0f)
-    lineTo(size.width * 0.84f, size.height)
-    lineTo(0f, size.height)
-    close()
-}
+private val moreAppsCloseShape = RoundedCornerShape(topStart = 16.dp, topEnd = 0.dp, bottomEnd = 0.dp, bottomStart = 16.dp)
 private val playBlue = Color(0xFF1769D2)
 private val playTitle = Color(0xFF101010)
 private val playDescription = Color(0xFF294579)
@@ -351,7 +344,6 @@ fun MoreAppsSection(languageIndex: Int, onClose: () -> Unit) {
         }
         Box(
             modifier = Modifier.align(Alignment.BottomEnd)
-                .padding(end = 1.dp, bottom = 1.dp)
                 .width(104.dp).height(36.dp)
                 .clip(moreAppsCloseShape)
                 .background(moreAppsCloseYellow)
