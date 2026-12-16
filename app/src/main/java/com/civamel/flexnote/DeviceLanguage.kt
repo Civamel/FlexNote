@@ -2,11 +2,13 @@ package com.civamel.flexnote
 
 import android.content.Context
 import java.util.Locale
+import android.os.LocaleList
 
 /**
- * Maps the device's primary language to Flex Note's existing translation table.
- * Keep these indices aligned with the language order used by MainActivity.
- * Unsupported languages intentionally fall back to English (index 0).
+ * Maps the Android system's primary language to Flex Note's translation table.
+ * The system locale is used instead of the app resource configuration so an old
+ * per-app English locale cannot override automatic device-language selection.
+ * Unsupported system languages fall back to English (index 0).
  */
 internal fun languageIndexForLocale(locale: Locale): Int = when (locale.language.lowercase(Locale.ROOT)) {
     "en" -> 0
@@ -32,14 +34,28 @@ internal fun languageIndexForLocale(locale: Locale): Int = when (locale.language
     else -> 0
 }
 
-internal fun deviceLanguageIndex(context: Context): Int {
-    val savedChoice = context.getSharedPreferences("flexnote_settings", Context.MODE_PRIVATE)
-        .getInt("language_choice", -1)
-    if (savedChoice in 0..19) return savedChoice
+internal fun loadLanguagePreference(context: Context): Int {
+    val preferences = context.getSharedPreferences("flexnote_settings", Context.MODE_PRIVATE)
+    if (!preferences.getBoolean("language_preference_initialized", false)) {
+        // Older builds could persist 0 (English) as their default even when the
+        // user never chose a language. Migrate that legacy default back to Auto.
+        val legacyChoice = if (preferences.contains("language_choice")) {
+            preferences.getInt("language_choice", -1)
+        } else {
+            -1
+        }
+        val migratedChoice = if (legacyChoice in 1..19) legacyChoice else -1
+        preferences.edit()
+            .putInt("language_choice", migratedChoice)
+            .putBoolean("language_preference_initialized", true)
+            .apply()
+    }
+    return preferences.getInt("language_choice", -1).coerceIn(-1, 19)
+}
 
-    val locales = context.resources.configuration.locales
-    val locale = locales.get(0) ?: Locale.getDefault()
-    return languageIndexForLocale(locale)
+internal fun deviceLanguageIndex(context: Context): Int {
+    val systemLocale = LocaleList.getDefault().get(0) ?: Locale.getDefault()
+    return languageIndexForLocale(systemLocale)
 }
 
 
