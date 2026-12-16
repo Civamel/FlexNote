@@ -176,6 +176,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
@@ -3803,6 +3804,7 @@ private fun DrawerMenuRow(
 @Composable
 private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized: Boolean) {
     val context = LocalContext.current
+    val hostActivity = context as? ComponentActivity
     val configuration = LocalConfiguration.current
     val keyboardController = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
@@ -3833,13 +3835,26 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
     var themeChoice by remember { mutableIntStateOf(context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE).getInt("theme_choice", 8).coerceIn(0, 9)) }
     var themeDraftChoice by remember { mutableIntStateOf(themeChoice) }
     var themeOriginalChoice by remember { mutableIntStateOf(themeChoice) }
-    var themeImageChoice by remember { mutableIntStateOf(context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE).getInt("app_theme_image", 4).coerceIn(-1, 59)) }
+    var themeImageChoice by remember { mutableIntStateOf(context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE).getInt("app_theme_image", -1).coerceIn(-1, 59)) }
     var themeDraftImageChoice by remember { mutableIntStateOf(themeImageChoice.coerceAtLeast(0)) }
     var editorImageChoice by remember { mutableIntStateOf(context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE).getInt("editor_theme_image", -1).coerceIn(-1, 59)) }
     var noteBackgroundImageIndex by remember { mutableIntStateOf(-2) }
     var checklistBackgroundImageIndex by remember { mutableIntStateOf(-2) }
     val themeNames = listOf("Paper", "Lavender", "Forest", "Sunset", "Midnight", "Rose", "Mint", "Sand", "Sky", "Plum")
     val appHeaderColors = listOf(0xFFFBAC47L,0xFF8064B5L,0xFF477A55L,0xFFD87942L,0xFF292D35L,0xFFC45D78L,0xFF3C9B83L,0xFF9A7954L,0xFF176B8A,0xFF7653A2L)
+    val statusBarThemeColor = appHeaderColors[themeChoice].toInt()
+    SideEffect {
+        hostActivity?.window?.let { window ->
+            window.statusBarColor = statusBarThemeColor
+            val flags = window.decorView.systemUiVisibility
+            val useDarkIcons = colorLuminance(statusBarThemeColor) >= 0.42f
+            window.decorView.systemUiVisibility = if (useDarkIcons) {
+                flags or android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
+            } else {
+                flags and android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR.inv()
+            }
+        }
+    }
     val appAccentColors = listOf(0xFF9A6A45L,0xFF6650A4L,0xFF376B45L,0xFFB85B2EL,0xFF454B58L,0xFFA84360L,0xFF287B68L,0xFF80613FL,0xFF10536F,0xFF63428FL)
     val themeColors = listOf(
         Color(0xFFFFF7D6), Color(0xFFF1EAFE), Color(0xFFE8F4E8), Color(0xFFFFF0E5), Color(0xFF20242C),
@@ -4329,8 +4344,8 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
         drawerContent = {
             ModalDrawerSheet(
                 modifier = Modifier
-                    .fillMaxWidth(0.66f)
-                    .widthIn(max = 334.4.dp)
+                    .fillMaxWidth(0.759f)
+                    .widthIn(max = 384.dp)
                     .padding(vertical = 12.dp),
                 drawerShape = RoundedCornerShape(22.dp),
                 drawerContainerColor = themeColors[themeChoice]
@@ -4426,8 +4441,6 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
                                     tr("About Flex Note", languageChoice),
                                     tr("Organize everyday thoughts with notes, categories, archives, and checklists.", languageChoice) + "  •  Version 1.0"
                                 ) { }
-                                Spacer(Modifier.height(12.dp))
-                                FlexNotePromoBanner(modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp))
                             }
                         }
                     } else {
@@ -4499,12 +4512,10 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
                                     drawerNotice = tr("Open the Widgets list on your home screen, then choose Flex Note to add it.", languageChoice)
                                 }
                             }
-                            HorizontalDivider(color = Color(0xFFE7E7E7), modifier = Modifier.padding(top = 14.dp, bottom = 18.dp))
-                            DrawerMenuRow(Icons.Default.Help, tr("Help center", languageChoice)) {
-                                scope.launch { drawerState.close() }
-                                selected = 3
-                                drawerNotice = tr("Use the + button to create a note, voice note, or checklist.", languageChoice)
-                            }
+                            Spacer(Modifier.height(12.dp))
+                            FlexNotePromoBanner(modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp))
+                            Spacer(Modifier.height(12.dp))
+                            HorizontalDivider(color = Color(0xFFE7E7E7), modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp))
                         }
                     }
             }
@@ -4626,11 +4637,6 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
                                     showSettingsPanel = true
                                     homeOverflow = false
                                     scope.launch { drawerState.open() }
-                                }
-                                OverflowRow(Icons.Default.Help, tr("Help center", languageChoice)) {
-                                    selected = 3
-                                    drawerNotice = tr("Use the + button to create a note, voice note, or checklist.", languageChoice)
-                                    homeOverflow = false
                                 }
                                 OverflowRow(Icons.Default.GridView, tr("Other apps", languageChoice)) {
                                     drawerNotice = tr("More apps will be available later.", languageChoice)
@@ -4806,11 +4812,29 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
                     })
 
                     if (homeItems.isEmpty()) {
-                        Text(
-                            if (showArchived) tr("No archived notes.", languageChoice)
-                            else if (noteSearch.isBlank()) tr("No notes or checklists yet. Tap + to create one.", languageChoice)
-                            else tr("No matching notes found.", languageChoice)
-                        )
+                        if (showArchived) {
+                            Text(tr("No archived notes.", languageChoice))
+                        } else if (noteSearch.isBlank()) {
+                            Surface(
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 22.dp),
+                                shape = RoundedCornerShape(16.dp),
+                                color = Color.White,
+                                shadowElevation = 2.dp
+                            ) {
+                                Text(
+                                    tr("No notes or checklists yet. Tap + to create one.", languageChoice)
+                                        .replace(Regex("(?<=[.!?。])\\s+"), "\\n"),
+                                    modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 20.dp),
+                                    color = Color(0xFF252525),
+                                    fontSize = 15.sp,
+                                    lineHeight = 22.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                                )
+                            }
+                        } else {
+                            Text(tr("No matching notes found.", languageChoice))
+                        }
                     } else {
                         androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
                             columns = androidx.compose.foundation.lazy.grid.GridCells.Fixed(if (isListView) 1 else 2),
