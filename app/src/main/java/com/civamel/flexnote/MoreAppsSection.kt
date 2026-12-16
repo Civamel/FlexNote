@@ -6,6 +6,7 @@ import android.net.Uri
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -309,11 +310,16 @@ fun MoreAppsSection(languageIndex: Int) {
                                 Box(
                                     modifier = Modifier.width(72.dp).height(40.dp)
                                         .clip(RoundedCornerShape(24.dp))
+                                        .clickable {
+                                            if (app.packageId.isNotBlank()) {
+                                                val url = "https://play.google.com/store/apps/details?id=${app.packageId}"
+                                                runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+                                            }
+                                        }
                                         .background(playGreen)
                                         .border(1.dp, Color(0xFF00A943), RoundedCornerShape(24.dp)),
                                     contentAlignment = Alignment.Center
                                 ) {
-                                    androidx.compose.foundation.clickable
                                     Text(
                                         "Install",
                                         color = Color.White,
