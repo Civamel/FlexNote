@@ -136,9 +136,10 @@ fun MoreAppsSection(languageIndex: Int) {
             modifier = Modifier.padding(start = 4.dp, top = 4.dp, bottom = 2.dp)
         )
 
+        val errorMessage = state.error
         when {
-            state.error != null -> Text(
-                text = state.error,
+            errorMessage != null -> Text(
+                text = errorMessage,
                 color = MaterialTheme.colorScheme.error,
                 fontSize = 11.sp,
                 modifier = Modifier.padding(horizontal = 4.dp)
