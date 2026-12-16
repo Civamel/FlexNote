@@ -72,8 +72,8 @@ private data class MoreAppsState(
 )
 
 private val playGreen = Color(0xFF00B94F)
-private val moreAppsFrameTop = Color(0xFF824653)
-private val moreAppsFrameBottom = Color(0xFF6B3440)
+private val moreAppsFrameTop = Color(0xFF702A3A)
+private val moreAppsFrameBottom = Color(0xFF702A3A)
 private val moreAppsCloseYellow = Color(0xFFFFD54F)
 private val moreAppsCloseShape = RoundedCornerShape(topStart = 16.dp, topEnd = 0.dp, bottomEnd = 0.dp, bottomStart = 16.dp)
 private val playBlue = Color(0xFF1769D2)
