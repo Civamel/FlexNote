@@ -375,21 +375,6 @@ private fun FlexNotePromoBanner(modifier: Modifier = Modifier, languageIndex: In
                 }
             }
         }
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(bottom = 7.dp),
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            repeat(flexNotePromoApps.size) { index ->
-                Box(
-                    modifier = Modifier.padding(horizontal = 3.dp)
-                        .size(width = if (index == currentIndex) 15.dp else 5.dp, height = 5.dp)
-                        .clip(CircleShape)
-                        .background(if (index == currentIndex) Color(0xFF167D9A) else Color(0xFFCBD5DB))
-                        .clickable { currentIndex = index }
-                )
-            }
-        }
     }
 }
 
@@ -3870,9 +3855,9 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
     var showMoreAppsPanel by remember { mutableStateOf(false) }
     var noteMenuId by remember { mutableStateOf(-1L) }
     val languages = listOf("English", "Bahasa Indonesia", "Español", "Français", "Deutsch", "Português", "Italiano", "日本語", "한국어", "中文", "العربية", "हिन्दी", "Türkçe", "Русский", "Nederlands", "ไทย", "Tiếng Việt", "বাংলা", "اردو", "Polski")
-    var languagePreference by remember { mutableIntStateOf(context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE).getInt("language_choice", -1).coerceIn(-1, 19)) }
+    var languagePreference by remember { mutableIntStateOf(loadLanguagePreference(context)) }
     var showLanguagePicker by remember { mutableStateOf(false) }
-    val deviceLanguageChoice = languageIndexForLocale(configuration.locales.get(0) ?: java.util.Locale.getDefault())
+    val deviceLanguageChoice = deviceLanguageIndex(context)
     val languageChoice = if (languagePreference == -1) deviceLanguageChoice else languagePreference
     val items = listOf(
         NavItem(tr("Notes", languageChoice), Icons.Default.Description),
@@ -4392,7 +4377,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
             properties = DialogProperties(usePlatformDefaultWidth = false)
         ) {
             Surface(
-                modifier = Modifier.fillMaxWidth(0.92f).widthIn(max = 520.dp).fillMaxHeight(0.82f),
+                modifier = Modifier.fillMaxWidth(0.92f).widthIn(max = 520.dp).fillMaxHeight(0.984f),
                 shape = RoundedCornerShape(30.dp),
                 color = Color(0xFF00C853),
                 shadowElevation = 22.dp
@@ -5619,7 +5604,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
                                 onClick = {
                                     languagePreference = -1
                                     context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE)
-                                        .edit().putInt("language_choice", -1).apply()
+                                        .edit().putInt("language_choice", -1).putBoolean("language_preference_initialized", true).apply()
                                     showLanguagePicker = false
                                 },
                                 modifier = Modifier.fillMaxWidth()
@@ -5635,7 +5620,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
                                     onClick = {
                                         languagePreference = index
                                         context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE)
-                                            .edit().putInt("language_choice", index).apply()
+                                            .edit().putInt("language_choice", index).putBoolean("language_preference_initialized", true).apply()
                                         showLanguagePicker = false
                                     },
                                     modifier = Modifier.fillMaxWidth()
