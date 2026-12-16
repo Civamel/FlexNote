@@ -1,6 +1,7 @@
 package com.civamel.flexnote
 
 import android.content.Context
+import android.content.res.Resources
 import java.util.Locale
 import android.os.LocaleList
 
@@ -34,27 +35,39 @@ internal fun languageIndexForLocale(locale: Locale): Int = when (locale.language
     else -> 0
 }
 
+/**
+ * Resolves a saved language choice and migrates values written by older builds.
+ * Before the explicit marker existed, index 0 was also written as the default;
+ * therefore an uninitialized legacy 0 must become Auto, not manual English.
+ */
+internal fun migrateLanguageChoice(isInitialized: Boolean, storedChoice: Int?): Int {
+    if (isInitialized) return (storedChoice ?: -1).coerceIn(-1, 19)
+    return storedChoice?.takeIf { it in 1..19 } ?: -1
+}
+
 internal fun loadLanguagePreference(context: Context): Int {
     val preferences = context.getSharedPreferences("flexnote_settings", Context.MODE_PRIVATE)
-    if (!preferences.getBoolean("language_preference_initialized", false)) {
-        // Older builds could persist 0 (English) as their default even when the
-        // user never chose a language. Migrate that legacy default back to Auto.
-        val legacyChoice = if (preferences.contains("language_choice")) {
-            preferences.getInt("language_choice", -1)
-        } else {
-            -1
-        }
-        val migratedChoice = if (legacyChoice in 1..19) legacyChoice else -1
+    val initialized = preferences.getBoolean("language_preference_initialized", false)
+    val storedChoice = if (preferences.contains("language_choice")) {
+        preferences.getInt("language_choice", -1)
+    } else {
+        null
+    }
+    val resolvedChoice = migrateLanguageChoice(initialized, storedChoice)
+
+    if (!initialized) {
         preferences.edit()
-            .putInt("language_choice", migratedChoice)
+            .putInt("language_choice", resolvedChoice)
             .putBoolean("language_preference_initialized", true)
             .apply()
     }
-    return preferences.getInt("language_choice", -1).coerceIn(-1, 19)
+    return resolvedChoice
 }
 
 internal fun deviceLanguageIndex(): Int {
-    val systemLocale = LocaleList.getDefault().get(0) ?: Locale.getDefault()
+    // Read Android's system Resources, not an Activity/app-specific configuration.
+    // This prevents a previously selected in-app language from overriding Auto.
+    val systemLocale = Resources.getSystem().configuration.locales.get(0) ?: Locale.getDefault()
     return languageIndexForLocale(systemLocale)
 }
 

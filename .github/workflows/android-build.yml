@@ -33,6 +33,9 @@ jobs:
         with:
           gradle-version: "8.9"
 
+      - name: Run language logic unit tests
+        run: gradle --no-daemon --stacktrace :app:testDebugUnitTest
+
       - name: Restore release keystore
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
