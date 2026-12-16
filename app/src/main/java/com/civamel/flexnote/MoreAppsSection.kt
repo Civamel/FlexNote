@@ -171,7 +171,7 @@ fun MoreAppsSection(languageIndex: Int) {
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
             Row(
-                modifier = Modifier.fillMaxWidth().height(78.dp).padding(horizontal = 16.dp),
+                modifier = Modifier.fillMaxWidth().height(55.dp).padding(horizontal = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.Center
             ) {
