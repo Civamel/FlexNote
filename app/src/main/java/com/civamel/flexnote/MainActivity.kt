@@ -4515,7 +4515,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
                                 }
                             }
                             Spacer(Modifier.height(12.dp))
-                            FlexNotePromoBanner(modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp), languageIndex = languageChoice)
+                            MoreAppsSection(languageIndex = languageChoice)
                             Spacer(Modifier.height(12.dp))
                             HorizontalDivider(color = Color(0xFFE7E7E7), modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp))
                         }
