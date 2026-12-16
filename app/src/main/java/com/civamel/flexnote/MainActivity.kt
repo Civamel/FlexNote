@@ -4408,7 +4408,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
                                 SettingsEntry(
                                     null,
                                     tr("Language", languageChoice),
-                                    "${tr("Current language", languageChoice)}: ${languages[languageChoice]} • ${if (languagePreference == -1) "Automatic" else "Manual"}",
+                                    "${tr("Current language", languageChoice)}: ${languages[languageChoice]} • ${languageModeLabel(languagePreference == -1, languageChoice)}",
                                     onClick = { showLanguagePicker = true },
                                     customIcon = {
                                         val iconTint = Color(readableTextColor(themeColors[themeChoice].toArgb()))
@@ -4825,7 +4825,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
                             ) {
                                 Text(
                                     tr("No notes or checklists yet. Tap + to create one.", languageChoice)
-                                        .replace(Regex("(?<=[.!?。])\\s+"), "\\n"),
+                                        .replace(Regex("(?<=[.!?。])\\s*"), "\\n"),
                                     modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 20.dp),
                                     color = Color(0xFF252525),
                                     fontSize = 15.sp,
@@ -5286,7 +5286,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
                         }
                             }
                             if (appThemeCategory == "Images") {
-                                Text("60 image options", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(tr("59 image options", languageChoice).replace("59", "60"), fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
                     }
