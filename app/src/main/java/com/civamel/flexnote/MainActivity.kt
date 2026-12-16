@@ -72,6 +72,7 @@ import com.google.android.libraries.ads.mobile.sdk.common.LoadAdError
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.ViewAgenda
@@ -3822,6 +3823,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
     var homeOverflow by remember { mutableStateOf(false) }
     var showSettingsPanel by remember { mutableStateOf(false) }
     var showRecommendationDialog by remember { mutableStateOf(false) }
+    var showMoreAppsPanel by remember { mutableStateOf(false) }
     var noteMenuId by remember { mutableStateOf(-1L) }
     val languages = listOf("English", "Bahasa Indonesia", "Español", "Français", "Deutsch", "Português", "Italiano", "日本語", "한국어", "中文", "العربية", "हिन्दी", "Türkçe", "Русский", "Nederlands", "ไทย", "Tiếng Việt", "বাংলা", "اردو", "Polski")
     var languagePreference by remember { mutableIntStateOf(context.getSharedPreferences("flexnote_settings", android.content.Context.MODE_PRIVATE).getInt("language_choice", -1).coerceIn(-1, 19)) }
@@ -4340,6 +4342,48 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
         )
     }
 
+    if (showMoreAppsPanel) {
+        Dialog(
+            onDismissRequest = { showMoreAppsPanel = false },
+            properties = DialogProperties(usePlatformDefaultWidth = false)
+        ) {
+            Surface(
+                modifier = Modifier.fillMaxWidth(0.92f).widthIn(max = 520.dp).fillMaxHeight(0.82f),
+                shape = RoundedCornerShape(22.dp),
+                color = themeColors[themeChoice],
+                shadowElevation = 16.dp
+            ) {
+                Column(modifier = Modifier.fillMaxSize()) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth()
+                            .background(Color(appHeaderColors[themeChoice].toLong()))
+                            .padding(start = 16.dp, top = 12.dp, end = 8.dp, bottom = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            if (languageChoice == 1) "Aplikasi Lainnya" else "More Apps",
+                            modifier = Modifier.weight(1f),
+                            color = Color(readableTextColor(appHeaderColors[themeChoice].toInt())),
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                        IconButton(onClick = { showMoreAppsPanel = false }) {
+                            Icon(Icons.Default.Close, contentDescription = tr("Close", languageChoice),
+                                tint = Color(readableTextColor(appHeaderColors[themeChoice].toInt())))
+                        }
+                    }
+                    HorizontalDivider(color = Color(0xFFE7E7E7))
+                    Column(
+                        modifier = Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState())
+                            .padding(vertical = 10.dp)
+                    ) {
+                        MoreAppsSection(languageIndex = languageChoice)
+                    }
+                }
+            }
+        }
+    }
+
     ModalNavigationDrawer(
         drawerState = drawerState,
         gesturesEnabled = !showEditor && !showChecklistEditor,
@@ -4514,8 +4558,12 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
                                     drawerNotice = tr("Open the Widgets list on your home screen, then choose Flex Note to add it.", languageChoice)
                                 }
                             }
+                            DrawerMenuRow(Icons.Default.Widgets, if (languageChoice == 1) "Aplikasi Lainnya" else "More Apps") {
+                                scope.launch { drawerState.close() }
+                                showMoreAppsPanel = true
+                            }
                             Spacer(Modifier.height(12.dp))
-                            MoreAppsSection(languageIndex = languageChoice)
+                            FlexNotePromoBanner(modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp), languageIndex = languageChoice)
                             Spacer(Modifier.height(12.dp))
                             HorizontalDivider(color = Color(0xFFE7E7E7), modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp))
                         }
