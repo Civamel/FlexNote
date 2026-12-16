@@ -3751,7 +3751,28 @@ private fun NoteCardTypeIcon(
 }
 
 @Composable
-private fun DrawerMenuRow(
+private @Composable
+private fun DrawerMenuImageRow(
+    label: String,
+    onClick: () -> Unit
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth().height(40.dp)
+            .background(Color.Transparent)
+            .clickable(onClick = onClick).padding(horizontal = 5.dp),
+        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+    ) {
+        Image(
+            painter = painterResource(R.drawable.logo_more_app),
+            contentDescription = label,
+            modifier = Modifier.size(30.dp).padding(5.dp)
+        )
+        Text(label, modifier = Modifier.weight(1f).padding(start = 5.dp), color = Color(0xFF24272B), fontSize = 12.sp)
+        Icon(Icons.Default.ChevronRight, contentDescription = null, tint = Color(0xFF45494E), modifier = Modifier.size(18.dp))
+    }
+}
+
+fun DrawerMenuRow(
     icon: ImageVector,
     label: String,
     showDot: Boolean = false,
@@ -4481,7 +4502,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
                                 restoreLauncher.launch(arrayOf("application/json", "text/plain"))
                             }
                             DrawerMenuRow(Icons.Default.Share, tr("Recommend to Friends", languageChoice)) { showRecommendationDialog = true }
-                            DrawerMenuRow(Icons.Default.Widgets, if (languageChoice == 1) "Aplikasi Lainnya" else "More Apps") {
+                            DrawerMenuImageRow(if (languageChoice == 1) "Aplikasi Lainnya" else "More Apps") {
                                 scope.launch { drawerState.close() }
                                 showMoreAppsPanel = true
                             }
