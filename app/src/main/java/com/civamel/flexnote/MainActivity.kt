@@ -4468,10 +4468,9 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
                                 showArchived = false
                                 selected = 4
                             }
-                            DrawerMenuRow(Icons.Default.Sync, tr("Sync account", languageChoice)) {
-                                scope.launch { drawerState.close() }
-                                selected = 3
-                                drawerNotice = tr("Account sync is not available yet. Your notes are currently stored on this device.", languageChoice)
+                             DrawerMenuRow(Icons.Default.Translate, tr("Language", languageChoice)) {
+                                 showLanguagePicker = true
+                             }
                             }
                             DrawerMenuRow(Icons.Default.CloudUpload, tr("Back up data", languageChoice)) {
                                 scope.launch { drawerState.close() }
