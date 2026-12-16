@@ -278,10 +278,12 @@ private val flexNotePromoApps = listOf(
 )
 
 @Composable
-private fun FlexNotePromoBanner(modifier: Modifier = Modifier) {
+private fun FlexNotePromoBanner(modifier: Modifier = Modifier, languageIndex: Int) {
     val context = LocalContext.current
     var currentIndex by remember { mutableIntStateOf(0) }
     val app = flexNotePromoApps[currentIndex]
+    val promoDescription = flexNotePromoDescription(languageIndex, currentIndex, app.description)
+    val promoInstallLabel = flexNotePromoInstallLabel(languageIndex)
     val appLogo = remember(context, app.logo) {
         runCatching { context.assets.open(app.logo).use { BitmapFactory.decodeStream(it)?.asImageBitmap() } }.getOrNull()
     }
@@ -329,7 +331,7 @@ private fun FlexNotePromoBanner(modifier: Modifier = Modifier) {
         }
         Column(modifier = Modifier.weight(1f).padding(start = 7.dp, end = 3.dp), verticalArrangement = Arrangement.Top) {
             Text(app.title, color = Color.Black, fontSize = 12.5.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-            Text(app.description, color = Color(0xFF777777), fontSize = 10.sp, lineHeight = 12.sp, maxLines = 3, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            Text(promoDescription, color = Color(0xFF777777), fontSize = 10.sp, lineHeight = 12.sp, maxLines = 3, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         }
         Box(
             modifier = Modifier.padding(start = 3.dp).clip(RoundedCornerShape(12.dp)).background(Color(0xFFE53935))
@@ -341,7 +343,7 @@ private fun FlexNotePromoBanner(modifier: Modifier = Modifier) {
                 }.padding(horizontal = 10.dp, vertical = 9.dp),
             contentAlignment = Alignment.Center
         ) {
-            Text("Install", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Text(promoInstallLabel, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
         }
     }
 }
@@ -4513,7 +4515,7 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
                                 }
                             }
                             Spacer(Modifier.height(12.dp))
-                            FlexNotePromoBanner(modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp))
+                            FlexNotePromoBanner(modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp), languageIndex = languageChoice)
                             Spacer(Modifier.height(12.dp))
                             HorizontalDivider(color = Color(0xFFE7E7E7), modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp))
                         }
