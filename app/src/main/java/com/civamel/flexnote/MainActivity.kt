@@ -4393,37 +4393,11 @@ private fun FlexNoteApp(dao: NoteDao, checklistDao: ChecklistDao, adsInitialized
         ) {
             Surface(
                 modifier = Modifier.fillMaxWidth(0.92f).widthIn(max = 520.dp).fillMaxHeight(0.82f),
-                shape = RoundedCornerShape(22.dp),
-                color = Color(0xFF090B0F),
+                shape = RoundedCornerShape(30.dp),
+                color = Color(0xFF00C853),
                 shadowElevation = 22.dp
             ) {
-                Column(modifier = Modifier.fillMaxSize()) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth()
-                            .background(Color(0xFF050608))
-                            .padding(start = 18.dp, top = 14.dp, end = 10.dp, bottom = 14.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            if (languageChoice == 1) "Aplikasi Lainnya" else "More Apps",
-                            modifier = Modifier.weight(1f),
-                            color = Color(0xFFF4F6F8),
-                            fontSize = 19.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                        IconButton(onClick = { showMoreAppsPanel = false }) {
-                            Icon(Icons.Default.Close, contentDescription = tr("Close", languageChoice),
-                                tint = Color(0xFFE6EAF0))
-                        }
-                    }
-                    HorizontalDivider(color = Color(0xFF242A33), thickness = 1.dp)
-                    Column(
-                        modifier = Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState())
-                            .background(Color(0xFF0D1117)).padding(vertical = 12.dp)
-                    ) {
-                        MoreAppsSection(languageIndex = languageChoice)
-                    }
-                }
+                MoreAppsSection(languageIndex = languageChoice)
             }
         }
     }

@@ -1,27 +1,31 @@
 package com.civamel.flexnote
 
 import android.content.Intent
+import android.graphics.BitmapFactory
 import android.net.Uri
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Apps
-import androidx.compose.material.icons.filled.OpenInNew
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -35,7 +39,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -53,6 +60,8 @@ private data class MoreAppItem(
     val description: String,
     val packageId: String,
     val logoUrl: String,
+    val rating: String,
+    val size: String,
     val order: Long
 )
 
@@ -62,15 +71,20 @@ private data class MoreAppsState(
     val error: String? = null
 )
 
-private val moreAppsBackground = Color(0xFF0D1117)
-private val moreAppsCard = Color(0xFF171D26)
-private val moreAppsPrimary = Color(0xFFF2F5F8)
-private val moreAppsSecondary = Color(0xFF9AA7B5)
-private val moreAppsAccent = Color(0xFF69C7D5)
+private val playGreen = Color(0xFF00B94F)
+private val playBlue = Color(0xFF1769D2)
+private val playTitle = Color(0xFF101010)
+private val playDescription = Color(0xFF294579)
+private val playPill = Color(0xFFE9ECEF)
 
 @Composable
 fun MoreAppsSection(languageIndex: Int) {
     val context = LocalContext.current
+    val playStoreLogo = remember(context) {
+        runCatching {
+            context.assets.open("Logo-Play-Store.png").use { BitmapFactory.decodeStream(it)?.asImageBitmap() }
+        }.getOrNull()
+    }
     val firestoreResult = remember(context) {
         runCatching {
             val options = FirebaseOptions.Builder()
@@ -87,59 +101,54 @@ fun MoreAppsSection(languageIndex: Int) {
         }
     }
     val firestore = firestoreResult.getOrNull()
-
     var retryCount by remember { mutableIntStateOf(0) }
     var state by remember { mutableStateOf(MoreAppsState()) }
 
     DisposableEffect(firestore, retryCount) {
         state = MoreAppsState(loading = true)
         if (firestore == null) {
-            state = MoreAppsState(loading = false, error = firestoreResult.exceptionOrNull()?.localizedMessage
-                ?: "Firebase More Apps tidak dapat diinisialisasi.")
+            state = MoreAppsState(
+                loading = false,
+                error = firestoreResult.exceptionOrNull()?.localizedMessage ?: "Firebase More Apps tidak dapat diinisialisasi."
+            )
             onDispose { }
         } else {
-            val registration = firestore.collection("apps")
-                .addSnapshotListener { snapshot, listenerError ->
-                    when {
-                        listenerError != null -> {
-                            android.util.Log.e("FlexNoteMoreApps", "Firestore apps listener failed", listenerError)
-                            state = MoreAppsState(loading = false, error = listenerError.localizedMessage
-                                ?: "Tidak dapat membaca koleksi apps dari project moreapp-civamel.")
-                        }
-                        snapshot == null -> {
-                            state = MoreAppsState(loading = false, error = "Firebase tidak mengirim data. Periksa koneksi internet lalu coba lagi.")
-                        }
-                        snapshot.metadata.isFromCache && snapshot.isEmpty -> {
-                            // Do not mistake an empty local cache for an empty Firestore collection.
-                            // Wait for the server snapshot before displaying the empty-state message.
-                            android.util.Log.d("FlexNoteMoreApps", "Empty cached snapshot; waiting for server data")
-                        }
-                        else -> {
-                            android.util.Log.d(
-                                "FlexNoteMoreApps",
-                                "Firestore project=moreapp-civamel collection=apps documents=${snapshot.size()} fromCache=${snapshot.metadata.isFromCache}"
+            val registration = firestore.collection("apps").addSnapshotListener { snapshot, listenerError ->
+                when {
+                    listenerError != null -> {
+                        android.util.Log.e("FlexNoteMoreApps", "Firestore apps listener failed", listenerError)
+                        state = MoreAppsState(loading = false, error = listenerError.localizedMessage ?: "Tidak dapat membaca daftar aplikasi.")
+                    }
+                    snapshot == null -> state = MoreAppsState(loading = false, error = "Firebase tidak mengirim data. Periksa koneksi internet.")
+                    snapshot.metadata.isFromCache && snapshot.isEmpty -> {
+                        android.util.Log.d("FlexNoteMoreApps", "Empty cached snapshot; waiting for server data")
+                    }
+                    else -> {
+                        val items = snapshot.documents.map { document ->
+                            val name = document.getString("name")?.takeIf { it.isNotBlank() }
+                                ?: document.getString("title")?.takeIf { it.isNotBlank() }
+                                ?: document.id
+                            val packageId = document.getString("packageId")
+                                ?: document.getString("package_id")
+                                ?: ""
+                            val ratingValue = document.get("rating")
+                            val sizeValue = document.get("size") ?: document.get("appSize") ?: document.get("app_size")
+                            MoreAppItem(
+                                documentId = document.id,
+                                name = name,
+                                description = document.getString("description").orEmpty(),
+                                packageId = packageId,
+                                logoUrl = document.getString("logoUrl") ?: document.getString("logo_url").orEmpty(),
+                                rating = ratingValue?.toString()?.takeIf { it.isNotBlank() }.orEmpty(),
+                                size = sizeValue?.toString()?.takeIf { it.isNotBlank() }.orEmpty(),
+                                order = document.getLong("order") ?: Long.MAX_VALUE
                             )
-                            val items = snapshot.documents.map { document ->
-                                val name = document.getString("name")?.takeIf { it.isNotBlank() }
-                                    ?: document.getString("title")?.takeIf { it.isNotBlank() }
-                                    ?: document.id
-                                val packageId = document.getString("packageId")
-                                    ?: document.getString("package_id")
-                                    ?: ""
-                                MoreAppItem(
-                                    documentId = document.id,
-                                    name = name,
-                                    description = document.getString("description").orEmpty(),
-                                    packageId = packageId,
-                                    logoUrl = document.getString("logoUrl")
-                                        ?: document.getString("logo_url").orEmpty(),
-                                    order = document.getLong("order") ?: Long.MAX_VALUE
-                                )
-                            }.sortedWith(compareBy<MoreAppItem> { it.order }.thenBy { it.name.lowercase() })
-                            state = MoreAppsState(items = items, loading = false)
-                        }
+                        }.sortedWith(compareBy<MoreAppItem> { it.order }.thenBy { it.name.lowercase() })
+                        state = MoreAppsState(items = items, loading = false)
+                        android.util.Log.d("FlexNoteMoreApps", "Firestore project=moreapp-civamel collection=apps documents=${snapshot.size()} fromCache=${snapshot.metadata.isFromCache}")
                     }
                 }
+            }
             onDispose { registration.remove() }
         }
     }
@@ -149,161 +158,183 @@ fun MoreAppsSection(languageIndex: Int) {
         if (state.loading) {
             state = MoreAppsState(
                 loading = false,
-                error = "Belum menerima jawaban dari Firestore. Pastikan dokumen berada di project moreapp-civamel, database (default), koleksi apps, lalu tekan Coba Lagi."
+                error = "Belum menerima jawaban Firestore. Periksa project moreapp-civamel, database (default), koleksi apps, lalu coba lagi."
             )
         }
     }
 
-    Column(
-        modifier = Modifier.fillMaxWidth().background(moreAppsBackground).padding(horizontal = 14.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+    Box(
+        modifier = Modifier.fillMaxSize()
+            .clip(RoundedCornerShape(30.dp))
+            .background(Brush.verticalGradient(listOf(Color(0xFF00D45B), Color(0xFF00A944))))
+            .padding(7.dp)
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 2.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    "APLIKASI CIVAMEL",
-                    color = moreAppsAccent,
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 1.5.sp
-                )
-                Text(
-                    if (languageIndex == 1) "Temukan aplikasi lainnya" else "Discover more apps",
-                    color = moreAppsPrimary,
-                    fontSize = 17.sp,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-            Box(
-                modifier = Modifier.size(42.dp).clip(RoundedCornerShape(13.dp))
-                    .background(Color(0xFF202A35)).border(1.dp, Color(0xFF303B49), RoundedCornerShape(13.dp)),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(Icons.Default.Apps, contentDescription = null, tint = moreAppsAccent, modifier = Modifier.size(22.dp))
-            }
-        }
-
-        when {
-            state.loading -> Row(
-                modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
+        Column(modifier = Modifier.fillMaxSize()) {
+            Row(
+                modifier = Modifier.fillMaxWidth().height(78.dp).padding(horizontal = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.Center
             ) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(22.dp),
-                    strokeWidth = 2.dp,
-                    color = moreAppsAccent
-                )
-                Text("Memuat aplikasi...", color = moreAppsSecondary, fontSize = 13.sp,
-                    modifier = Modifier.padding(start = 12.dp))
-            }
-            state.error != null -> Column(
-                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
-                    .background(moreAppsCard).border(1.dp, Color(0xFF303B49), RoundedCornerShape(16.dp))
-                    .padding(18.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Text("Tidak dapat memuat aplikasi", color = moreAppsPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                Text(state.error.orEmpty(), color = moreAppsSecondary, fontSize = 12.sp)
-                TextButton(onClick = { retryCount++ }) { Text("Coba Lagi", color = moreAppsAccent) }
-            }
-            state.items.isEmpty() -> Column(
-                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
-                    .background(moreAppsCard).border(1.dp, Color(0xFF303B49), RoundedCornerShape(16.dp))
-                    .padding(18.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Icon(Icons.Default.Apps, contentDescription = null, tint = moreAppsAccent, modifier = Modifier.size(28.dp))
-                Text("Belum ada aplikasi yang terbaca", color = moreAppsPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                if (playStoreLogo != null) {
+                    Image(
+                        bitmap = playStoreLogo,
+                        contentDescription = "Google Play Store",
+                        modifier = Modifier.size(44.dp),
+                        contentScale = ContentScale.Fit
+                    )
+                } else {
+                    Icon(Icons.Default.Apps, contentDescription = null, tint = Color.White, modifier = Modifier.size(44.dp))
+                }
+                Spacer(Modifier.width(12.dp))
+                Box(modifier = Modifier.width(2.dp).height(42.dp).background(Color.White.copy(alpha = 0.95f)))
+                Spacer(Modifier.width(12.dp))
                 Text(
-                    "Terhubung ke moreapp-civamel, tetapi koleksi apps pada database (default) terbaca kosong. Periksa apakah dokumen flexnote berada di koleksi apps.",
-                    color = moreAppsSecondary, fontSize = 12.sp
-                )
-                TextButton(onClick = { retryCount++ }) { Text("Muat Ulang", color = moreAppsAccent) }
-            }
-            else -> {
-                Text(
-                    "${state.items.size} APLIKASI",
-                    color = moreAppsSecondary,
-                    fontSize = 10.sp,
+                    "Get On Play Store",
+                    color = Color.White,
+                    fontSize = 22.sp,
                     fontWeight = FontWeight.Bold,
-                    letterSpacing = 1.2.sp
+                    maxLines = 1,
+                    softWrap = false
                 )
-                state.items.forEach { app ->
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(16.dp),
-                        colors = CardDefaults.cardColors(containerColor = moreAppsCard),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+            }
+
+            Column(
+                modifier = Modifier.fillMaxWidth().weight(1f)
+                    .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp, bottomStart = 23.dp, bottomEnd = 23.dp))
+                    .background(Color.White)
+                    .verticalScroll(rememberScrollState())
+                    .padding(start = 10.dp, end = 10.dp, top = 12.dp, bottom = 16.dp)
+            ) {
+                when {
+                    state.loading -> Row(
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 28.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center
                     ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth().padding(12.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Box(
-                                modifier = Modifier.size(58.dp).clip(RoundedCornerShape(13.dp))
-                                    .background(Color(0xFF242D38)),
-                                contentAlignment = Alignment.Center
+                        CircularProgressIndicator(modifier = Modifier.size(22.dp), strokeWidth = 2.dp, color = playGreen)
+                        Text("Memuat aplikasi...", color = Color(0xFF555555), fontSize = 13.sp, modifier = Modifier.padding(start = 12.dp))
+                    }
+                    state.error != null -> Column(
+                        modifier = Modifier.fillMaxWidth().padding(18.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text("Tidak dapat memuat aplikasi", color = playTitle, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                        Text(state.error.orEmpty(), color = Color(0xFF666666), fontSize = 12.sp)
+                        TextButton(onClick = { retryCount++ }) { Text("Coba Lagi", color = playGreen) }
+                    }
+                    state.items.isEmpty() -> Column(
+                        modifier = Modifier.fillMaxWidth().padding(18.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Icon(Icons.Default.Apps, contentDescription = null, tint = playGreen, modifier = Modifier.size(30.dp))
+                        Text("Belum ada aplikasi yang ditambahkan", color = playTitle, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                        Text("Belum ada dokumen aplikasi yang terbaca dari Firebase.", color = Color(0xFF666666), fontSize = 12.sp)
+                        TextButton(onClick = { retryCount++ }) { Text("Muat Ulang", color = playGreen) }
+                    }
+                    else -> {
+                        state.items.forEachIndexed { index, app ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(vertical = 9.dp),
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
-                                if (app.logoUrl.isNotBlank()) {
-                                    AsyncImage(
-                                        model = app.logoUrl,
-                                        contentDescription = app.name,
-                                        modifier = Modifier.size(52.dp).clip(RoundedCornerShape(10.dp))
-                                    )
-                                } else {
-                                    Icon(Icons.Default.Apps, contentDescription = null, tint = moreAppsAccent, modifier = Modifier.size(26.dp))
-                                }
-                            }
-                            Spacer(Modifier.size(12.dp))
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    app.name,
-                                    color = moreAppsPrimary,
-                                    fontSize = 14.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                                if (app.description.isNotBlank()) {
-                                    Text(
-                                        app.description,
-                                        color = moreAppsSecondary,
-                                        fontSize = 11.sp,
-                                        lineHeight = 15.sp,
-                                        maxLines = 3,
-                                        overflow = TextOverflow.Ellipsis,
-                                        modifier = Modifier.padding(top = 3.dp)
-                                    )
-                                }
-                                Text(
-                                    if (app.packageId.isBlank()) "Google Play • menunggu Package ID" else "GOOGLE PLAY",
-                                    color = moreAppsAccent,
-                                    fontSize = 9.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    letterSpacing = 0.6.sp,
-                                    modifier = Modifier.padding(top = 6.dp)
-                                )
-                            }
-                            if (app.packageId.isNotBlank()) {
-                                androidx.compose.material3.IconButton(
-                                    onClick = {
-                                        val url = "https://play.google.com/store/apps/details?id=${app.packageId}"
-                                        runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
-                                    }
+                                Box(
+                                    modifier = Modifier.size(56.dp).clip(RoundedCornerShape(13.dp))
+                                        .background(Color(0xFFF2F2F2)),
+                                    contentAlignment = Alignment.Center
                                 ) {
-                                    Icon(Icons.Default.OpenInNew, contentDescription = "Open ${app.name} on Google Play", tint = moreAppsAccent)
+                                    if (app.logoUrl.isNotBlank()) {
+                                        AsyncImage(
+                                            model = app.logoUrl,
+                                            contentDescription = app.name,
+                                            modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(13.dp)),
+                                            contentScale = ContentScale.Crop
+                                        )
+                                    } else {
+                                        Icon(Icons.Default.Apps, contentDescription = null, tint = Color(0xFF777777), modifier = Modifier.size(26.dp))
+                                    }
                                 }
+                                Spacer(Modifier.width(10.dp))
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        app.name,
+                                        color = playTitle,
+                                        fontSize = 14.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                    if (app.description.isNotBlank()) {
+                                        Text(
+                                            app.description,
+                                            color = playDescription,
+                                            fontSize = 11.sp,
+                                            lineHeight = 14.sp,
+                                            maxLines = 3,
+                                            overflow = TextOverflow.Ellipsis,
+                                            modifier = Modifier.padding(top = 2.dp)
+                                        )
+                                    }
+                                    if (app.rating.isNotBlank() || app.size.isNotBlank()) {
+                                        Row(
+                                            modifier = Modifier.padding(top = 5.dp),
+                                            horizontalArrangement = Arrangement.spacedBy(5.dp),
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            if (app.rating.isNotBlank()) {
+                                                Row(
+                                                    modifier = Modifier.clip(RoundedCornerShape(20.dp)).background(playPill)
+                                                        .padding(horizontal = 8.dp, vertical = 4.dp),
+                                                    verticalAlignment = Alignment.CenterVertically
+                                                ) {
+                                                    Text(app.rating.replace('.', ','), color = Color(0xFF111111), fontSize = 11.sp, fontWeight = FontWeight.Medium)
+                                                    Spacer(Modifier.width(4.dp))
+                                                    Icon(Icons.Default.Star, contentDescription = "Rating", tint = playBlue, modifier = Modifier.size(14.dp))
+                                                }
+                                            }
+                                            if (app.size.isNotBlank()) {
+                                                Text(
+                                                    app.size,
+                                                    color = Color(0xFF111111),
+                                                    fontSize = 11.sp,
+                                                    fontWeight = FontWeight.Medium,
+                                                    modifier = Modifier.clip(RoundedCornerShape(20.dp)).background(playPill)
+                                                        .padding(horizontal = 9.dp, vertical = 4.dp)
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                                Spacer(Modifier.width(7.dp))
+                                Box(
+                                    modifier = Modifier.width(72.dp).height(40.dp)
+                                        .clip(RoundedCornerShape(24.dp))
+                                        .clickable {
+                                            if (app.packageId.isNotBlank()) {
+                                                val url = "https://play.google.com/store/apps/details?id=${app.packageId}"
+                                                runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+                                            }
+                                        }
+                                        .background(playGreen)
+                                        .border(1.dp, Color(0xFF00A943), RoundedCornerShape(24.dp)),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(
+                                        "Install",
+                                        color = Color.White,
+                                        fontSize = 13.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        modifier = Modifier
+                                    )
+                                }
+                            }
+                            if (index < state.items.lastIndex) {
+                                Spacer(Modifier.height(2.dp))
                             }
                         }
                     }
                 }
-                Spacer(Modifier.height(8.dp))
             }
         }
     }
